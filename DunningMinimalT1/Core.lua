@@ -163,9 +163,10 @@ local function command(msg)
   return
  end
  if msg=="bench reset" then C.bench=nil;print("RAM reset");return end
- if msg=="bench" then C.benchmark();return end
+ if msg=="bench" or msg=="bench detail" or msg=="bench compare" then C.benchmark();return end
  if msg=="icon" then C.launch(nil,true);return end
-	if msg=="test" then msg="check" end
+	if msg=="api" then msg="report" elseif msg=="verify" then msg="check" elseif msg=="bug history" then msg="log" end
+ if msg=="test" then msg="check" end
 	if msg=="memory" then msg="diag" end
 	if msg=="log" or msg=="recovery" then C.log();return end
 	local combat=C.api.combat()
@@ -194,7 +195,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 Alpha 3.8",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 Alpha 3.9",(draft or queued) and "pending" or "ready")
 		C.health(db)
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
@@ -236,7 +237,7 @@ local function start()
 	DunningMinimalT1DB=db
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI Alpha 3.8  /dmin test  /dmin export")
+	print("DunningUI Alpha 3.9  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
@@ -299,7 +300,7 @@ local function handle(_,event,...)
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
 		locked=true
-		print("Season 4 Alpha 3.8: missing combat or secret guard. Disabled.")
+		print("Season 4 Alpha 3.9: missing combat or secret guard. Disabled.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then

@@ -1,6 +1,6 @@
 """Only parse the finite public report format. Never run posted code or print raw issue text."""
-import collections,json,os,re,urllib.request,urllib.parse
-RX=re.compile(r'DUI38-(\d{5,6}-\d{4,8}|unknown)-(Core|Display|Menu|Vendor|Coordinates|Gryphons|Windows|Links|fps|latency|bags)-(MANUAL|ERROR|BLOCKED|MISSING|INVALID|ISOLATED|RESTRICTED)-(enUS|koKR|deDE|frFR|esES|itIT|ptBR|ruRU|zhCN|zhTW|jaJP|trTR)',re.ASCII)
+import time,urllib.error,collections,json,os,re,urllib.request,urllib.parse
+RX=re.compile(r'DUI3[89]-(\d{5,6}-\d{4,8}|unknown)-(Core|Display|Menu|Vendor|Coordinates|Gryphons|Windows|Links|fps|latency|bags)-(MANUAL|ERROR|BLOCKED|MISSING|INVALID|ISOLATED|RESTRICTED)-(enUS|koKR|deDE|frFR|esES|itIT|ptBR|ruRU|zhCN|zhTW|jaJP|trTR)',re.ASCII)
 MARK='<!-- dui38-auto -->'
 def plan(items):
     groups=collections.defaultdict(list)
@@ -15,12 +15,12 @@ def plan(items):
             build,module,reason,lang=m.groups()
             # Unverified reports without a build or fault may be unrelated.
             unique=n if build=='unknown' or reason=='MANUAL' else 0
-            groups[build,module,reason,unique].append((n,lang))
-    for (build,module,reason,_),entries in groups.items():
+            groups[body[:5],build,module,reason,unique].append((n,lang))
+    for (version,build,module,reason,_),entries in groups.items():
         master=min(entries)[0]
         count=len(entries)
         locales=len({l for n,l in entries})
-        severity='urgent-review' if module=='Vendor' or reason=='BLOCKED' else 'high' if count>=10 else 'review' if count>=5 else 'normal'
+        severity='urgent-review' if module=='Vendor' or reason=='BLOCKED' else 'high' if count>=10 else 'review' if count>=5 else 'watch' if count>=3 else 'normal'
         for n,lang in entries:
             labels={'dui38:'+x for x in [module,reason,severity,'primary' if n==master else 'duplicate']}
             text=(f'Open reports: {count} · Locales: {locales}. Counts reflect issues, not unique users.' if n==master else f'Related report: #{master}.')
@@ -29,8 +29,16 @@ def plan(items):
 def api(path,method='GET',data=None):
     url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path
     req=urllib.request.Request(url,method=method,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json','Accept':'application/vnd.github+json'},data=None if data is None else json.dumps(data).encode())
-    with urllib.request.urlopen(req,timeout=20) as r:
-        return json.loads(r.read() or b'null')
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req,timeout=20) as r:
+                return json.loads(r.read() or b'null')
+        except urllib.error.HTTPError as e:
+            if method!='GET' or attempt==2 or e.code not in (429,500,502,503,504): raise
+            time.sleep(min(60,int(e.headers.get('Retry-After',2**attempt))))
+        except (urllib.error.URLError,TimeoutError):
+            if method!='GET' or attempt==2:raise
+            time.sleep(2**attempt)
 def pages(path):
     for page in range(1,101):
         rows=api(path+('&' if '?' in path else '?')+'per_page=100&page='+str(page))

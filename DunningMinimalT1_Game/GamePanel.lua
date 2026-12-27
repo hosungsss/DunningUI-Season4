@@ -2,7 +2,7 @@ local C=DunningMinimalT133Bridge
 if not C then return end
 local G,A,t=C.game,C.api,C.t
 local panel,search,mode,notice,pageText,auto,review,apply
-local rows,presets={},{}
+local rows,presets
 local offset=0
 local chosen,favorite,recentButton
 local selected,minus,plus,restore
@@ -26,13 +26,10 @@ local function normalized(s) return s:match("^%s*(.-)%s*$"):lower() end
 local function reset()
 	confirm=false;release=nil;chosen=nil
 end
-local filter={}
+local filter
 function C.releaseRows(owner)
-	if owner~=panel then return end
-	for i=#filter,1,-1 do filter[i]=nil end
-	for i=1,#presets do presets[i]=nil end
-	selected=nil
-	for i=1,size do rows[i]=nil end
+	if owner~=panel or not rows then return end
+	rows,presets,filter,selected=nil,nil,nil,nil
 	query=""
 end
 local click
@@ -49,7 +46,7 @@ local function focus(row)
 	restore:SetText(r and (why and (release==k and t("확인|Confirm") or t("현재값 유지|Keep current")) or t("복원|Restore")) or "")
 end
 local function draw(msg)
-	if not panel or C.host~=panel or A.combat() then return end
+	if not rows or not panel or C.host~=panel or A.combat() then return end
 	for i=#filter,1,-1 do filter[i]=nil end
 	local stars=prefs()
 	for i,b in ipairs(presets) do C.accent(b,i+offset==chosen) end
@@ -70,7 +67,7 @@ local function draw(msg)
 	end
 	local pages=math.max(1,math.ceil(#filter/size))
 	page=math.min(math.max(1,page),pages)
-	pageText:SetText("DUNNING   /   "..t("게임 설정|Game settings").."   3.8     "..page.." / "..pages)
+	pageText:SetText("DUNNING   /   "..t("게임 설정|Game settings").."   3.9     "..page.." / "..pages)
 	mode:SetText(advanced and t("고급|Advanced") or t("기본|Basic"))
 	auto:SetText(t("던전 그림자 자동 |Instance shadows ")..(G.armed() and "ON" or "OFF"))
 	review:SetText(preview and t("전체 보기|Show all") or t("변경 보기|Review"))
@@ -143,6 +140,7 @@ local function build()
 
 	end
 	C.mount(f,nil,702)
+ rows,presets,filter={},{},{}
 	local function protect(fn)
 		return function()
 			if A.combat() then return end

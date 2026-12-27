@@ -22,7 +22,7 @@ for code in codes+['esMX','enGB','xxXX']:
  cmd('studio');assert(DunningStudio2.shown)
  cmd('game');assert(ns.gameReady and ns.game.by.autoLootDefault)
  cmd('diag');assert(ns.diagnosticsReady)
- cmd('export');assert(exportBox.selected:find('Alpha 3.8',1,true))
+ cmd('export');assert(exportBox.selected:find('Alpha 3.9',1,true))
  assert(timers==1 and DunningMinimalT1History.ERROR==0)
  """)
  if expected not in ['enUS','koKR']:
@@ -38,6 +38,14 @@ for code in codes+['esMX','enGB','xxXX']:
 import zipfile,re
 payload=next(Path('DunningMinimalT1').glob('Languages.lua'),Path('DunningMinimalT1/Loader.lua')).read_text('utf8')
 packs=re.findall(r'\[=\[(.*?)\]=\]',payload)
+assert len(packs)==12
+notice=packs.pop(0).split('|')
+assert len(notice)==12 and {item.split(':',1)[0] for item in notice}==set(codes)
+for item in notice:
+ code,label,description=item.split(':',2)
+ assert label and description
+ vm=boot(pre+"locale='"+code+"'")
+ assert vm.eval("ns.bugLabel")==label and vm.eval("ns.disclosure")==description
 assert len(packs)==11
 for row in packs:
  assert len(row.split('|'))==229 and all(s.strip() for s in row.split('|'))

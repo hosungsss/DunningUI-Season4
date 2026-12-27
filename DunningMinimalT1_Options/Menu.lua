@@ -1,7 +1,7 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
 local panel,options,status,ready
-local controls={}
+local controls
 local resetArmed=false
 local t=C.t
 local page=1
@@ -9,7 +9,7 @@ local filter=""
 local finder
 local groups={"hud sell repair move url coords advanced diag fps","hud fps latency bags right coords gryphon move advanced","sell repair url links advanced diag conflicts"}
 local extras="hud fps latency bags right positions conflicts advanced diag"
-local slots={}
+
 local tabs={t("전체|All"),t("화면|Display"),t("편의 기능|Utilities")}
 function C.menuTheme()
 	if not ready or C.host~=panel then return end
@@ -33,14 +33,14 @@ local function render()
 		panel:SetScale(math.min(scale,parent:GetWidth()/556,parent:GetHeight()/582))
 	end
 	C.menuTheme()
-	status:SetText("|cff58f2cfDUNNING|r  /  3.8   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "ALPHA"))
+	status:SetText("|cff58f2cfDUNNING|r  /  3.9   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "ALPHA"))
 	local list=page==1 and options.advanced and extras or groups[page]
 	if filter~="" then list=groups[1].." gryphon links latency bags right positions conflicts" end
 	local i=0
 	for key in list:gmatch("%a+") do
 		if filter=="" or (L[key].." "..key):lower():find(filter,1,true) then
 			i=i+1
-			local b=slots[i]
+			local b=controls[i]
 			if not b then status:SetText(t("검색어 추가|Refine search"));break end
 			b.duKey=key
 			local mark=""
@@ -52,7 +52,7 @@ local function render()
 			b:SetText(L[key]..mark);b:Show()
 		end
 	end
-	for j=i+1,#slots do slots[j].duKey=nil;slots[j]:SetText("");slots[j]:Hide() end
+	for j=i+1,#controls do controls[j].duKey=nil;controls[j]:SetText("");controls[j]:Hide() end
 	controls.stock:SetText(options.stock and "DunningUI" or L.stock)
 end
 local builds=0
@@ -65,6 +65,8 @@ local function build()
 
 	end
 	C.mount(panel,nil,536)
+ controls={}
+
 	status=C.label(20,-19,"","GameFontNormalLarge")
 	local function invokeControl(b)
 			local key=b.duKey
@@ -77,8 +79,8 @@ local function build()
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.0.0-alpha.3.8 / Azshara Horde / 더닝")
-		print("3.8 Game Center / Core 4.1 / Profiles / Studio 3.9")
+		print("DunningUI 4.0.0-alpha.3.9 / Azshara Horde / 더닝")
+		print("3.9 Game Center / Core 4.2 / Profiles / Studio 3.9")
 		print("Google: 더닝UI   https://github.com/hosungsss/DunningUI-Season4")
 		if C.options("diagnostics") then C.tools("github") end
 				return
@@ -134,7 +136,7 @@ local function build()
 	end
 	L.setup=t("시작 안내|Setup")
 	for i,k in ipairs({"tab1","tab2","tab3","theme","setup"}) do button(18+(i-1)*101,-106,96,k) end
-	for i=1,9 do slots[i]=C.button(18+((i-1)%2)*255,-151-math.floor((i-1)/2)*34,245,"",invokeControl,nil,29) end
+	for i=1,9 do controls[i]=C.button(18+((i-1)%2)*255,-151-math.floor((i-1)/2)*34,245,"",invokeControl,nil,29) end
 	C.label(22,69,L.shift,"GameFontHighlightSmall","BOTTOMLEFT")
 	for i=1,2 do
 		local k="zoom"..i
@@ -147,7 +149,7 @@ local function build()
 
 	C.label(22,52,t("아즈샤라 호드 더닝   ·   Google 검색  더닝UI   ·   /dmin report|Dunning, Azshara Horde   ·   Google  더닝UI   ·   /dmin report"),"GameFontHighlightSmall","BOTTOMLEFT")
 	for i,k in ipairs({"stock","undo","reset"}) do button(18+(i-1)*169,19,162,k,"BOTTOMLEFT") end
-	panel:SetScript("OnHide",function() if panel.StopMovingOrSizing then pcall(panel.StopMovingOrSizing,panel) end;C.release(panel);controls={};slots={} end)
+	panel:SetScript("OnHide",function() if panel.StopMovingOrSizing then pcall(panel.StopMovingOrSizing,panel) end;C.release(panel);controls=nil end)
 	ready=true
 end
 function C.open()

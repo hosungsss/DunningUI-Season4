@@ -27,7 +27,7 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 Alpha 3.8",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	local rows={"DunningUI Season 4 Alpha 3.9",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links"}) do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
@@ -81,7 +81,7 @@ function C.tools(msg)
   if not tag:match("^%d+%-%d+$") then tag="unknown" end
   local issue=C.problem or "Core-MANUAL"
   if not issue:match("^%a+%-%u+$") then return end
-  ticket="DUI38-"..tag.."-"..issue.."-"..C.language()
+  ticket="DUI39-"..tag.."-"..issue.."-"..C.language()
   print(C.bugLabel,ticket)
   print(C.disclosure)
   ticket="https://github.com/hosungsss/DunningUI-Season4/issues/new?title="..ticket.."&body="..ticket
@@ -94,7 +94,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 Alpha 3.8",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 Alpha 3.9",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for _,k in ipairs({"fps","latency"}) do
 		local v,e=A.read(k)

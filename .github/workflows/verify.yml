@@ -23,7 +23,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          p = Path("dist/DunningUI_Season4_Alpha3_8.zip")
+          p = Path("dist/DunningUI_Season4_Alpha3_9.zip")
           with ZipFile(p) as a, ZipFile(Path("out") / p.name) as b:
               assert not a.testzip() and sorted(a.namelist()) == sorted(b.namelist())
               for n in a.namelist():

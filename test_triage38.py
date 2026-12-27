@@ -3,6 +3,7 @@ import triage38 as t
 def issue(n,lang='koKR',fault='fps-MISSING',build='120107-71586'):
  token=f'DUI38-{build}-{fault}-{lang}'
  return dict(number=n,body=token,title=token,labels=[],state='open')
+request=t.api
 def test():
  items=[issue(4),issue(1,'enUS'),issue(5),issue(9,build='120200-71601'),issue(8,fault='Vendor-ERROR'),issue(10,fault='Core-MANUAL'),issue(11,fault='Core-MANUAL')]
  items.extend([dict(issue(18),pull_request={}),dict(issue(19),body='private'),issue(20,'bad'),dict(issue(21),state='closed'),issue(22,fault='$(id)-ERROR')])
@@ -36,3 +37,26 @@ def test():
  items[0]['body']='private';t.sync();assert 4 not in comments and 'Open reports: 1' in comments[5]['body']
  print('PASS classify, locales, duplicate, canonical promotion, replay, manual labels, malformed payload, close, edit')
 test()
+
+def extended():
+ a=issue(61);b=issue(62,'enUS');c=issue(63)
+ for ticket in (a,b):
+  ticket['title']=ticket['body']=ticket['body'].replace('DUI38','DUI39')
+ p=t.plan([b,c,a])
+ assert '#61.' in p[62][1] and 'dui38:primary' in p[63][0]
+ assert 'dui38:watch' in t.plan([issue(i) for i in range(3)])[1][0]
+ assert 'dui38:urgent-review' in t.plan([issue(11,fault='Core-BLOCKED')])[11][0]
+ assert len(t.plan([issue(i,build='unknown') for i in range(3)]))==3
+ print('PASS versions, thresholds, unknown build, blocked action')
+extended()
+
+import unittest.mock as mock,urllib.error
+failure=urllib.error.HTTPError('https://api.github.com',503,'temporary',{},None)
+with mock.patch.dict(t.os.environ,GH_TOKEN='offline',GITHUB_REPOSITORY='example/test'),mock.patch.object(t.time,'sleep'),mock.patch.object(t.urllib.request,'urlopen',side_effect=failure) as http:
+ for method,count in [('GET',3),('POST',1)]:
+  http.reset_mock()
+  try:request('issues',method)
+  except urllib.error.HTTPError:pass
+  else:raise AssertionError()
+  assert http.call_count==count
+print('PASS bounded GET retries and no POST replay')

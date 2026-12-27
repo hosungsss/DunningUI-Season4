@@ -52,7 +52,7 @@ def checks():
  print('PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error')
 if __name__=='__main__':
  checks()
- f=Path('out/DunningUI_Season4_Alpha3_8.zip')
+ f=Path('out/DunningUI_Season4_Alpha3_9.zip')
  with zipfile.ZipFile(f) as z:
   for name in z.namelist():
    if name.endswith('.toc'):assert b'## Interface: 120107, 120200' in z.read(name)

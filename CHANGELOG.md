@@ -1,3 +1,7 @@
+# Alpha 3.9 · Core 4.2
+
+[연속 복구 검증과 버전별 신고 집계 · Recovery checks and versioned issue groups](RELEASE39.md)
+
 # Alpha 3.8 · Core 4.1
 
 [사용자 신고 및 중복 집계 · Community reporting and deduplication](RELEASE38.md)

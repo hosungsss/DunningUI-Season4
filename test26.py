@@ -46,7 +46,9 @@ assert(ns.bagsReady and not ns.utilityReady and not ns.optionsReady and DunningM
 for i=1,20 do tick() end
 assert(ns.metric("bags",DunningMinimalT1DB):find("OPEN"))
 C_Container={GetContainerNumFreeSlots=function()return 2,0 end}
-fire("ADDON_LOADED","Other");tick();assert(ns.metric("bags",DunningMinimalT1DB)=="OK")
+fire("ADDON_LOADED","Other");tick()
+assert(ns.metric("bags",DunningMinimalT1DB)=="PROBATION")
+tick();tick();assert(ns.metric("bags",DunningMinimalT1DB)=="OK")
 local counter=0
 C_Container.GetContainerNumFreeSlots=function() counter=counter+1;return 'secret',0 end
 tick();assert(counter==1 and ns.metric("bags",DunningMinimalT1DB):find("WAIT"))

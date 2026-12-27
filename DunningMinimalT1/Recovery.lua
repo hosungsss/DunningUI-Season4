@@ -25,10 +25,11 @@ for i=1,2 do
 end
 local function read(key,s,tick,reader)
 	if s[5]=="OPEN" then return end
-	if s[2]>0 then
+	if s[8] and C.api.combat() then return end
+ if s[2]>0 then
 		if not tick or C.api.combat() then return end
 		s[2]=s[2]-1
-		if s[2]>0 then return end
+ if s[2]>0 then return end
 	end
 	local value,reason
 	if reader then
@@ -37,11 +38,16 @@ local function read(key,s,tick,reader)
 	else value,reason=C.api.read(key) end
 	if value then
 		if s[6] then C.trace(key,"RESUMED") end
-		if s[8] then s[8]=nil;C.trace(key,"RECOVERED") end
+
   if s[5]=="OK" then return value end
 		if tick and s[4]<3 then s[4]=s[4]+1 end
-		if s[4]>=3 then s[3]=0;s[4]=3 end
-		s[5]=s[3]>0 and "PROBATION" or "OK"
+		if s[4]==3 then
+   s[3]=0
+   if s[8] then
+    s[8],s[9]=nil,nil;C.note("RECOVERED");C.trace(key,"RECOVERED")
+   end
+  end
+		s[5]=(s[8] or s[3]>0) and "PROBATION" or "OK"
 		s[6]=nil
 		return value
 	end
@@ -91,14 +97,16 @@ local function reviewAPI()
     if cfg.safe or cfg.stock or not cfg.hud or faults.Display then return end
    end
    local fn=C.api.resolve(k)
-   if cfg[k] and fn and fn~=s[7] then reset(s);found=true end
+   if cfg[k] and fn and fn~=s[7] and (s[9] or 0)<3 then
+    reset(s);s[9]=(s[9] or 0)+1;found=true
+   end
   end
  end
  if found then C.note("REBIND");C.rebind() end
 end
 function C.retry()
 	for _,s in pairs(states) do
-		if s[5]=="OPEN" or s[5]=="WAIT" then reset(s) end
+		if s[5]=="OPEN" or s[5]=="WAIT" then reset(s);s[9]=nil end
 	end
 end
 function C.metric(key,cfg)

@@ -18,7 +18,7 @@ for lang in 'koKR enUS frFR deDE esES ptBR ruRU itIT jaJP zhCN zhTW trTR'.split(
  ns.incident('Vendor','ERROR');assert(hits==1)
  UnitName=function() return 'PrivateName' end;DunningMinimalT1DB.personal='privateURL'
  cmd('bug')
- local token='DUI38-120107-71586-Vendor-ERROR-'..locale
+ local token='DUI39-120107-71586-Vendor-ERROR-'..locale
  assert(exportBox.selected=='https://github.com/hosungsss/DunningUI-Season4/issues/new?title='..token..'&body='..token)
  GetFramerate=nil
  for i=1,25 do tick() end

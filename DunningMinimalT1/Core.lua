@@ -199,7 +199,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 Alpha 4.1",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 4.0.0",(draft or queued) and "pending" or "ready")
 		C.health(db)
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
@@ -241,7 +241,7 @@ local function start()
 	DunningMinimalT1DB=db
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI Alpha 4.1  /dmin test  /dmin export")
+	print("DunningUI 4.0.0  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
@@ -313,7 +313,7 @@ local function handle(_,event,...)
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
 		locked=true
-		print("Season 4 Alpha 4.1: missing combat or secret guard. Disabled.")
+		print("Season 4 4.0.0: missing combat or secret guard. Disabled.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then

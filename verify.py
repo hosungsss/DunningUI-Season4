@@ -2,7 +2,7 @@ from pathlib import Path
 import maintain, zipfile, hashlib, tempfile,os,runpy,traceback,contextlib,io
 from lupa.lua51 import LuaRuntime
 root=Path.cwd()
-p=Path('out/DunningUI_Season4_Alpha4_1.zip')
+p=Path('out/DunningUI_Season4_4.0.0.zip')
 p.parent.mkdir(exist_ok=True)
 maintain.buildzip(p)
 with zipfile.ZipFile(p) as z:
@@ -11,7 +11,7 @@ with zipfile.ZipFile(p) as z:
  assert len(folders)==8
  for folder in folders:
   toc=z.read(folder+'/'+folder+'.toc').decode()
-  assert '아즈샤라 호드 더닝' in toc and 'Icon.tga' in toc and 'alpha.4.1' in toc
+  assert '아즈샤라 호드 더닝' in toc and 'Icon.tga' in toc and '## Version: 4.0.0' in toc
   lua,=[line for line in toc.splitlines() if line.endswith('.lua')]
   LuaRuntime().compile(z.read(folder+'/'+lua))
  print(p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)

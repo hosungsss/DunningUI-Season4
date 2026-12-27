@@ -18,14 +18,14 @@ jobs:
       - run: python -B offline.py test_triage38.py
       - run: python -B offline.py ci37.py
       - name: Compare simulated combat cost with Alpha 4.0
-        run: python -B offline.py perf41.py dist/DunningUI_Season4_Alpha4_0.zip out/DunningUI_Season4_Alpha4_1.zip
+        run: python -B offline.py perf41.py dist/DunningUI_Season4_Alpha4_0.zip out/DunningUI_Season4_4.0.0.zip
       - run: cd dist && sha256sum -c SHA256SUMS
       - name: Compare packaged contents
         run: |
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          p = Path("dist/DunningUI_Season4_Alpha4_1.zip")
+          p = Path("dist/DunningUI_Season4_4.0.0.zip")
           with ZipFile(p) as a, ZipFile(Path("out") / p.name) as b:
               assert not a.testzip() and sorted(a.namelist()) == sorted(b.namelist())
               for n in a.namelist():

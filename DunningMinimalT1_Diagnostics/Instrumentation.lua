@@ -27,7 +27,7 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 Alpha 4.1",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	local rows={"DunningUI Season 4 4.0.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links"}) do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
@@ -95,7 +95,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 Alpha 4.1",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 4.0.0",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for _,k in ipairs({"fps","latency"}) do
 		local v,e=A.read(k)

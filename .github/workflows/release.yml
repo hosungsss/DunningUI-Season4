@@ -24,8 +24,9 @@ jobs:
       - run: python -B offline.py verify.py
       - run: python -B offline.py ci37.py --release
       - run: |
-          cd out
-          sha256sum DunningUI_Season4_Alpha4_1.zip > SHA256SUMS
-          gh release create v4.0.0-alpha.4.1 --draft --prerelease --target "$GITHUB_SHA" --notes-file ../RELEASE41.md DunningUI_Season4_Alpha4_1.zip SHA256SUMS
+          cd dist
+          sha256sum -c SHA256SUMS
+          sha256sum DunningUI_Season4_4.0.0.zip > ../out/SHA256SUMS
+          gh release create v4.0.0 --draft --target "$GITHUB_SHA" --notes-file ../RELEASE400.md DunningUI_Season4_4.0.0.zip ../out/SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}

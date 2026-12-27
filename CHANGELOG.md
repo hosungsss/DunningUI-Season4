@@ -1,3 +1,9 @@
+# v4.0.0 · 2026-12-27
+
+[첫 정식판 · First stable release](RELEASE400.md) — Core 4.4, 12 languages, Studio, profiles and combat diagnostics. Feature parity with [Alpha 4.1](RELEASE41.md).
+
+[Alpha 4.0](RELEASE40.md) · Combat profiling
+
 # Alpha 3.9 · Core 4.2
 
 [연속 복구 검증과 버전별 신고 집계 · Recovery checks and versioned issue groups](RELEASE39.md)

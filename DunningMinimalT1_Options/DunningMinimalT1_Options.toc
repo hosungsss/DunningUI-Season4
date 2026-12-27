@@ -1,11 +1,11 @@
 ## Interface: 120107, 120200
-## Title: DunningUI Alpha | Options 4.0
+## Title: DunningUI Season 4 | Options 4.0.0
 ## Author: 아즈샤라 호드 더닝 / Dunning (Azshara Horde)
 ## Dependencies: DunningMinimalT1
 ## LoadOnDemand: 1
 ## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
 ## X-Website: https://github.com/hosungsss/DunningUI-Season4
-## Version: 4.0.0-alpha.4.1
+## Version: 4.0.0
 Locales.lua
 Menu.lua
 Setup.lua

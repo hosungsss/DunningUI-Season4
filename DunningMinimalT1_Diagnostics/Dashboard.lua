@@ -92,7 +92,7 @@ local function build()
 		box:SetScript("OnHide",function() C.liveHealth=nil;C.memoryAlert=nil;breakdown=nil;impact=nil;previousCount=nil;first=nil;last=nil;mean=nil;count=nil;lastPerf=nil;peak=nil;trend=nil;pulse=nil;for i=1,8 do samples[i]=nil;rising[i]=nil;parts[i]=nil;modules[i]=nil;overlap[i]=nil end;C.release(box) end)
 	end
 	C.mount(box,nil,588)
-	C.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.1|Health 4.1"),"GameFontNormalLarge")
+	C.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.0.0|Health 4.0.0"),"GameFontNormalLarge")
 	summary=C.label(22,-51)
 	fpsLabel=C.label(22,-81,"","GameFontNormalLarge")
 	lines=C.label(22,-127,"","GameFontHighlightSmall")

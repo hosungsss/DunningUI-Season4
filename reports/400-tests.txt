@@ -1,0 +1,42 @@
+86500 e1fee588e540113253dd43233ec3f76d18fde7a4d603178321d4bd5c82c7cfd0
+locale_test PASS
+profile_test PASS
+launcher_test PASS
+testT1 PASS
+test_alpha1 PASS
+audit PASS
+game_test PASS
+test24 PASS
+test25 PASS
+test26 PASS
+test27 PASS
+test28 PASS
+test29 PASS
+test30 PASS
+test31 PASS
+test32 PASS
+test33 PASS
+studio_test PASS
+test36 PASS
+test37 PASS
+test38 PASS
+test39 PASS
+test40 PASS
+test41 PASS
+
+PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error
+zip core shared options game studio utility bags diagnostics warm repeat100 reads
+DunningUI_Season4_4.0.0.zip 151.267 185.684 252.655 319.829 359.856 404.942 406.509 441.623 549.289 -0.297 8
+DunningUI_Season4_4.0.0.zip 151.267 185.684 252.655 319.829 359.856 404.942 406.509 441.623 549.289 -0.297 8
+DunningUI_Season4_4.0.0.zip 151.267 185.684 252.655 319.829 359.856 404.942 406.509 441.623 549.289 -0.297 8
+
+::warning::145/430 KiB stretch targets missed
+::warning::400 KiB advisory target exceeded
+::warning::145/430 KiB stretch targets missed
+::warning::400 KiB advisory target exceeded
+::warning::145/430 KiB stretch targets missed
+::warning::400 KiB advisory target exceeded
+
+PASS classify, locales, duplicate, canonical promotion, replay, manual labels, malformed payload, close, edit
+PASS versions, thresholds, unknown build, blocked action
+PASS bounded GET retries and no POST replay

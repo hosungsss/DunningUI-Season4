@@ -152,7 +152,7 @@ function C.layoutManage(action)
 		end
 		if next(archive) then d.archive=archive end
 	else print("/dmin layout pin / unpin / prune / recover");return end
-	print("Studio 4.1",id,action)
+	print("Studio 4.0.0",id,action)
 end
 local function save()
 	if not draft or A.combat() or key~=resolution() then C.cancelStudio();return end
@@ -332,7 +332,7 @@ local function build()
 	f:SetScript("OnHide",function(self) C.cancelStudio();C.release(self) end)
 	end
 	C.mount(f,f.bar,636)
-	C.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r|cff00eafaUI|r  /  |cff58f2cfSTUDIO 4.1|r","GameFontNormal")
+	C.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r|cff00eafaUI|r  /  |cff58f2cfSTUDIO 4.0.0|r","GameFontNormal")
 	readout=C.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
 	local function invoke(b,key)
 		local op=b.duKey

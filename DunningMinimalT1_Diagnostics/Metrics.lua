@@ -6,7 +6,7 @@ local paths,groups
 local call,resolve,restricted=A.call,A.resolve,A.restricted
 function L.report()
 	local tag=A.buildTag()
-	print("Season 4 Alpha 4.1",tag,A.policy(tag))
+	print("Season 4 4.0.0",tag,A.policy(tag))
 	for _,key in ipairs({"addons","fps","latency","clock","combat","secret","frame","locale","build"}) do
 		local _,path=resolve(key)
 		print(key,path)

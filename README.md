@@ -13,7 +13,7 @@ Keep the Blizzard interface, customize your HUD and link profiles to specializat
 미니맵 아이콘 · Minimap menu `/dmin` · Studio `/dmin studio` · GitHub `/dmin github`  
 전투 전 · Before combat `/dmin combat` → 전투 후 · After combat `/dmin combat report`
 
-[한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [Modules](#modules) · [Troubleshooting](#help) · [Verification](#verify)
+[한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [폴더 · Folders](#modules) · [코어 · Core 4.4](#core) · [Troubleshooting](#help) · [Verification](#verify)
 
 **제작자** 아즈샤라 호드 더닝 · **Author** Dunning, Azshara Horde · [Google에서 더닝UI 검색](https://www.google.com/search?q=더닝UI)
 
@@ -97,6 +97,11 @@ Some diagnostic codes and product names remain in English. Font coverage depends
 | — | `/dmin lang` | 언어 선택 · Language picker |
 | — | `/dmin test` | 클라이언트 점검 · Client check |
 | — | `/dmin export` | 진단 결과 복사 · Export diagnostics |
+| — | `/dmin bench` | 8개 패키지 메모리 측정 · Load and measure all eight packages |
+| — | `/dmin combat` | 다음 전투 기록 예약 · Arm one encounter |
+| — | `/dmin combat report` | 전투 결과 복사 · Copy the encounter report |
+| — | `/dmin combat off` | 기록 취소 · Cancel capture |
+| — | `/dmin github` | 저장소 주소 복사 · Copy the repository URL |
 
 **GitHub 주소 복사 · Copy the GitHub URL**
 D 좌클릭 → 정보 → Ctrl+C → Esc · Left-click D → About → Ctrl+C → Esc
@@ -107,18 +112,67 @@ https://github.com/hosungsss/DunningUI-Season4
 
 <a id="modules"></a>
 
-## 폴더 구조 · AddOn folders
+## 폴더 구조 · Folder layout
 
-| Folder | 역할 / Purpose |
+**설치할 때** `_retail_/Interface/AddOns/` 바로 아래에 다음 8개 폴더를 나란히 두세요. 첫 번째 폴더는 기본 코어이고 나머지 7개는 기능을 사용할 때 불러옵니다. 폴더 이름은 시즌 4에서도 `DunningMinimalT1`으로 시작합니다.
+
+**Installation** Place all eight folders side by side under `_retail_/Interface/AddOns/`. The base package loads at startup. The other seven load on demand. Keep the folder names unchanged.
+
+| 폴더 · Folder | 역할 · Purpose | 소스 순서 · Source TOC | 배포 ZIP · Packed Lua |
+|---|---|---|---|
+| [DunningMinimalT1/](DunningMinimalT1/) | 코어·HUD·미니맵 버튼 · Core, HUD and launcher | [16 Lua](DunningMinimalT1/DunningMinimalT1.toc) | `Loader.lua` |
+| [DunningMinimalT1_Shared/](DunningMinimalT1_Shared/) | 공용 화면·프로필 · Shared widgets and profiles | [3 Lua](DunningMinimalT1_Shared/DunningMinimalT1_Shared.toc) | `Layout.lua` |
+| [DunningMinimalT1_Options/](DunningMinimalT1_Options/) | 설정·빠른 메뉴·언어 · Settings, shortcuts and languages | [6 Lua](DunningMinimalT1_Options/DunningMinimalT1_Options.toc) | `Locales.lua` |
+| [DunningMinimalT1_Studio/](DunningMinimalT1_Studio/) | HUD·좌표 배치 · HUD and coordinate layout | [1 Lua](DunningMinimalT1_Studio/DunningMinimalT1_Studio.toc) | `Studio.lua` |
+| [DunningMinimalT1_Game/](DunningMinimalT1_Game/) | 게임 설정·프리셋 · Game settings and presets | [2 Lua](DunningMinimalT1_Game/DunningMinimalT1_Game.toc) | `Game.lua` |
+| [DunningMinimalT1_Utility/](DunningMinimalT1_Utility/) | 창 이동·상인·지도·채팅 · Windows, vendors, maps and chat | [3 Lua](DunningMinimalT1_Utility/DunningMinimalT1_Utility.toc) | `Windows.lua` |
+| [DunningMinimalT1_Bags/](DunningMinimalT1_Bags/) | 가방 여유 공간 · Free bag slots | [1 Lua](DunningMinimalT1_Bags/DunningMinimalT1_Bags.toc) | `Bags.lua` |
+| [DunningMinimalT1_Diagnostics/](DunningMinimalT1_Diagnostics/) | 메모리·전투 기록 · Memory and encounter reports | [3 Lua](DunningMinimalT1_Diagnostics/DunningMinimalT1_Diagnostics.toc) | `Metrics.lua` |
+
+**소스와 ZIP의 차이** [maintain.py](maintain.py)는 각 `.toc` 순서대로 Lua 소스를 묶습니다. 예를 들어 배포본의 `Windows.lua`에는 상인·지도·채팅 기능도 포함됩니다. 수정할 때는 왼쪽 폴더의 원본 파일을 사용하세요.
+
+**Source and ZIP** The packager combines each folder’s Lua files in TOC order. The installer contains one Lua file per package. Follow the source TOC links above when editing individual modules.
+
+| 저장소 경로 · Repository path | 용도 · Purpose |
 |---|---|
-| DunningMinimalT1 | 코어·미니맵 / Core and launcher |
-| DunningMinimalT1_Shared | 공용 화면·프로필 / Shared widgets and profiles |
-| DunningMinimalT1_Options | 설정·빠른 메뉴 / Settings and shortcuts |
-| DunningMinimalT1_Studio | 배치 편집 / Layout editor |
-| DunningMinimalT1_Game | 게임 옵션 / Game settings |
-| DunningMinimalT1_Utility | 창 이동·상인·지도 / Windows, vendors and maps |
-| DunningMinimalT1_Bags | 가방 공간 / Bag space |
-| DunningMinimalT1_Diagnostics | 성능·진단 / Metrics and diagnostics |
+| [dist/](dist/) | 버전별 설치 ZIP과 SHA-256 · Versioned installers and checksums |
+| [registry/](registry/) | API 기준 자료와 모듈 의존성 · API snapshots and module dependencies |
+| [reports/](reports/) | [v4.0.0 검증 결과 · Verification results](reports/400-tests.txt) |
+| [.github/workflows/](.github/workflows/) | 검증·배포 자동화 · Verification and release workflows |
+
+<a id="core"></a>
+
+## 코어 구조 · Core 4.4 architecture
+
+**v4.0.0**은 애드온 배포 버전이고 **4.4**는 내부 코어 버전입니다. 아래 화살표는 실행 흐름과 의존 관계를 나타냅니다. 파일 로딩 순서는 [코어 TOC](DunningMinimalT1/DunningMinimalT1.toc)에서 확인할 수 있습니다.
+
+**v4.0.0** is the addon release. **4.4** identifies its runtime core. The diagram shows runtime paths. The core TOC lists the exact file order.
+
+```mermaid
+flowchart TD
+    A["PLAYER_LOGIN"] --> B["API.lua · 보호 조건 / Guards"]
+    B --> C["Core.lua · 설정 및 이벤트 / Settings and events"]
+    C --> D["Runtime.lua · 공유 타이머 / Shared ticker"]
+    D --> E["Display.lua · HUD"]
+    E --> F["Recovery.lua · 측정값 검증 / Metric checks"]
+    C --> G["Loader.lua · 요청 시 로드 / On demand"]
+    G --> H["Shared → Options, Studio, Game, Diagnostics"]
+    G --> I["Utility, Bags"]
+```
+
+| 동작 · Stage | 담당 소스 · Implementation |
+|---|---|
+| 시작 · Startup | [Core](DunningMinimalT1/Core.lua)와 [API](DunningMinimalT1/API.lua)가 전투·제한값 보호 함수를 확인하고 [History](DunningMinimalT1/History.lua)에서 설정을 복원합니다. · Core checks combat and secret-value guards before restoring settings. |
+| 기능 로드 · Loading | [Loader](DunningMinimalT1/Loader.lua)는 전투 중 새 패키지 로드를 거부합니다. 준비 확인 후 등록 내용을 적용합니다. · The loader checks readiness before committing staged registrations outside combat. |
+| 화면 갱신 · Updates | [Runtime](DunningMinimalT1/Runtime.lua)은 HUD와 좌표에 3초 타이머를 공유합니다. 전투 중에는 HUD 처리 뒤 해당 주기를 종료합니다. · HUD and coordinates share a three-second ticker. In combat the tick ends after HUD work. |
+| 부하 조절 · Load control | [Optimize](DunningMinimalT1/Optimize.lua)는 자동 모드에서 부하 신호가 두 번 연속 나타나면 LIGHT로 전환하고 정상 표본 세 번 후 복귀합니다. · Two consecutive poor samples trigger LIGHT. Three healthy samples clear it. |
+| 오류 복구 · Recovery | [Recovery](DunningMinimalT1/Recovery.lua)는 FPS·지연 시간 API 변경을 확인합니다. Runtime은 HUD와 좌표 모듈의 재시도를 3초, 9초, 30초로 제한합니다. · Metric checks and module retries are separate. Only read-only displays are retried. Vendor actions are never replayed. |
+| 격리 · Isolation | [Resilience](DunningMinimalT1/Resilience.lua)는 반복 실패한 기능을 격리합니다. 두 표시 모듈 모두 격리되면 전투 밖에서 안전 모드로 전환합니다. · When both displays are isolated, safe mode takes effect outside combat. |
+
+**진단 해석 · Reading diagnostics**
+
+- `RAM (6/8)`은 현재 적재된 여섯 패키지의 합계입니다. `/dmin bench`는 나머지도 불러오므로 초기 상태를 비교하려면 먼저 `/reload`하세요. · RAM covers loaded packages only. Reload before measuring a fresh baseline.
+- 전투 기록은 선택 기능입니다. 프레임 시간은 게임 전체를 반영하며 `CPU N/A`는 측정값이 없다는 뜻입니다. · Encounter recording is opt-in. Frame times cover the whole client. Unavailable CPU data does not imply zero usage.
 
 <a id="help"></a>
 

@@ -120,8 +120,8 @@ end
 function C.clocks() return ticker,pending end
 local function blocked(_,name)
 	if A.restricted(name) or type(name)~="string" then return end
-	if name=="DunningMinimalT1" then C.note("BLOCKED");return end
-	for _,v in pairs(A.packages) do if v==name then C.note("BLOCKED");return end end
+	if name=="DunningMinimalT1" then C.note("BLOCKED");C.incident("Core","BLOCKED");return end
+	for _,v in pairs(A.packages) do if v==name then C.note("BLOCKED");C.incident("Core","BLOCKED");return end end
 end
 C.listen("Runtime","ADDON_ACTION_BLOCKED",blocked)
 C.listen("Runtime","ADDON_ACTION_FORBIDDEN",blocked)

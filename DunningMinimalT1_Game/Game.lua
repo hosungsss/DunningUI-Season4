@@ -111,10 +111,10 @@ local conflict=t("외부 변경|Changed externally")
 function G.read(k)
 	if not G.by[k] or A.combat() then return nil,na end
 	local tag=A.buildTag()
-	if tag~="120107/71586" then return nil,na end
+	if A.policy(tag)~="TARGET" then return nil,na end
 	local ok,v,_,_,char,locked,secure,ro=A.call("info",k)
 	if not ok or A.restricted(v) or A.restricted(char) or A.restricted(locked) or A.restricted(secure) or A.restricted(ro)
-	  or type(char)~="boolean" or locked~=false or ro~=false or type(secure)~="boolean"
+	  or type(char)~="boolean" or locked~=false or ro~=false or secure~=false
 	  or not A.resolve("write") or (type(v)~="string" and type(v)~="number") then return nil,na end
 	v=tonumber(v)
 	if not sane(k,v) then return nil,na end

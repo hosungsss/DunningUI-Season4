@@ -1,6 +1,6 @@
 local _,C=...
 local A=C.api
-local isolated,missed={},{}
+local isolated={}
 local log,cursor,repeats={},0,1
 function C.trace(name,reason)
 	local msg=name.." / "..reason
@@ -38,7 +38,7 @@ function C.scene() return scene end
 function C.isolate(m)
 	m.attempt,m.good,m.waiting=nil,nil,nil
 	if isolated[m[1]] then return end
-	isolated[m[1]]=true;C.trace(m[1],"ISOLATED");C.note("ISOLATED")
+	C.incident(m[1],"ISOLATED");isolated[m[1]]=true;C.trace(m[1],"ISOLATED");C.note("ISOLATED")
 	if isolated.Display and isolated.Coordinates then protect=true end
 end
 function C.clearIsolation(name)
@@ -58,26 +58,6 @@ function C.coreState(k)
 	local _,m=C.registered(k)
 	return C.retryState(k) or (m and m.suspended and k=="Coordinates" and C.conflict("coords") and "YIELD") or (m and m.attempt and "VERIFY" or nil)
 end
-function C.missing(k)
-	missed[k]=true
-end
-local function review()
-	if A.combat() or not next(missed) then return end
-	local cfg,faults=C.state()
-	if cfg.safe or cfg.stock then return end
-	local found=false
-	for k in pairs(missed) do
-		if A.resolve(k) then
-			missed[k]=nil
-			if cfg.hud and cfg[k] and C.reopen(k) then found=true end
-		end
-	end
-	if found and not faults.Display then C.note("REBIND");C.rebind() end
-end
 for _,event in ipairs({"PLAYER_LOGIN","ZONE_CHANGED_NEW_AREA","PLAYER_ENTERING_WORLD","CHALLENGE_MODE_START","CHALLENGE_MODE_COMPLETED","PLAYER_REGEN_ENABLED","PLAYER_UPDATE_RESTING"}) do
 	C.listen("Context",event,context)
 end
-for _,event in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_ENTERING_WORLD","ADDON_LOADED"}) do
-	C.listen("Resilience",event,review)
-end
-C.listen("Resilience","PLAYER_REGEN_ENABLED",C.protect)

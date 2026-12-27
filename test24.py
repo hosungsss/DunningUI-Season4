@@ -51,7 +51,7 @@ cmd('safe');cmd('restart');assert(timers==1 and stats.shown and mini.shown and n
 test("""
 stats.SetText=error;fps=72;tick();assert(ns.coreState('Display')=='ISOLATED' and not DunningMinimalT1DB.safe)
 ""","C_Timer.After=function()return false end")
-print('PASS Core 3.9 loader errors, missing metrics rebind, dual isolation to safe mode, restart and rejected retries')
+print('PASS Core 4.1 loader errors, missing metrics rebind, dual isolation to safe mode, restart and rejected retries')
 test("""
 assert(p.action('save','Bear',true))
 cmd('right');cmd('theme heritage')
@@ -80,7 +80,7 @@ press('* '..ns.color()..master.group..'|r   '..master.label..'    0%');assert(p.
 press('Favorites');press('+');press('Apply (1)');press('Confirm (1)')
 assert(#p.db.recent==1 and vals.Sound_MasterVolume=='0.1')
 press('Recent');cmd('diag');assert(DunningMinimalT1Health.shown)
-local n=0;GetAddOnMemoryUsage=function() n=n+1;return 42 end
+UpdateAddOnMemoryUsage=function() end;local n=0;GetAddOnMemoryUsage=function() n=n+1;return 42 end
 for i=1,30 do tick() end;assert(n>0)
 DunningMinimalT1Health:Hide();local last=n;for i=1,30 do tick() end;assert(n==last and timers==1)
 cmd('studio');ns.edit('spacing');ns.edit('spread');ns.edit('fit');ns.edit('apply')

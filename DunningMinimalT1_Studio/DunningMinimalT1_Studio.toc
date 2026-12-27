@@ -1,9 +1,9 @@
-## Interface: 120107
-## Title: DunningUI Alpha | Studio 3.5
+## Interface: 120107, 120200
+## Title: DunningUI Alpha | Studio 3.8
 ## Author: 아즈샤라 호드 더닝 / Dunning (Azshara Horde)
 ## Dependencies: DunningMinimalT1
 ## LoadOnDemand: 1
 ## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
 ## X-Website: https://github.com/hosungsss/DunningUI-Season4
-## Version: 4.0.0-alpha.3.5
+## Version: 4.0.0-alpha.3.8
 Studio.lua

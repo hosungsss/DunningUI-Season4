@@ -10,6 +10,47 @@ local loading,config
 local shared={__index=C,__newindex=C}
 local packages={shared="DunningMinimalT1_Shared",bags="DunningMinimalT1_Bags",utility="DunningMinimalT1_Utility",diagnostics="DunningMinimalT1_Diagnostics",game="DunningMinimalT1_Game",studio="DunningMinimalT1_Studio",options="DunningMinimalT1_Options"}
 A.packages=packages
+A.ids={"Core","Shared","Options","Game","Studio","Utility","Bags","Diagnostics"}
+function A.policy(tag)
+ if tag=="120107/71586" then return "TARGET" end
+ if tag=="120200/71601" then return "PTR" end
+ return "UNTESTED"
+end
+function A.measure(key,values)
+ if not A.resolve(key) then return end
+ local ok,v=A.call(key.."Update")
+ if not ok or A.restricted(v) or v==false then return end
+ local sum,count=0,0
+ for i,id in ipairs(A.ids) do
+  local kind=id:lower()
+  local pkg=packages[kind] or "DunningMinimalT1"
+  local active=i==1 or C[kind.."Ready"]
+  if not active then
+   active=A.loaded(pkg,true)
+   if active==nil then return end
+  end
+  local n
+  if active then
+   ok,n=A.call(key,pkg)
+   if not ok or A.restricted(n) or type(n)~="number" or not (n>=0 and n<10000000) then return end
+   sum=sum+n;count=count+1
+  end
+  if values then values[i]=n end
+ end
+ return sum,count
+end
+function C.benchmark()
+ if A.combat() then return end
+ if not C.bench then
+  local start,count=A.measure("mem")
+  if not start then print("RAM N/A");return end
+  C.bench={start=start,count=count}
+ end
+ for i=2,8 do
+  if not C.options(A.ids[i]:lower()) then print("Incomplete",A.ids[i]);return end
+ end
+ C.tools("export")
+end
 function C.options(kind)
 	kind=kind or "options"
 	local flag=kind.."Ready"

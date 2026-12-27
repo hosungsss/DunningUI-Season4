@@ -18,9 +18,11 @@ local registry={
 	profiling={"C_CVar.GetCVar","GetCVar"},locale={"GetLocale"},frame={"CreateFrame"}
 }
 
+local primary,dual={},{}
 for key,paths in pairs(registry) do
-	if #paths==1 then registry[key]=paths[1] end
+ if #paths==1 then primary[key]=paths[1] else dual[key]=paths end
 end
+registry=primary
 local function lookup(path)
 	local ns,method=path:match("^([%w_]+)%.([%w_]+)$")
 	if not ns then return _G[path] end
@@ -28,7 +30,7 @@ local function lookup(path)
 	if type(obj)=="table" then return obj[method] end
 end
 local function resolve(key)
-	local paths=registry[key]
+	local paths=registry[key] or dual[key]
 	if not paths then return nil,"MISSING" end
 	local single=type(paths)=="string"
 	for i=1,single and 1 or #paths do
@@ -51,14 +53,16 @@ end
 function A.bootstrap()
 	return resolve("combat")~=nil and resolve("secret")~=nil
 end
+local function restricted(v)
+	local fn=rawget(_G,"issecretvalue")
+	if type(fn)~="function" then return true end
+	local ok,result=pcall(fn,v)
+	return not ok or result~=false
+end
 function A.combat()
-	local combat,secretFn=rawget(_G,"InCombatLockdown"),rawget(_G,"issecretvalue")
-	if type(combat)~="function" or type(secretFn)~="function" then return true end
-	local ok,v=pcall(combat)
-	if not ok then return true end
-	local checked,secret=pcall(secretFn,v)
-	if not checked or secret~=false then return true end
-	return v~=nil and v~=false
+	local ok,v=call("combat")
+ if not ok or restricted(v) then return true end
+ return v~=nil and v~=false
 end
 function A.locale()
 	local ok,v=call("locale")
@@ -88,25 +92,23 @@ function A.timer(fn)
 	tickerBroken=factory
 	error("invalid ticker, reload required")
 end
-local function restricted(v)
-	local fn=rawget(_G,"issecretvalue")
-	if type(fn)~="function" then return true end
-	local ok,result=pcall(fn,v)
-	return not ok or result~=false
-end
 A.call=call
 A.restricted=restricted
 A.resolve=resolve
-function A.loaded(id)
-	local ok,v=call("addons",id)
-	if not ok or restricted(v) then return nil end
-	if v==nil or v==false then return false end
-	if v==true or v==1 then return true end
+function A.loaded(id,strict)
+ local ok,v,done=call("addons",id)
+ if not ok or restricted(v) then return end
+ if strict then
+  if restricted(done) then return end
+  if done~=nil and (type(done)~="boolean" or v~=done) then return end
+ end
+ if v==nil or v==false then return false end
+ if v==true or v==1 then return true end
 end
 -- Read only public numbers before formatting.
 local function sample(key)
-	local fn=key=="fps" and GetFramerate or key=="latency" and GetNetStats
-	if type(fn)~="function" then return nil,"MISSING" end
+	local fn=resolve(key)
+	if not fn then return nil,"MISSING" end
 	local v,_,_,world=fn()
 	if key=="latency" then v=world end
 	if restricted(v) then return nil,"RESTRICTED" end
@@ -121,10 +123,11 @@ end
 function A.baseline(old,store)
 	local keys,codes,prior={},{},{}
 	for k in pairs(registry) do keys[#keys+1]=k end
-	table.sort(keys)
+	for k in pairs(dual) do keys[#keys+1]=k end
+ table.sort(keys)
 	for i,k in ipairs(keys) do
 		local _,path=resolve(k)
-		local p=registry[k]
+		local p=registry[k] or dual[k]
 		local first=type(p)=="string" and p or p[1]
 		local last=type(old)=="table" and old[k] or type(old)=="string" and  #old==4+#keys and old:sub(1,4)=="A29:" and old:sub(4+i,4+i)
 		if last=="?" then last="UNREADABLE" elseif last=="1" then last=first elseif last=="2" and type(p)=="table" then last=p[2] elseif last=="0" then last="MISSING" end
@@ -132,7 +135,7 @@ function A.baseline(old,store)
 		codes[i]=path=="MISSING" and "0" or path=="UNREADABLE" and "?" or path==first and "1" or "2"
 	end
 	store.paths="A29:"..table.concat(codes)
-	A.inventory={registry,lookup,prior,store.paths}
+	A.inventory={registry,lookup,prior,store.paths,dual}
 end
 function A.ready(name,cfg)
 	if name=="Display" and cfg.hud then return resolve("clock")~=nil end

@@ -12,11 +12,11 @@ function C.quick(current)
  if box and box:IsShown() then box:Hide();return end
  if not box then
   local f=A.frame("Frame",nil,UIParent)
-  f:SetSize(244,450);f:SetPoint("CENTER");f:SetFrameStrata("DIALOG");f:EnableMouse(true)
+  f:SetSize(244,508);f:SetPoint("CENTER");f:SetFrameStrata("DIALOG");f:EnableMouse(true)
   local bg=f:CreateTexture(nil,"BACKGROUND")
   bg:SetAllPoints(f);bg:SetColorTexture(.025,.05,.08,.98)
   local title=f:CreateFontString(nil,"OVERLAY","GameFontNormal")
-  title:SetPoint("TOP",0,-12);title:SetText("|cff58f2cfDunningUI|r   3.5")
+  title:SetPoint("TOP",0,-12);title:SetText("|cff58f2cfDunningUI|r   3.8")
   local function cancel()
    if confirm then confirm:SetText(confirm.caption);confirm=nil end
   end
@@ -41,7 +41,7 @@ function C.quick(current)
   end
   row("","설정|Settings");row("studio","UI Studio");row("game","게임 설정|Game settings")
   row("lang","언어|Language");row("profiles","프로필|Profiles");row("diag","성능 및 진단|Performance & diagnostics")
-  row("test","자체 검사|Self-test");row("export","진단 결과 복사|Export report")
+  row("bug",C.bugLabel);row("bench","RAM  8/8  /dmin bench");row("test","자체 검사|Self-test");row("export","진단 결과 복사|Export report")
   row("restart","모듈 재시작|Restart modules");row("stock","기본 UI 전환|Toggle stock UI")
   lock=row("lock","");row("icon","아이콘 위치 초기화|Reset icon")
   row("hide","아이콘 숨기기|Hide icon");row("close","닫기|Close")

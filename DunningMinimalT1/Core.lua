@@ -34,7 +34,7 @@ end
 function C.fail(m)
 	if faults[m[1]] then return end
 	faults[m[1]]=true
-	C.note(m[1])
+	C.note(m[1]);C.incident(m[1],"ERROR")
 	C.trace(m[1],"FAULT")
 	if not pcall(m[3]) then blocked[m[1]]=true;C.trace(m[1],"STOP");C.isolate(m)
 	elseif not pcall(C.schedule,m,C.state,faults) then C.isolate(m) end
@@ -158,6 +158,12 @@ local function command(msg)
   if #code==4 and code~="auto" then code=code:sub(1,2)..code:sub(3):upper() end
   C.chooseLanguage(code);return
  end
+ if msg=="bug" then
+  if not C.api.combat() and C.options("diagnostics") then C.tools(msg) end
+  return
+ end
+ if msg=="bench reset" then C.bench=nil;print("RAM reset");return end
+ if msg=="bench" then C.benchmark();return end
  if msg=="icon" then C.launch(nil,true);return end
 	if msg=="test" then msg="check" end
 	if msg=="memory" then msg="diag" end
@@ -188,7 +194,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 Alpha 3.5",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 Alpha 3.8",(draft or queued) and "pending" or "ready")
 		C.health(db)
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
@@ -230,11 +236,11 @@ local function start()
 	DunningMinimalT1DB=db
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI Alpha 3.5  /dmin test  /dmin export")
+	print("DunningUI Alpha 3.8  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
-	if tag~="unknown" and tag~="120107/71586" then
+	if tag~="unknown" and C.api.policy(tag)=="UNTESTED" then
 
 		C.note("BUILD")
 
@@ -293,7 +299,7 @@ local function handle(_,event,...)
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
 		locked=true
-		print("Season 4 Alpha 3.5: missing combat or secret guard. Disabled.")
+		print("Season 4 Alpha 3.8: missing combat or secret guard. Disabled.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then

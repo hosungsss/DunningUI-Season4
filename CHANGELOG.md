@@ -1,3 +1,9 @@
+# Alpha 3.8 · Core 4.1
+
+[사용자 신고 및 중복 집계 · Community reporting and deduplication](RELEASE38.md)
+
+[Alpha 3.7](Alpha37.md) · [Alpha 3.6](Alpha36.md)
+
 # 변경 이력 / Changelog
 
 [3.5 · 12 languages](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5) · [3.4.1](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.4.1)

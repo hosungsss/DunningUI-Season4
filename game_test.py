@@ -11,7 +11,7 @@ C_CVar={}
 function C_CVar.GetCVarInfo(k)
  if k==missing then return end
  if k==fault then error('read failed') end
- return vals[k] or '0','0',k~='autoLootDefault',k=='autoLootDefault',k==locked,k=='nameplateShowEnemies',k==ro
+ return vals[k] or '0','0',k~='autoLootDefault',k=='autoLootDefault',k==locked,k==secureKey,k==ro
 end
 function C_CVar.SetCVar(k,v)
  assert(not combat)

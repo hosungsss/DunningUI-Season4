@@ -8,25 +8,20 @@ local breakdown,impact,previousCount
 local parts,modules,overlap={},{},{}
 local samples,rising={},{}
 local function memory(cpu)
-	local n,loaded=0,0
-	for i,id in ipairs({"Core","Options","Game","Studio","Utility","Diagnostics","Bags","Shared"}) do
-		local active=C.metrics.active(id)
-		if active==nil then n=nil end
-		if active then
-			loaded=loaded+1
-			local pkg=i==1 and "DunningMinimalT1" or "DunningMinimalT1_"..id
-			local ok,v=C.api.call("mem",pkg)
-			local available,m
-			local value=ok and num(v)
+	local n,loaded=C.metrics.total,0
+ for i,id in ipairs(C.api.ids) do
+  local value=C.metrics.total and C.metrics.ram[i]
+
+  if value then
+   loaded=loaded+1
+   local m=C.metrics.cpu[i]
 			local prev=samples[i]
 			rising[i]=prev and value and value>prev+1 and math.min(5,rising[i]+1) or 0
 			samples[i]=value or nil
-			if cpu then available,m=C.api.call("cpu",pkg) end
-			if n and value then n=n+value else n=nil end
-			parts[loaded]=(rising[i]>=5 and "|cffffbf69+|r" or "")..id:sub(1,2).." "..(value and string.format("%.0f",value) or "-").."/"..(available and num(m) and string.format("%.1f",m) or "-")
+			parts[loaded]=(rising[i]>=5 and "|cffffbf69+|r" or "")..id:sub(1,2).." "..string.format("%.0f",value).."/"..(cpu and num(m) and string.format("%.1f",m) or "-")
 		end
 	end
-	breakdown=loaded.."/8 KB/ms   "..table.concat(parts,"  ",1,loaded)
+	breakdown=n and loaded.."/8 KB/ms   "..table.concat(parts,"  ",1,loaded) or "RAM N/A"
 	if previousCount~=loaded then first,last,peak,trend=nil,nil,nil,0;previousCount=loaded end
 	if not n then C.memoryAlert=nil;last=nil;first=nil;peak=nil;trend=0;return "N/A" end
 	first=first or n
@@ -65,7 +60,7 @@ local function paint(live)
 		impact=A.impact(true,true)
 	end
 	local tint=state=="OK" and C.color() or state=="ERROR" and "|cffff647c" or "|cffffbf69"
-	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 3.9")
+	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 4.1")
 	fpsLabel:SetText((f and math.floor(f) or "-").." FPS                     "..(num(world) or "-").." ms                     "..C.color()..C.autoStatus().."|r")
 	local i,count=0,0
 	for k,flag in ("Display hud Coordinates coords Gryphons gryphon Windows move Vendor vendor Links url"):gmatch("(%a+) (%a+)") do
@@ -81,7 +76,7 @@ local function paint(live)
 		table.concat(modules,"   ",1,3),
 		table.concat(modules,"   ",4,6),
 		C.runtimeStatus(),
-		"Core 3.9   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
+		"Core 4.1   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
 		"Overlap   "..(count>0 and table.concat(overlap," / ",1,count) or "-"),
 		t("정상 설정 사본    |Snapshot    ")..(C.snapshot() and "OK" or "–").."    "..C.latest()
 	},"\n\n"))
@@ -97,7 +92,7 @@ local function build()
 		box:SetScript("OnHide",function() C.liveHealth=nil;C.memoryAlert=nil;breakdown=nil;impact=nil;previousCount=nil;first=nil;last=nil;mean=nil;count=nil;lastPerf=nil;peak=nil;trend=nil;pulse=nil;for i=1,8 do samples[i]=nil;rising[i]=nil;parts[i]=nil;modules[i]=nil;overlap[i]=nil end;C.release(box) end)
 	end
 	C.mount(box,nil,588)
-	C.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 3.5|Health 3.5"),"GameFontNormalLarge")
+	C.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 3.8|Health 3.8"),"GameFontNormalLarge")
 	summary=C.label(22,-51)
 	fpsLabel=C.label(22,-81,"","GameFontNormalLarge")
 	lines=C.label(22,-127,"","GameFontHighlightSmall")

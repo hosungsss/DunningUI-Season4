@@ -4,7 +4,7 @@ l=boot("DunningMinimalDB={right=true};DunningGameAccount={version=1};DunningProf
 l.execute("""
 cmd('test');assert(ns.diagnosticsReady and timers==1)
 assert(not DunningMinimalT1DB.right and DunningMinimalDB.right and not DunningGameAccountT1)
-cmd('export');assert(exportBox.selected:find('Alpha 3.5',1,true) and exportBox.selected:find('NOT LOADED'))
+cmd('export');assert(exportBox.selected:find('Alpha 3.8',1,true) and exportBox.selected:find('NOT LOADED'))
 cmd('stock');assert(timers==0);cmd('stock');assert(timers==1)
 """)
 boot("other='DunningMinimal'").execute("assert(not SlashCmdList.DUNNINGMINIMAL and timers==0)")

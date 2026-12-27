@@ -1,9 +1,21 @@
 local _,C=...
 -- One shared 3 s clock. No new timers per failure.
+local pending
+function C.incident(k,why)
+ if k then
+  -- Internal callers only pass registered module keys and normalized reason codes.
+  local id=k.."-"..why
+  if C.problem==id then return end
+  C.problem=id;pending=true
+ end
+ if pending and not C.api.combat() then
+  pending=nil;print("DunningUI",C.bugLabel,"/dmin bug")
+ end
+end
 local keys={"fps","latency","bags"}
 
 local function reset(s)
-	s[2],s[3],s[4],s[5],s[6]=0,0,0,"READY",nil
+	s[2],s[3],s[4],s[5],s[6],s[7]=0,0,0,"READY",nil,nil
 end
 -- Slots: errors, wait ticks, strikes, successes, phase, last reason
 local states={}
@@ -25,7 +37,8 @@ local function read(key,s,tick,reader)
 	else value,reason=C.api.read(key) end
 	if value then
 		if s[6] then C.trace(key,"RESUMED") end
-		if s[5]=="OK" then return value end
+		if s[8] then s[8]=nil;C.trace(key,"RECOVERED") end
+  if s[5]=="OK" then return value end
 		if tick and s[4]<3 then s[4]=s[4]+1 end
 		if s[4]>=3 then s[3]=0;s[4]=3 end
 		s[5]=s[3]>0 and "PROBATION" or "OK"
@@ -36,13 +49,16 @@ local function read(key,s,tick,reader)
 	s[1]=math.min(999999,s[1]+1)
 	s[3]=s[3]+1
 	if s[3]==2 then C.trace(key,"UNSTABLE") end
-	if reason=="MISSING" then C.missing(key) end
+	if s[3]>=4 then
+  s[7]=C.api.resolve(key);s[8]=true
+ end
 	if s[3]~=2 and s[6]~=reason then C.trace(key,reason) end
 	s[6]=reason
 	C.note(reason)
 	s[2]=s[3]<3 and s[3] or s[3]==3 and 10 or 0
 	s[5]=s[2]>0 and "WAIT" or "OPEN"
 	if s[5]=="OPEN" then
+  C.incident(key,reason)
 		print("DunningUI",key,reason,C.t("표시 중단 · /dmin retry|paused · /dmin retry"))
 	end
 end
@@ -64,9 +80,21 @@ function C.bagText(tick)
 	if not states.bags then states.bags={0,0,0,0,"READY",nil} end
 	return read("bags",states.bags,tick,C.bags)
 end
-function C.reopen(key)
-	local s=states[key]
-	if s and s[6]=="MISSING" and s[5]=="OPEN" then reset(s);return true end
+local function reviewAPI()
+ if pending then C.incident() end
+ local cfg,faults,found
+ for k,s in pairs(states) do
+  if s[5]=="OPEN" then
+   if not cfg then
+    if C.api.combat() then return end
+    cfg,faults=C.state()
+    if cfg.safe or cfg.stock or not cfg.hud or faults.Display then return end
+   end
+   local fn=C.api.resolve(k)
+   if cfg[k] and fn and fn~=s[7] then reset(s);found=true end
+  end
+ end
+ if found then C.note("REBIND");C.rebind() end
 end
 function C.retry()
 	for _,s in pairs(states) do
@@ -85,3 +113,8 @@ function C.health(cfg)
 		print(key,C.metric(key,cfg),s and s[1] or 0)
 	end
 end
+
+for _,event in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_ENTERING_WORLD","ADDON_LOADED"}) do
+	C.listen("Resilience",event,reviewAPI)
+end
+C.listen("Resilience","PLAYER_REGEN_ENABLED",C.protect)

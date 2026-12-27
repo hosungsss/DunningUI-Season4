@@ -1,0 +1,57 @@
+name: DunningUI API check
+'on':
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Reason for this check
+        required: true
+        type: choice
+        default: request
+        options: [request, expansion]
+  repository_dispatch:
+    types: [wow-expansion-released]
+permissions:
+  contents: read
+concurrency:
+  group: dunning-api-watch
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: lupa==2.8'
+      - run: python -B offline.py verify.py
+      - run: python -B offline.py ci37.py
+  scan:
+    needs: gate
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [live, ptr, ptr2, beta]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Gethe/wow-ui-source
+          ref: ${{ matrix.channel }}
+          path: out/source
+          persist-credentials: false
+          sparse-checkout: |
+            Interface/AddOns/Blizzard_APIDocumentationGenerated
+      - run: python -B watch37.py out/source ${{ matrix.channel }}
+      - run: python -B publish37.py ${{ matrix.channel }} "$BASE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}

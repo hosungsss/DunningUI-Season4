@@ -27,7 +27,7 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 Alpha 3.5",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	local rows={"DunningUI Season 4 Alpha 3.8",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links"}) do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
@@ -35,6 +35,16 @@ function C.summary()
 	rows[#rows+1]=C.counts()
 	rows[#rows+1]=C.runtimeStatus()
 	rows[#rows+1]=C.api.perf()
+ rows[#rows+1]=A.policy(rows[2])
+local L=C.metrics
+ local b=C.bench
+ if b and L.total and L.loaded==8 then
+ local n=L.total
+ b.full=b.full or n
+ rows[#rows+1]=string.format("base %d/8 %.2f KB load %s repeat %+.2f KB",b.count,b.start,b.count<8 and string.format("%+.2f KB",b.full-b.start) or "N/A",n-b.full)
+ for i,id in ipairs(A.ids) do rows[#rows+1]=string.format("%s %.2f KB",id,L.ram[i]) end
+end
+
 	rows[#rows+1]=timings()
 	for _,v in ipairs(C.api.impact(true)) do rows[#rows+1]=v end
 	return table.concat(rows," ; ")
@@ -65,7 +75,18 @@ function C.tools(msg)
 		candidate:SetScript("OnEnterPressed",C.closeExport)
 		field=candidate
 	end
-	local text=msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
+	local ticket
+ if msg=="bug" then
+  local tag=A.buildTag():gsub("/","-")
+  if not tag:match("^%d+%-%d+$") then tag="unknown" end
+  local issue=C.problem or "Core-MANUAL"
+  if not issue:match("^%a+%-%u+$") then return end
+  ticket="DUI38-"..tag.."-"..issue.."-"..C.language()
+  print(C.bugLabel,ticket)
+  print(C.disclosure)
+  ticket="https://github.com/hosungsss/DunningUI-Season4/issues/new?title="..ticket.."&body="..ticket
+ end
+ local text=ticket or msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
 	C.closeDashboard();C.close()
 	field:SetText(text);field:Show();field:SetFocus();field:HighlightText()
 	print(msg=="github" and C.t("GitHub 주소 복사 Ctrl+C · 닫기 Esc|Copy GitHub URL with Ctrl+C · Esc to close") or "DunningUI: Ctrl+C / Esc")
@@ -73,7 +94,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 Alpha 3.5",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 Alpha 3.8",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for _,k in ipairs({"fps","latency"}) do
 		local v,e=A.read(k)

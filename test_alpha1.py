@@ -326,6 +326,7 @@ for lang in 'koKR enUS enGB esES esMX deDE frFR itIT ptBR ruRU zhCN zhTW'.split(
  """)
 print("PASS 12 locale environments, menu bindings, one-click stock and return")
 vendor="""
+function GetBuildInfo() return "12.1.7","71586","x",120107 end
 MerchantFrame=CreateFrame()
 sales=0;repairs=0;money=1000;price=100;shift=false
 function IsShiftKeyDown() return shift end

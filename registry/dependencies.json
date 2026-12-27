@@ -1,0 +1,244 @@
+{
+  "addons": {
+    "owner": "Core",
+    "paths": [
+      "C_AddOns.IsAddOnLoaded",
+      "IsAddOnLoaded"
+    ]
+  },
+  "after": {
+    "owner": "Windows",
+    "paths": [
+      "C_Timer.After"
+    ]
+  },
+  "bags": {
+    "owner": "Bags",
+    "paths": [
+      "C_Container.GetContainerNumFreeSlots"
+    ]
+  },
+  "build": {
+    "owner": "Core",
+    "paths": [
+      "GetBuildInfo"
+    ]
+  },
+  "canRepair": {
+    "owner": "Vendor",
+    "paths": [
+      "CanMerchantRepair"
+    ]
+  },
+  "challenge": {
+    "owner": "Game",
+    "paths": [
+      "C_ChallengeMode.IsChallengeModeActive"
+    ]
+  },
+  "clock": {
+    "owner": "Display",
+    "paths": [
+      "C_Timer.NewTicker"
+    ]
+  },
+  "combat": {
+    "owner": "Core",
+    "paths": [
+      "InCombatLockdown"
+    ]
+  },
+  "cost": {
+    "owner": "Vendor",
+    "paths": [
+      "GetRepairAllCost"
+    ]
+  },
+  "cpu": {
+    "owner": "Diagnostics",
+    "paths": [
+      "GetAddOnCPUUsage"
+    ]
+  },
+  "cpuUpdate": {
+    "owner": "Diagnostics",
+    "paths": [
+      "UpdateAddOnCPUUsage"
+    ]
+  },
+  "cursor": {
+    "owner": "Windows",
+    "paths": [
+      "GetCursorPosition"
+    ]
+  },
+  "elapsed": {
+    "owner": "Diagnostics",
+    "paths": [
+      "debugprofilestop"
+    ]
+  },
+  "fps": {
+    "owner": "Display",
+    "paths": [
+      "GetFramerate"
+    ]
+  },
+  "frame": {
+    "owner": "Menu",
+    "paths": [
+      "CreateFrame"
+    ]
+  },
+  "groupSize": {
+    "owner": "Game",
+    "paths": [
+      "GetNumGroupMembers"
+    ]
+  },
+  "hook": {
+    "owner": "Gryphons",
+    "paths": [
+      "hooksecurefunc"
+    ]
+  },
+  "info": {
+    "owner": "Game",
+    "paths": [
+      "C_CVar.GetCVarInfo",
+      "GetCVarInfo"
+    ]
+  },
+  "instance": {
+    "owner": "Game",
+    "paths": [
+      "IsInInstance"
+    ]
+  },
+  "junk": {
+    "owner": "Vendor",
+    "paths": [
+      "C_MerchantFrame.SellAllJunkItems"
+    ]
+  },
+  "junkOK": {
+    "owner": "Vendor",
+    "paths": [
+      "C_MerchantFrame.IsSellAllJunkEnabled"
+    ]
+  },
+  "latency": {
+    "owner": "Display",
+    "paths": [
+      "GetNetStats"
+    ]
+  },
+  "loadUI": {
+    "owner": "Menu",
+    "paths": [
+      "C_AddOns.LoadAddOn",
+      "LoadAddOn"
+    ]
+  },
+  "locale": {
+    "owner": "Menu",
+    "paths": [
+      "GetLocale"
+    ]
+  },
+  "map": {
+    "owner": "Coordinates",
+    "paths": [
+      "C_Map.GetBestMapForUnit"
+    ]
+  },
+  "mem": {
+    "owner": "Diagnostics",
+    "paths": [
+      "GetAddOnMemoryUsage"
+    ]
+  },
+  "memUpdate": {
+    "owner": "Diagnostics",
+    "paths": [
+      "UpdateAddOnMemoryUsage"
+    ]
+  },
+  "money": {
+    "owner": "Vendor",
+    "paths": [
+      "GetMoney"
+    ]
+  },
+  "position": {
+    "owner": "Coordinates",
+    "paths": [
+      "C_Map.GetPlayerMapPosition"
+    ]
+  },
+  "profiling": {
+    "owner": "Diagnostics",
+    "paths": [
+      "C_CVar.GetCVar",
+      "GetCVar"
+    ]
+  },
+  "repair": {
+    "owner": "Vendor",
+    "paths": [
+      "RepairAllItems"
+    ]
+  },
+  "rest": {
+    "owner": "Menu",
+    "paths": [
+      "IsResting"
+    ]
+  },
+  "secret": {
+    "owner": "Core",
+    "paths": [
+      "issecretvalue"
+    ]
+  },
+  "settings": {
+    "owner": "Game",
+    "paths": [
+      "Settings.OpenToCategory",
+      "C_SettingsUtil.OpenSettingsPanel"
+    ]
+  },
+  "shift": {
+    "owner": "Vendor",
+    "paths": [
+      "IsShiftKeyDown"
+    ]
+  },
+  "showPanel": {
+    "owner": "Game",
+    "paths": [
+      "ShowUIPanel"
+    ]
+  },
+  "spec": {
+    "owner": "Menu",
+    "paths": [
+      "C_SpecializationInfo.GetSpecialization",
+      "GetSpecialization"
+    ]
+  },
+  "specInfo": {
+    "owner": "Menu",
+    "paths": [
+      "C_SpecializationInfo.GetSpecializationInfo",
+      "GetSpecializationInfo"
+    ]
+  },
+  "write": {
+    "owner": "Game",
+    "paths": [
+      "C_CVar.SetCVar",
+      "SetCVar"
+    ]
+  }
+}

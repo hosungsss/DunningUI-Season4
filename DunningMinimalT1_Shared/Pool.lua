@@ -3,6 +3,7 @@ if not C then return end
 local A=C.api
 -- One movable content layer. Only our non-protected dialogs borrow these widgets.
 local stage,bg
+local copy
 local buttons,labels,inputs={},{},{}
 local nb,nl,ni=0,0,0
 local function clicked(b,...)
@@ -101,12 +102,21 @@ function C.label(x,y,text,font,anchor)
 	a:SetPoint(anchor or "TOPLEFT",x,y);a:SetText(text or "");a:Show()
 	return a
 end
+-- Reports and the second profile field are mutually exclusive.
+function C.copyInput(parent,handler)
+ if not copy then copy=A.frame("EditBox",nil,parent,"InputBoxTemplate") end
+ copy:Hide();copy:ClearAllPoints()
+ if copy.SetParent then copy:SetParent(parent) end
+ if copy.SetFrameLevel and parent.GetFrameLevel then copy:SetFrameLevel(parent:GetFrameLevel()+2) end
+ if parent==stage then copy:SetFrameStrata("DIALOG") end
+ copy:SetScript("OnEscapePressed",handler);copy:SetScript("OnEnterPressed",handler)
+ return copy
+end
 function C.input(x,y,w,max)
 	local i=ni+1
 	local e=inputs[i]
-	if not e then e=A.frame("EditBox",nil,stage,"InputBoxTemplate");inputs[i]=e
-		if i>1 then e:SetScript("OnEscapePressed",C.blur);e:SetScript("OnEnterPressed",C.blur) end
-	end
+	if i==2 then e=C.copyInput(stage,C.blur) elseif not e then e=A.frame("EditBox",nil,stage,"InputBoxTemplate") end
+ inputs[i]=e
 	ni=i
 	e:SetPoint(y>0 and "BOTTOMLEFT" or "TOPLEFT",x,y)
 	e:SetSize(w,27);e:SetAutoFocus(false)

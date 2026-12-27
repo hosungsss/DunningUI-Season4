@@ -43,6 +43,7 @@ def extended():
  for ticket in (a,b):
   ticket['title']=ticket['body']=ticket['body'].replace('DUI38','DUI39')
  assert t.RX.fullmatch(a['title'].replace('DUI39','DUI40'))
+ assert t.RX.fullmatch(a['title'].replace('DUI39','DUI41'))
  p=t.plan([b,c,a])
  assert '#61.' in p[62][1] and 'dui38:primary' in p[63][0]
  assert 'dui38:watch' in t.plan([issue(i) for i in range(3)])[1][0]

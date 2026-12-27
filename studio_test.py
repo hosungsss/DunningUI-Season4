@@ -34,7 +34,7 @@ function pop(sec) local f=table.remove(calls,1);assert(f and f[1]==sec);f[2]() e
 """
 l=boot(pre)
 l.execute("""
-cmd('');press('UI Studio 4.0');assert(DunningStudio2.shown and not DunningMinimalT1Menu.shown)
+cmd('');press('UI Studio 4.1');assert(DunningStudio2.shown and not DunningMinimalT1Menu.shown)
 drag(610,330);assert(stats.point[1]=='CENTER')
 ns.edit('s+');ns.edit('a-');assert(stats.font==12.6 and stats.alpha==.95)
 ns.edit('undo');assert(stats.alpha==1);ns.edit('redo');assert(stats.alpha==.95)

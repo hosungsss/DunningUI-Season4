@@ -3,7 +3,7 @@ if not C then return end
 local A=C.api
 local enabled=false
 local samples={}
-local field,attempts=nil,0
+local field
 function C.run(key,fn,...)
 	if not enabled then return pcall(fn,...) end
 	local start=C.api.now()
@@ -27,7 +27,7 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 Alpha 4.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	local rows={"DunningUI Season 4 Alpha 4.1",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links"}) do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
@@ -52,7 +52,7 @@ end
 end
 function C.closeExport()
 	if field then
-		pcall(field.ClearFocus,field);pcall(field.Hide,field);pcall(field.SetText,field,"")
+		pcall(field.ClearFocus,field);pcall(field.Hide,field);pcall(field.SetText,field,"");field=nil
 	end
 end
 function C.tools(msg)
@@ -67,15 +67,13 @@ function C.tools(msg)
 		print("Minimal",enabled and "ON" or "OFF",timings())
 		return
 	end
-	if not field then
-		if attempts>=3 then error("reload required") end
-		attempts=attempts+1
-		local candidate=C.api.frame("EditBox",nil,UIParent,"InputBoxTemplate")
+	C.closeDashboard();C.close();if C.closeProfiles then C.closeProfiles() end
+ do
+		local candidate=C.copyInput(UIParent,C.closeExport)
 		candidate:Hide()
 		candidate:SetSize(360,32);candidate:SetFrameStrata("DIALOG")
 		candidate:SetPoint("CENTER");candidate:SetAutoFocus(false)
-		candidate:SetScript("OnEscapePressed",C.closeExport)
-		candidate:SetScript("OnEnterPressed",C.closeExport)
+		if candidate.SetMaxLetters then candidate:SetMaxLetters(0) end
 		field=candidate
 	end
 	local ticket
@@ -84,13 +82,12 @@ function C.tools(msg)
   if not tag:match("^%d+%-%d+$") then tag="unknown" end
   local issue=C.problem or "Core-MANUAL"
   if not issue:match("^%a+%-%u+$") then return end
-  ticket="DUI40-"..tag.."-"..issue.."-"..C.language()
+  ticket="DUI41-"..tag.."-"..issue.."-"..C.language()
   print(C.bugLabel,ticket)
   print(C.disclosure)
   ticket="https://github.com/hosungsss/DunningUI-Season4/issues/new?title="..ticket.."&body="..ticket
  end
  local text=msg=="combat report" and C.lastCombat or ticket or msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
-	C.closeDashboard();C.close()
 	if field.SetWidth then field:SetWidth(msg=="github" and 530 or 360) end
  field:SetText(text);field:Show();field:SetFocus();field:HighlightText()
 	print(msg=="github" and C.t("GitHub 주소 복사 Ctrl+C · 닫기 Esc|Copy GitHub URL with Ctrl+C · Esc to close") or "DunningUI: Ctrl+C / Esc")
@@ -98,7 +95,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 Alpha 4.0",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 Alpha 4.1",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for _,k in ipairs({"fps","latency"}) do
 		local v,e=A.read(k)
@@ -126,6 +123,7 @@ local function percentile(p,q)
   if n<=0 then return i==251 and ">250" or tostring(i) end
  end
 end
+local ceil=math.ceil
 local function sample(_,dt)
  local p=C.probe
  if not p then return end
@@ -134,9 +132,14 @@ local function sample(_,dt)
  end
  p.seconds=p.seconds+dt
  p.frames=p.frames+1
- local i=math.min(251,math.ceil(dt*1000))
+ local i=dt>.25 and 251 or ceil(dt*1000)
  p[i]=p[i]+1
- if dt>.05 then p.slow=p.slow+1 end
+ if dt>.033 then
+  p.over33=p.over33+1
+  if dt>.05 then p.slow=p.slow+1 end
+  if dt>.1 then p.over100=p.over100+1 end
+ end
+ if dt>p.max then p.max=dt end
  if p.seconds>=1800 then C.capture("limit") end
 end
 function C.capture(action)
@@ -145,7 +148,7 @@ function C.capture(action)
   if p or A.combat() then return end
   sampler=sampler or A.frame("Frame",nil,UIParent)
   if not sampler then print("DunningUI: unavailable");return end
-  local t={events=0,ticks=0,seconds=0,frames=0,slow=0}
+  local t={max=0,over33=0,over100=0,events=0,ticks=0,seconds=0,frames=0,slow=0}
   for i=1,251 do t[i]=0 end
   C.probe=t;C.lastCombat=nil
   print("DunningUI: armed /dmin combat off")
@@ -166,7 +169,7 @@ function C.capture(action)
     cost=string.format("%.3f ms/s (%d/8)",(n-p.cpu)/p.seconds,count)
    end
   end
-  C.lastCombat=string.format("DUI40 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks)
+  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100)
   print(C.lastCombat)
  end
 end

@@ -16,7 +16,7 @@ function C.quick(current)
   local bg=f:CreateTexture(nil,"BACKGROUND")
   bg:SetAllPoints(f);bg:SetColorTexture(.025,.05,.08,.98)
   local title=f:CreateFontString(nil,"OVERLAY","GameFontNormal")
-  title:SetPoint("TOP",0,-12);title:SetText("|cff58f2cfDunningUI|r   4.0")
+  title:SetPoint("TOP",0,-12);title:SetText("|cff58f2cfDunningUI|r   4.1")
   local function cancel()
    if confirm then confirm:SetText(confirm.caption);confirm=nil end
   end

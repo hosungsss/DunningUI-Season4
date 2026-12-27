@@ -7,7 +7,9 @@ local function step()
  if C.probe then C.probe.ticks=C.probe.ticks+1 end
 	local hud,map=active.Display,active.Coordinates
 	if hud then hud() end
-	if C.game.armed() and not pcall(C.game.sync) then
+	-- Map labels were cleared on combat entry. All remaining jobs require peace.
+ if C.fighting then return end
+ if C.game.armed() and not pcall(C.game.sync) then
 		C.trace("Game","SYNC");pcall(C.game.stop)
 	end
 	if map and map==active.Coordinates then map() end
@@ -41,7 +43,7 @@ function C.cancelRecovery(faults)
 	end
 end
 function C.stable(m,ok)
-	if not m.attempt then return end
+	if not m.attempt or C.fighting then return end
 	if not A.bootstrap() or invalid or not active[m[1]] then C.fail(m);return end
 	if ok==false then
 		m.good=0;m.bad=(m.bad or 0)+1

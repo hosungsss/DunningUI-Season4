@@ -1,0 +1,63 @@
+86575 7d562aa78a7c3e3aa23dfbf7fa2500c9f60e27146fe0e9f7983b44d48d1f4623
+locale_test PASS
+profile_test PASS
+launcher_test PASS
+testT1 PASS
+test_alpha1 PASS
+audit PASS
+game_test PASS
+test24 PASS
+test25 PASS
+test26 PASS
+test27 PASS
+test28 PASS
+test29 PASS
+test30 PASS
+test31 PASS
+test32 PASS
+test33 PASS
+studio_test PASS
+test36 PASS
+test37 PASS
+test38 PASS
+test39 PASS
+test40 PASS
+test41 PASS
+
+PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error
+zip core shared options game studio utility bags diagnostics warm repeat100 reads
+DunningUI_Season4_Alpha4_1.zip 151.272 185.689 252.657 319.829 359.853 404.938 406.505 441.623 549.293 -0.297 8
+DunningUI_Season4_Alpha4_1.zip 151.272 185.689 252.657 319.829 359.853 404.938 406.505 441.623 549.293 -0.297 8
+DunningUI_Season4_Alpha4_1.zip 151.272 185.689 252.657 319.829 359.853 404.938 406.505 441.623 549.293 -0.297 8
+
+::warning::145/430 KiB stretch targets missed
+::warning::400 KiB advisory target exceeded
+::warning::145/430 KiB stretch targets missed
+::warning::400 KiB advisory target exceeded
+::warning::145/430 KiB stretch targets missed
+::warning::400 KiB advisory target exceeded
+
+PASS classify, locales, duplicate, canonical promotion, replay, manual labels, malformed payload, close, edit
+PASS versions, thresholds, unknown build, blocked action
+PASS bounded GET retries and no POST replay
+
+2 x 3000 encounters / 86400 ticks each and 10000 views, initial, steady and views KiB 0.5625 0 0.140625
+WARNING initial window exceeds 0.3 KiB target
+PASS 1000 recovery cycles, combat deferral, conflict, login lifecycle and histogram
+PASS export reuse and conflict preference guards
+
+zip core shared options game studio utility bags diagnostics warm repeat100 reads
+DunningUI_Season4_Alpha4_0.zip 150.836 192.306 251.269 318.666 358.99 404.076 405.643 440.733 573.481 -0.438 8
+DunningUI_Season4_Alpha4_0.zip 150.836 192.306 251.269 318.666 358.99 404.076 405.643 440.733 573.481 -0.438 8
+DunningUI_Season4_Alpha4_0.zip 150.836 192.306 251.269 318.666 358.99 404.076 405.643 440.733 573.481 -0.438 8
+DunningUI_Season4_Alpha4_1.zip 151.272 185.689 252.657 319.829 359.853 404.938 406.505 441.623 549.293 -0.297 8
+DunningUI_Season4_Alpha4_1.zip 151.272 185.689 252.657 319.829 359.853 404.938 406.505 441.623 549.293 -0.297 8
+DunningUI_Season4_Alpha4_1.zip 151.272 185.689 252.657 319.829 359.853 404.938 406.505 441.623 549.293 -0.297 8
+
+constant median wall us/call 1.4582 1.2402 change % -14.95
+variable median wall us/call 1.8525 1.7344 change % -6.38
+map median wall us/call 1.9633 1.2484 change % -36.41
+frame median wall us/call 0.247 0.2292 change % -7.19
+constant process CPU us/tick 1.4323 1.25 change % -12.73
+variable process CPU us/tick 1.901 1.7188 change % -9.59
+map process CPU us/tick 2.0052 1.276 change % -36.36

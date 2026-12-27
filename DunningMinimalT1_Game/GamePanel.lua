@@ -67,7 +67,7 @@ local function draw(msg)
 	end
 	local pages=math.max(1,math.ceil(#filter/size))
 	page=math.min(math.max(1,page),pages)
-	pageText:SetText("DUNNING   /   "..t("게임 설정|Game settings").."   4.0     "..page.." / "..pages)
+	pageText:SetText("DUNNING   /   "..t("게임 설정|Game settings").."   4.1     "..page.." / "..pages)
 	mode:SetText(advanced and t("고급|Advanced") or t("기본|Basic"))
 	auto:SetText(t("던전 그림자 자동 |Instance shadows ")..(G.armed() and "ON" or "OFF"))
 	review:SetText(preview and t("전체 보기|Show all") or t("변경 보기|Review"))

@@ -33,7 +33,7 @@ local function render()
 		panel:SetScale(math.min(scale,parent:GetWidth()/556,parent:GetHeight()/582))
 	end
 	C.menuTheme()
-	status:SetText("|cff58f2cfDUNNING|r  /  4.0   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "ALPHA"))
+	status:SetText("|cff58f2cfDUNNING|r  /  4.1   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "ALPHA"))
 	local list=page==1 and options.advanced and extras or groups[page]
 	if filter~="" then list=groups[1].." gryphon links latency bags right positions conflicts" end
 	local i=0
@@ -68,19 +68,19 @@ local function build()
  controls={}
 
 	status=C.label(20,-19,"","GameFontNormalLarge")
-	local function invokeControl(b)
+	local function invokeControl(b,mouse)
 			local key=b.duKey
-			if key=="zoom1" or key=="zoom2" then
+			if key=="zoom" then
 				local db=C.profiles.db
 				if db then
 					local n=type(db.scale)=="number" and db.scale or 1
-					db.scale=math.min(1.25,math.max(.75,n+(key=="zoom1" and -.05 or .05)))
+					db.scale=math.min(1.25,math.max(.75,n+(mouse=="RightButton" and .05 or -.05)))
 					pcall(render)
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.0.0-alpha.4.0 / Azshara Horde / 더닝")
-		print("4.0 Game Center / Core 4.3 / Profiles / Studio 4.0")
+		print("DunningUI 4.0.0-alpha.4.1 / Azshara Horde / 더닝")
+		print("4.1 Game Center / Core 4.4 / Profiles / Studio 4.1")
 		print("Google: 더닝UI   /dmin github")
 		if C.options("diagnostics") then C.tools("github") end
 				return
@@ -99,7 +99,7 @@ local function build()
 		b.duKey=key
 		if key then controls[key]=b end
 	end
-	L.studio="UI Studio 4.0";L.check=L.client;L.game=t("게임 설정|Game settings")
+	L.studio="UI Studio 4.1";L.check=L.client;L.game=t("게임 설정|Game settings")
 	button(490,-12,30)
 	for i,k in ipairs({"studio","game","optimize","check"}) do button(18+(i-1)*126,-56,121,k) end
 	C.label(23,138,t("검색 · Enter로 게임 설정 검색|Search · Enter for game options"),"GameFontHighlightSmall","BOTTOMLEFT")
@@ -138,12 +138,10 @@ local function build()
 	for i,k in ipairs({"tab1","tab2","tab3","theme","setup"}) do button(18+(i-1)*101,-106,96,k) end
 	for i=1,9 do controls[i]=C.button(18+((i-1)%2)*255,-151-math.floor((i-1)/2)*34,245,"",invokeControl,nil,29) end
 	C.label(22,69,L.shift,"GameFontHighlightSmall","BOTTOMLEFT")
-	for i=1,2 do
-		local k="zoom"..i
-		button(360+(i-1)*32,-13,31,k)
-		controls[k]:SetText(i==1 and "-" or "+")
-
-	end
+	button(354,-13,70,"zoom")
+ local z=controls.zoom
+ z:SetText(t("좌− 우+|L− R+"))
+ if z.RegisterForClicks then z:RegisterForClicks("LeftButtonUp","RightButtonUp");z.duDual=true end
 	button(430,-13,55,"about")
 	controls.about:SetText(t("정보|About"))
 

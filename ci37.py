@@ -52,7 +52,7 @@ def checks():
  print('PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error')
 if __name__=='__main__':
  checks()
- f=Path('out/DunningUI_Season4_Alpha4_0.zip')
+ f=Path('out/DunningUI_Season4_Alpha4_1.zip')
  with zipfile.ZipFile(f) as z:
   for name in z.namelist():
    if name.endswith('.toc'):assert b'## Interface: 120107, 120200' in z.read(name)
@@ -62,5 +62,6 @@ if __name__=='__main__':
  rows=[list(map(float,r.split()[1:])) for r in sink.getvalue().splitlines()[1:]]
  assert len(rows)==3
  for r in rows:
-  assert r[0]<=160 and r[7]<=450 and r[8]<=580 and r[9]<=.5 and r[10]==8,r
+  assert r[0]<=160 and r[7]<=450 and r[8]<=550 and r[9]<=.5 and r[10]==8,r
+  if r[0]>145 or r[7]>430:print('::warning::145/430 KiB stretch targets missed')
   if r[7]>400:print('::warning::400 KiB advisory target exceeded')

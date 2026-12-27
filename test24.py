@@ -51,7 +51,7 @@ cmd('safe');cmd('restart');assert(timers==1 and stats.shown and mini.shown and n
 test("""
 stats.SetText=error;fps=72;tick();assert(ns.coreState('Display')=='ISOLATED' and not DunningMinimalT1DB.safe)
 ""","C_Timer.After=function()return false end")
-print('PASS Core 4.3 loader errors, missing metrics rebind, dual isolation to safe mode, restart and rejected retries')
+print('PASS Core 4.4 loader errors, missing metrics rebind, dual isolation to safe mode, restart and rejected retries')
 test("""
 assert(p.action('save','Bear',true))
 cmd('right');cmd('theme heritage')

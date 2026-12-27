@@ -199,7 +199,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 Alpha 4.0",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 Alpha 4.1",(draft or queued) and "pending" or "ready")
 		C.health(db)
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
@@ -241,7 +241,7 @@ local function start()
 	DunningMinimalT1DB=db
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI Alpha 4.0  /dmin test  /dmin export")
+	print("DunningUI Alpha 4.1  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
@@ -273,6 +273,7 @@ function C.listen(name,event,fn)
 		return
 	end
 	if list then
+  for i=1,#list,2 do if list[i]==name and list[i+1]==fn then return end end
 		if list[3]==nil then list={list[1],list[2],name,fn};callbacks[event]=list
 		else list[#list+1]=name;list[#list+1]=fn end
 		return
@@ -305,12 +306,14 @@ local function handle(_,event,...)
   elseif event=="PLAYER_REGEN_ENABLED" then pcall(C.capture,"end")
   elseif event=="PLAYER_LOGOUT" then pcall(C.capture,"cancel") end
  end
-	if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then
+	-- All current ADDON_LOADED listeners rescan on PLAYER_REGEN_ENABLED.
+ if C.fighting and event=="ADDON_LOADED" then return end
+ if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then
 		dispatch(event,...);return
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
 		locked=true
-		print("Season 4 Alpha 4.0: missing combat or secret guard. Disabled.")
+		print("Season 4 Alpha 4.1: missing combat or secret guard. Disabled.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then

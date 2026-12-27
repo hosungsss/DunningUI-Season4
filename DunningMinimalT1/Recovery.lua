@@ -25,9 +25,9 @@ for i=1,2 do
 end
 local function read(key,s,tick,reader)
 	if s[5]=="OPEN" then return end
-	if s[8] and C.api.combat() then return end
+	if (s[8] or s[2]>0) and (C.fighting or C.api.combat()) then return end
  if s[2]>0 then
-		if not tick or C.api.combat() then return end
+		if not tick then return end
 		s[2]=s[2]-1
  if s[2]>0 then return end
 	end
@@ -70,24 +70,16 @@ local function read(key,s,tick,reader)
 end
 local values={}
 function C.collect(cfg,tick)
-	local active=false
-	values.fps=nil;values.latency=nil
-	for i=1,2 do
-		local key=keys[i]
-		local s=states[key]
-		if cfg[key] then
-			values[key]=read(key,s,tick)
-			if s[5]~="OPEN" then active=true end
-		end
-	end
-	return values,active
+	values.fps=cfg.fps and read("fps",states.fps,tick) or nil
+ values.latency=cfg.latency and read("latency",states.latency,tick) or nil
+ return values,(cfg.fps and states.fps[5]~="OPEN") or (cfg.latency and states.latency[5]~="OPEN")
 end
 function C.bagText(tick)
 	if not states.bags then states.bags={0,0,0,0,"READY",nil} end
 	return read("bags",states.bags,tick,C.bags)
 end
 local function reviewAPI()
- if not C.api.bootstrap() or C.api.combat() then return end
+ if C.fighting or not C.api.bootstrap() or C.api.combat() then return end
  if pending then C.incident() end
  local cfg,faults,found
  for k,s in pairs(states) do

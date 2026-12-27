@@ -16,7 +16,7 @@ function C.overlap(key)
 end
 function C.conflict(key)
 	local db=C.profiles.db
-	if key~="vendor" and db and db.prefer[key]==true then return end
+	if key~="vendor" and db and type(db.prefer)=="table" and db.prefer[key]==true then return end
 	return C.overlap(key)
 end
 A.groups=groups

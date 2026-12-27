@@ -31,7 +31,7 @@ local function draw()
 	scope:SetText(shared and t("계정 공통|Account") or t("캐릭터|Character"))
 	local pages=math.max(1,math.ceil(#names/4))
  page=math.min(pages,math.max(1,page))
- listing:SetText(page.." / "..pages)
+ listing:SetText(page.." / "..pages.."   >")
  for i,b in ipairs(picks) do
   local n=names[(page-1)*4+i]
   b.duKey=n;b:SetText(n or "");b:SetShown(n~=nil)
@@ -94,9 +94,8 @@ local function build()
 	status=C.label(20,-260,"")
  if status.SetWidth then status:SetWidth(526);status:SetHeight(24) end
  for i=1,4 do picks[i]=C.button(18+(i-1)%2*222,-290-math.floor((i-1)/2)*32,218,"",selectName) end
- C.button(466,-290,40,"<",function() page=page-1;draw() end)
- C.button(510,-290,40,">",function() page=page+1;draw() end)
- listing=C.label(480,-328,"")
+ C.button(466,-290,84,"<",function() page=page-1;draw() end)
+ listing=C.button(466,-324,84,">",function() page=page+1;draw() end)
  note=C.label(154,-380,"")
  if note.SetWidth then note:SetWidth(396);note:SetHeight(32) end
 end

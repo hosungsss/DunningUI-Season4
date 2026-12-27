@@ -4,6 +4,7 @@ local slow,high,low,skip=false,0,0,false
 local enabled=true
 function C.autoEnabled() return enabled end
 local phase=0
+local lastFPS,lastMS,fps,ms
 
 function C.resetLoad()
 	phase=0
@@ -33,22 +34,22 @@ function C.optimize(arg)
 end
 function C.sampleLoad(v,cfg)
 	if not enabled then return false end
-	local fps=tonumber(v.fps)
-	local ms=tonumber(v.latency)
+	if lastFPS~=v.fps then lastFPS=v.fps;fps=tonumber(lastFPS) end
+ if lastMS~=v.latency then lastMS=v.latency;ms=tonumber(lastMS) end
 	if (cfg.fps and not fps) or (cfg.latency and not ms) or not (fps or ms) then
 		C.resetLoad();return false
 	end
 	local scene=C.scene()
 	if (fps and fps<35) or (ms and ms>=150) then
 		low=0;if high<2 then high=high+1 end
-		if high==2 then slow=true end
+		if high==2 and not slow then slow=true;C.trace("HUD","LIGHT") end
 	elseif (not fps or fps>=45) and (not ms or ms<=110) then
 		high=0
-		if low<3 then low=low+1;if low==3 then slow=false end end
+		if low<3 then low=low+1;if low==3 and slow then slow=false;C.trace("HUD","NORMAL") end end
 	else high=0;low=0 end
 	local group=scene=="RAID" or scene=="KEY"
 	local rate=1
-	if slow or C.memoryAlert then rate=group and 3 or 2
+	if slow or C.memoryAlert then rate=(group or C.fighting) and 3 or 2
 	elseif C.fighting or group or scene=="REST" or scene=="PARTY" then rate=2 end
 	phase=(phase+1)%rate;skip=phase~=0
 	return skip

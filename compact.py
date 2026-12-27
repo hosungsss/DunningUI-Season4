@@ -46,7 +46,17 @@ def shrink(src):
   if prev.endswith(b':') or (prev.endswith(b'.') and prev!=b'..'):continue
   if prev.endswith((b'{',b',')) and re.match(rb'\s*=[^=]',src[m.end():]):continue
   hits.setdefault(k,[]).append(m.span())
- names={k:v for k,v in zip(sorted(hits,key=lambda x:(-len(x),x)),short)}
+ # Reuse a small set of existing local names in disjoint scopes.
+ # The compiler comparison below must still match all instructions and constants.
+ names={}
+ for k in sorted(hits,key=lambda x:(-len(x),x)):
+  for v in b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ':
+   name=bytes([v])
+   if name in ids:continue
+   spans=hits[k]
+   if any(names[j]==name and not (hits[j][-1][1]<spans[0][0] or spans[-1][1]<hits[j][0][0]) for j in names):continue
+   names[k]=name;break
+  else:names[k]=next((v for v in short if v not in names.values()),k)
  def attempt(keys):
   nonlocal src
   parts=[];i=0

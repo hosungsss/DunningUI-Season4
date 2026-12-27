@@ -5,6 +5,6 @@
 ## LoadOnDemand: 1
 ## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
 ## X-Website: https://github.com/hosungsss/DunningUI-Season4
-## Version: 4.0.0-alpha.4.0
+## Version: 4.0.0-alpha.4.1
 Game.lua
 GamePanel.lua

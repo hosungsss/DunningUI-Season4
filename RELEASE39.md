@@ -40,3 +40,18 @@ Core 4.2는 FPS, 지연 시간, 가방 API가 교체되면 전투 밖에서 3회
 - [시험 결과](reports/39-tests.txt) · [메모리](reports/39-memory.txt)
 
 The read-only recovery path requires three successful samples after isolation. Three failed rebindings require manual retry. The GitHub bot accepts both DUI38 and DUI39, keeps version groups separate, and retries transient reads only. The 400 KiB release gate remains in effect.
+
+## 운영 검증 · 2026-12-27
+
+공식 저장소의 [#1](https://github.com/hosungsss/DunningUI-Season4/issues/1), [#2](https://github.com/hosungsss/DunningUI-Season4/issues/2)는 합성 빌드 999999-99999999를 이용한 시험이다. 실제 사용자 장애가 아니다. 기존 3.8 형식 확인 후 두 건을 3.9 형식으로 재사용했다. 같은 계정으로 진행해 사용자 수를 검증하지 않았다.
+
+| 실제 GitHub 작업 | 관찰 결과 |
+|---|---|
+| koKR 및 enUS로 fps-MISSING 등록 | #1 primary, #2 duplicate, 2 issues / 2 locales |
+| #1 종료 | #2 primary, 1 issue / 1 locale |
+| #2를 Vendor-ERROR로 편집 | Vendor, ERROR, urgent-review로 갱신 |
+| 시험 종료 | 두 건 모두 closed |
+
+봇은 종료된 시험 댓글과 라벨을 정리한다. 5건·10건 경계값, 네트워크 오류 및 재시도는 모의 검증이다. 대규모 동시 신고와 게임 내 성능은 아직 미검증이다.
+
+동일한 koKR Lua 5.1 모의 환경, 배포 ZIP별 3회. 초기 HUD 148.295 KiB, 8개 적재 432.801 KiB, 화면 예열 후 549.549 KiB. 100회 반복 후 변화량 −0.438 KiB. 400 KiB 릴리즈 기준을 넘었으며 강제 GC는 오프라인 계측에서만 사용한다. 이전 3.8의 리뷰용 소스와 ZIP은 [기존 커밋](https://github.com/hosungsss/DunningUI-Season4/tree/e6134a60dd37379be7140f62db3e596c7e0852bf)에 남아 있다.

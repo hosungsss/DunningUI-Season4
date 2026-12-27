@@ -1,5 +1,13 @@
 # 변경 이력 / Changelog
 
+## 4.0.0-alpha.3.4.1 · 2026-12-27
+
+- 정보 메뉴에서 시즌 4 주소를 자동 선택합니다. / About selects the Season 4 URL for copying.
+
+~~~text
+https://github.com/hosungsss/DunningUI-Season4
+~~~
+
 ## 4.0.0-alpha.3.4 · 2026-12-27
 
 - 미니맵 아이콘에서 설정, 빠른 메뉴, Studio와 진단을 엽니다. / Open settings, shortcuts, Studio and diagnostics from the minimap.

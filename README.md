@@ -2,11 +2,21 @@
 
 # DunningUI · Season 4
 
-**Alpha 3.4 Final** · WoW Retail 한밤 / Midnight · 12.1.7.71586 · Interface 120107
+**Alpha 3.4 Final · 4.0.0-alpha.3.4.1** · WoW Retail 한밤 / Midnight · 12.1.7.71586 · Interface 120107
 
-[설치 ZIP 다운로드 / Download ZIP](https://github.com/hosungsss/DunningUI-Season4/raw/refs/heads/main/dist/DunningUI_Season4_Alpha3_4_Final.zip) · [SHA-256](dist/SHA256SUMS) · [변경 이력 / Changelog](CHANGELOG.md) · [Season 3](https://github.com/hosungsss/DunningUI)
+[설치 ZIP 다운로드 / Download ZIP](https://github.com/hosungsss/DunningUI-Season4/raw/refs/heads/main/dist/DunningUI_Season4_Alpha3_4_Final_1.zip) · [SHA-256](dist/SHA256SUMS) · [변경 이력 / Changelog](CHANGELOG.md) · [Season 3](https://github.com/hosungsss/DunningUI)
 
 **제작자 아즈샤라 호드 더닝 / Dunning, Azshara Horde** · Google 검색어 더닝UI
+
+## GitHub 주소 복사 / Copy repository URL
+
+인게임에서 미니맵 D 아이콘을 좌클릭하고 **정보**를 누르면 주소가 선택됩니다. Ctrl+C로 복사하고 Esc로 닫으세요. 붙여넣기는 Ctrl+V입니다.
+
+Left-click the minimap icon and choose **About**. Press Ctrl+C to copy the selected address, Esc to close and Ctrl+V to paste.
+
+~~~text
+https://github.com/hosungsss/DunningUI-Season4
+~~~
 
 ## 한국어
 

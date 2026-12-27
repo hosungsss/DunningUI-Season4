@@ -2,7 +2,7 @@ from pathlib import Path
 import maintain, zipfile, hashlib, tempfile,os,runpy,traceback,contextlib,io
 from lupa.lua51 import LuaRuntime
 root=Path.cwd()
-p=Path('out/DunningUI_Season4_Alpha3_4_Final.zip')
+p=Path('out/DunningUI_Season4_Alpha3_4_Final_1.zip')
 p.parent.mkdir(exist_ok=True)
 maintain.buildzip(p)
 with zipfile.ZipFile(p) as z:

@@ -1,4 +1,7 @@
 DunningUI Season 4 Alpha 3.4 Final | Retail 120107/71586
+GitHub
+https://github.com/hosungsss/DunningUI-Season4
+/dmin → 정보 / About → Ctrl+C → Esc
 제작자 아즈샤라 호드 더닝 / Dunning (Azshara Horde) | Google 더닝UI
 게임 종료 후 WTF와 기존 DunningMinimalT1 계열 폴더를 별도 백업하세요.
 기존 TEST 1과 같은 폴더 및 설정을 사용합니다. 백업 후 8개 폴더를 교체하고 다른 더닝UI 버전은 비활성화하세요.

@@ -65,10 +65,10 @@ function C.tools(msg)
 		candidate:SetScript("OnEnterPressed",C.closeExport)
 		field=candidate
 	end
-	local text=msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
+	local text=msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
 	C.closeDashboard();C.close()
 	field:SetText(text);field:Show();field:SetFocus();field:HighlightText()
-	print("DunningUI: Ctrl+C / Esc")
+	print(msg=="github" and C.t("GitHub 주소 복사 Ctrl+C · 닫기 Esc|Copy GitHub URL with Ctrl+C · Esc to close") or "DunningUI: Ctrl+C / Esc")
 end
 
 function C.checkClient()

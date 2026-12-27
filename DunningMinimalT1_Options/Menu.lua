@@ -77,9 +77,10 @@ local function build()
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.0.0-alpha.3.4 / Azshara Horde / 더닝")
+		print("DunningUI 4.0.0-alpha.3.4.1 / Azshara Horde / 더닝")
 		print("3.4 Game Center / Core 3.9 / Profiles / Studio 3.9")
-		print("Google: 더닝UI   https://github.com/hosungsss/DunningUI/wiki")
+		print("Google: 더닝UI   https://github.com/hosungsss/DunningUI-Season4")
+		if C.options("diagnostics") then C.tools("github") end
 				return
 			end
 			if key=="reset" and not resetArmed then

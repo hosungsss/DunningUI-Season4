@@ -56,3 +56,18 @@ for lang in ['koKR','enUS']:
  """)
  print(lang,'launcher PASS')
 
+
+for lang in ["koKR","enUS"]:
+ l=boot(pre+"locale='"+lang+"'")
+ l.execute("""
+ for i=1,3 do
+  cmd('')
+  local found
+  for _,b in ipairs(buttons) do if b.duKey=='about' and b.duAction then found=b end end
+  assert(found);found:OnClick()
+  assert(exportBox.shown and exportBox.selected=='https://github.com/hosungsss/DunningUI-Season4')
+  exportBox:OnEscapePressed();assert(not exportBox.shown)
+ end
+ cmd('export');assert(exportBox.selected:find('DunningUI Season 4'))
+ """)
+ print(lang,'About copy PASS')

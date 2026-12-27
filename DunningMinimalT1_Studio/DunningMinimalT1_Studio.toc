@@ -4,5 +4,6 @@
 ## Dependencies: DunningMinimalT1
 ## LoadOnDemand: 1
 ## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
-## Version: 4.0.0-alpha.3.4
+## X-Website: https://github.com/hosungsss/DunningUI-Season4
+## Version: 4.0.0-alpha.3.4.1
 Studio.lua

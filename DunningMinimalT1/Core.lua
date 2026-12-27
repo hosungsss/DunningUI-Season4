@@ -1,0 +1,331 @@
+local _, C = ...
+local ko = C.api.locale()=="koKR"
+function C.t(k,e)
+	if e then return ko and k or e end
+	local i=k:find("|",1,true)
+	if not i then return k end
+	return ko and k:sub(1,i-1) or k:sub(i+1)
+end
+local t=C.t
+local defaults={"hud","fps","latency","right","advanced","safe","stock","sell","repair","gryphon","move","coords","url","bags"}
+
+local modules, faults, blocked={},{},{}
+local db, draft, previous, locked, pendingOpen
+local queued
+local events=C.api.frame("Frame")
+if not events or not events.RegisterEvent or not events.SetScript then
+	C.register=function() end
+	C.listen=function() end
+	print("Minimal: no event frame")
+	return
+end
+-- Private record: [1] module ID, [2] apply, [3] stop; failure fields allocated on demand.
+function C.registered(name)
+	for _,m in ipairs(modules) do if m[1]==name then return true,m end end
+end
+function C.register(name,apply,stop)
+	assert((not db or C.installing) and type(apply)=="function" and type(stop)=="function")
+	assert(not C.registered(name))
+	modules[#modules+1]={name,apply,stop}
+end
+local function clean(src)
+	local result={version=3}
+	for i,k in ipairs(defaults) do
+		result[k]=i<=3
+		if type(src)=="table" and (src.version==3 or i<=6) and not (src.version==1 and k=="safe") and type(src[k])=="boolean" then result[k]=src[k] end
+	end
+	if not result.fps and not result.latency then result.hud=false end
+	return result
+end
+
+function C.fail(m)
+	if faults[m[1]] then return end
+	faults[m[1]]=true
+	C.note(m[1])
+	C.trace(m[1],"FAULT")
+	if not pcall(m[3]) then blocked[m[1]]=true;C.trace(m[1],"STOP");C.isolate(m)
+	elseif not pcall(C.schedule,m,C.state,faults) then C.isolate(m) end
+	print("DunningUI",m[1],t("모듈 중지 · /dmin status|paused · /dmin status"))
+end
+function C.verified()
+	if db and not db.safe and not db.stock and not next(faults) then
+		for _,m in ipairs(modules) do if m.attempt and not m.suspended then return end end
+		return clean(db)
+	end
+end
+local function refresh()
+	local failed=false
+	C.launch(db.stock or db.safe)
+	if not (db.safe or db.stock or C.utilityReady) and (db.coords or db.url or db.sell or db.repair or db.move or db.gryphon) then
+		failed=not C.options("utility")
+	end
+	if db.bags and not (db.safe or db.stock or C.bagsReady) and not C.options("bags") then failed=true end
+	C.observe(false)
+	local view=clean(db) -- shared read-only input for built-in modules
+	for _,m in ipairs(modules) do
+		if m.attempt and not faults[m[1]] and (m[1]=="Display" and not db.hud or m[1]=="Coordinates" and not db.coords) then m.attempt=nil end
+		if ((db.safe or db.stock) and m[1]~="Menu") or (not db.hud and m[1]=="Display") then
+			pcall(m[3])
+		elseif not faults[m[1]] then
+			local ok,ready=pcall(C.api.ready,m[1],db)
+			if not ok or not ready or not C.run(m[1],m[2],view,m) then
+				C.fail(m);failed=true
+			end
+		end
+	end
+	if not db.hud and not next(faults) then C.saveInactive() end
+	return not failed
+end
+function C.rebind()
+	if not db or db.safe or db.stock or C.api.combat() then return end
+	local _,m=C.registered("Display")
+	if m and not faults.Display and db.hud and not C.run("Display",m[2],clean(db),m) then C.fail(m) end
+end
+local function commit(nextDB)
+	if C.api.combat() then
+		if not draft then print(t("전투 종료 후 반영합니다.|Changes queued until combat ends.")) end
+		draft=nextDB
+		return
+	end
+	C.cancelStudio()
+	if nextDB.stock or nextDB.safe or not nextDB.hud then C.game.stop() end
+	if nextDB.stock or nextDB.safe then C.cancelRecovery(faults);for _,m in ipairs(modules) do m.attempt,m.good=nil,nil end end
+	if nextDB.stock or nextDB.safe or not nextDB.url then pcall(C.closeExport) end
+	if nextDB.stock then queued=nil end
+	previous=clean(db)
+	db=clean(nextDB)
+	DunningMinimalT1DB=db
+	draft=nil
+	local ok=refresh()
+	if db.stock or db.safe then C.verifyRestore() end
+	if not ok and not nextDB.stock and not nextDB.safe then
+		db=clean(previous)
+		for k in ("sell repair url move gryphon"):gmatch("%a+") do if not nextDB[k] then db[k]=false end end
+		DunningMinimalT1DB=db
+		C.note("ROLLBACK")
+		refresh()
+		print(t("설정 복원 · /dmin health|Settings restored · /dmin health"))
+	end
+end
+function C.refreshOptional()
+	if db and not draft and not C.api.combat() then refresh() end
+end
+function C.applyProfile(cfg)
+	if not db or draft or db.safe or db.stock or C.api.combat() then return false end
+	local target=clean(cfg)
+	for k in ("sell repair url safe stock"):gmatch("%a+") do target[k]=db[k] end
+	commit(target)
+	for k,v in pairs(target) do if db[k]~=v then return false end end
+	return true
+end
+local function known(key)
+	for _,k in ipairs(defaults) do if k==key then return true end end
+end
+function C.change(key)
+	local nextDB=clean(draft or db)
+	if key=="reset" then nextDB=clean(nil)
+	elseif key=="stock" and not nextDB.stock then
+		nextDB.stock=true
+		if draft then
+			for k in ("sell repair url"):gmatch("%a+") do nextDB[k]=nextDB[k] and db[k] end
+		end
+	elseif key=="undo" then
+		if draft then draft=nil;return end
+		if not previous then return end
+		nextDB=clean(previous)
+		for k in ("sell repair url"):gmatch("%a+") do nextDB[k]=nextDB[k] and db[k] end
+	elseif known(key) then
+		nextDB[key]=not nextDB[key]
+		if key=="hud" and nextDB.hud and not (nextDB.fps or nextDB.latency) then
+			nextDB.fps=true;nextDB.latency=true
+		elseif (key=="fps" or key=="latency") and nextDB[key] then nextDB.hud=true end
+	else return end
+	commit(nextDB)
+end
+local function restart()
+	if db.safe or db.stock then print("Minimal: /dmin safe");return end
+	for _,m in ipairs(modules) do
+		if m[1]=="Display" or faults[m[1]] then
+			m.attempt,m.good,m.since=nil,nil,nil
+			if pcall(m[3]) and not blocked[m[1]] then faults[m[1]]=nil;C.clearIsolation(m[1]) else C.fail(m) end
+		end
+	end
+	C.cancelRecovery()
+	C.note("RESTART");C.retry();refresh()
+end
+function C.state()
+	return clean(db),faults
+end
+local function command(msg)
+	if msg~=nil and (C.api.restricted(msg) or type(msg)~="string") then return end
+	msg=(msg or ""):lower():match("^%s*(.-)%s*$")
+	if msg=="icon" then C.launch(nil,true);return end
+	if msg=="test" then msg="check" end
+	if msg=="memory" then msg="diag" end
+	if msg=="log" or msg=="recovery" then C.log();return end
+	local combat=C.api.combat()
+	if C.closeProfiles and msg~="profiles" and msg~="compat" then C.closeProfiles() end
+	if msg~="check" and msg~="report" and msg~="health" and msg~="game" then C.game.close() end
+	if msg=="optimize" or msg:match("^optimize ") then C.optimize(msg:sub(10));return end
+	if not combat and msg~="setup" then C.dismiss() end
+	if msg=="theme" or msg:match("^theme ") then C.setTheme(msg:match("^theme (.+)$"));return end
+	if msg:match("^pos%s") then if not combat then C.inputPosition(msg) end;return end
+	if msg~="studio" and msg~="check" and not msg:match("^layout ") then C.cancelStudio() end
+	if msg=="restart" then
+		if combat then queued="restart";print("Minimal: pending") else restart() end
+	elseif msg=="links" or msg=="conflicts" or msg=="positions" then
+		if C.options("utility") then C.featureCommand(msg) end
+	elseif msg=="restore" or msg=="restore older" then
+		local snapshot=C.snapshot(msg=="restore older") or C.snapshot(true)
+		if snapshot then
+			local restored=clean(snapshot)
+			local current=draft or db
+			for k in ("sell repair url"):gmatch("%a+") do restored[k]=restored[k] and current[k] end
+			commit(restored)
+		else print("Minimal: no snapshot") end
+	elseif msg=="retry" then
+		if combat then
+			queued=queued or "retry"
+			print(C.t("전투 후 재시도|Retry queued"))
+		else C.retry();refresh() end
+	elseif msg=="status" or msg=="health" or msg=="modules" then
+		print("DunningUI Season 4 Alpha 3.4 Final",(draft or queued) and "pending" or "ready")
+		C.health(db)
+		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
+	elseif msg=="" then
+		if combat then pendingOpen=true;print(t("전투 후 설정 열기|Opening after combat"))
+		else
+			C.closeExport();pcall(C.closeDashboard)
+			if C.options() and not faults.Menu and not pcall(C.open) then
+			local _,m=C.registered("Menu");if m then C.fail(m) end
+			end
+		end
+	elseif msg=="reset" or msg=="undo" or known(msg) then C.change(msg)
+	else
+		if not combat and C.options("shared") then C.route(msg) end
+	end
+end
+local function guarded(msg)
+	if not pcall(command,msg) then print("DunningUI: command failed /dmin health") end
+	if db then pcall(C.protect) end
+end
+C.command=guarded
+local function start()
+	if db or locked or not C.api.bootstrap() then return end
+	if C.api.loaded("DunningMinimal")~=false then locked=true;print("DunningUI Final: disable DunningMinimal and /reload");return end
+	local a,b=C.api.loaded("DunningUI"),C.api.loaded("DunningUI4")
+	if a==nil or b==nil then locked=true;print("DunningUI: addon check unavailable");return end
+	if a or b then
+		locked=true;print(t("기존 더닝UI 활성화로 Minimal 중지|Minimal paused · another DunningUI is active"));return
+	end
+	if type(DunningMinimalT1DB)=="table" and DunningMinimalT1DB.version~=nil and DunningMinimalT1DB.version~=1 and DunningMinimalT1DB.version~=2 and DunningMinimalT1DB.version~=3 then
+		locked=true;print("DunningUI Minimal: unsupported settings version");return
+	end
+	if not C.historyInit() then locked=true;print("Minimal: unsupported history");return end
+	C.initPrefs(DunningMinimalT1DB==nil)
+	C.initLoad()
+	if not pcall(C.initProfiles) then C.trace("Profiles","INIT") end
+	C.initProfiles=nil
+	db=C.restore(DunningMinimalT1DB,defaults,clean)
+	DunningMinimalT1DB=db
+	SLASH_DUNNINGMINIMAL1="/dmin"
+	SlashCmdList.DUNNINGMINIMAL=guarded
+	print("DunningUI Alpha 3.4 Final  /dmin test  /dmin export")
+
+	local tag=C.api.buildTag()
+
+	if tag~="unknown" and tag~="120107/71586" then
+
+		C.note("BUILD")
+
+		print(C.t("미검증 빌드. 게임 설정 쓰기 중지 /dmin check|Unverified build. Game writes off /dmin check"))
+
+	end
+
+	for _,db in pairs({DunningGameAccountT1,DunningGameCharacterT1}) do
+		if type(db)=="table" and db.version==1 and type(db.graphicsShadowQuality)=="table" and db.graphicsShadowQuality.temp then
+			print("DunningUI: /dmin game (shadow backup)")
+		end
+	end
+	refresh()
+	local ok,n=C.api.call("mem","DunningMinimalT1")
+	if ok and not C.api.restricted(n) and type(n)=="number" and n>0 and n<1000000 then C.loginKB=math.floor(n+.5) end
+	if faults.Display then print(t("정보 표시 중단 · /dmin diag|HUD paused · /dmin diag")) end
+	print(t("더닝UI · 설정 /dmin|DunningUI · Settings /dmin"))
+end
+local callbacks={}
+function C.listen(name,event,fn)
+	local list=callbacks[event]
+	if not callbacks[event] and not pcall(events.RegisterEvent,events,event) then
+		if name=="Vendor" then faults[name]=true;blocked[name]=true end
+		print("Minimal: unavailable event",name,event)
+		return
+	end
+	if list then
+		if list[3]==nil then list={list[1],list[2],name,fn};callbacks[event]=list
+		else list[#list+1]=name;list[#list+1]=fn end
+		return
+	end
+	for _,other in pairs(callbacks) do
+		if not other[3] and other[1]==name and other[2]==fn then callbacks[event]=other;return end
+	end
+	callbacks[event]={name,fn}
+end
+local function dispatch(event,...)
+	if not db or not callbacks[event] then return end
+	local list=callbacks[event]
+	for i=1,#list,2 do
+		local name=list[i]
+		if not faults[name] and not C.run(name,list[i+1],event,...) then
+			local _,m=C.registered(name);if m then C.fail(m) end
+		end
+	end
+end
+for _,event in ipairs({"PLAYER_LOGIN","PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED","PLAYER_LOGOUT"}) do
+	if not pcall(events.RegisterEvent,events,event) then
+		locked=true
+		print("Minimal: event unavailable",event)
+	end
+end
+local function handle(_,event,...)
+	if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then
+		dispatch(event,...);return
+	end
+	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
+		locked=true
+		print("Season 4 Alpha 3.4 Final: missing combat or secret guard. Disabled.")
+		return
+	end
+	if event=="PLAYER_LOGOUT" then
+		C.cancelRecovery();C.cancelStudio()
+		if db then for _,m in ipairs(modules) do pcall(m[3]) end end
+	elseif event=="PLAYER_REGEN_DISABLED" then
+		C.fighting=true
+		if C.quickClose then C.quickClose() end
+		if db then pcall(C.dismiss);C.cancelStudio();pcall(C.close);pcall(C.closeDashboard);pcall(C.closeExport) end
+	elseif not C.api.combat() then
+		C.fighting=false
+		if start then
+			start()
+			if db then
+				-- Session-only bootstrap helpers own migration code; never run twice.
+				start=nil
+				C.historyInit,C.restore,C.initLoad,C.initPrefs,C.api.baseline=nil,nil,nil,nil,nil
+			end
+		end
+		if db then
+			local action=queued
+			queued=nil
+			if action=="retry" then C.retry() end
+			if draft then commit(draft) elseif action=="retry" then refresh() end
+			if action=="restart" and not (db.safe or db.stock) then restart() end
+		end
+		if db then C.resumeRecovery() end
+		if db and pendingOpen then pendingOpen=nil;guarded("") end
+	end
+	dispatch(event,...)
+end
+if not pcall(events.SetScript,events,"OnEvent",function(...)
+	if not pcall(handle,...) then print("DunningUI: event failed /dmin health") end
+	if db then pcall(C.protect) end
+end) then locked=true end

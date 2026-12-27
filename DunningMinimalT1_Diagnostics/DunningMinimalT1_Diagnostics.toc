@@ -1,0 +1,10 @@
+## Interface: 120107
+## Title: DunningUI Final | Diagnostics 3.4
+## Author: 아즈샤라 호드 더닝 / Dunning (Azshara Horde)
+## Dependencies: DunningMinimalT1
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
+## Version: 4.0.0-alpha.3.4
+Metrics.lua
+Instrumentation.lua
+Dashboard.lua

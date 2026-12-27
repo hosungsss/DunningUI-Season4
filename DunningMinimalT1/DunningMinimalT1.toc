@@ -1,0 +1,23 @@
+## Interface: 120107
+## Title: DunningUI Season 4 | Alpha 3.4 Final
+## Author: 아즈샤라 호드 더닝 / Dunning (Azshara Horde)
+## Version: 4.0.0-alpha.3.4
+## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
+## SavedVariables: DunningGameAccountT1, DunningProfiles24T1
+## SavedVariablesPerCharacter: DunningGameCharacterT1, DunningLocal24T1, DunningMinimalT1DB, DunningMinimalT1History, DunningMinimalT1Positions, DunningMinimalT1Layouts, DunningMinimalT1Prefs, DunningLauncherT1
+## OptionalDeps: DunningUI, DunningUI4, DunningMinimal
+API.lua
+History.lua
+Instrumentation.lua
+Core.lua
+Loader.lua
+Resilience.lua
+Profiles.lua
+Recovery.lua
+Optimize.lua
+Runtime.lua
+Appearance.lua
+Layout.lua
+Display.lua
+Conflicts.lua
+Launcher.lua

@@ -1,0 +1,22 @@
+local _,C=...
+local A=C.api
+local groups={
+	party="Cell Grid2",boss="BigWigs DBM-Core",
+	move="MoveAny BlizzMove MoveAnything ElvUI",
+	gryphon="Bartender4 Dominos ElvUI GW2_UI NDui",
+	vendor="Leatrix_Plus EnhanceQoL Scrap ElvUI",
+	url="Prat-3.0 WIM ElvUI",
+	coords="MapCoords TomTom"
+}
+function C.overlap(key)
+	if not groups[key] then return end
+	for id in groups[key]:gmatch("%S+") do
+		if A.loaded(id)~=false then return id end
+	end
+end
+function C.conflict(key)
+	local db=C.profiles.db
+	if key~="vendor" and db and db.prefer[key]==true then return end
+	return C.overlap(key)
+end
+A.groups=groups

@@ -1,61 +1,106 @@
-<p align="center"><img src="Icon.png" width="96" alt="DunningUI"></p>
+<p align="center"><img src="Icon.png" width="96" height="96" alt="DunningUI"></p>
 
 # DunningUI · Season 4
 
-**Alpha 3.5 · 4.0.0-alpha.3.5** · WoW Retail 한밤 / Midnight · 12.1.7.71586 · Interface 120107
+**Alpha 3.5** · WoW Retail 한밤 / Midnight · `12.1.7.71586` · Interface `120107` · Pre-release
 
-[설치 ZIP 다운로드 / Download ZIP](https://github.com/hosungsss/DunningUI-Season4/raw/refs/heads/main/dist/DunningUI_Season4_Alpha3_5.zip) · [SHA-256](dist/SHA256SUMS) · [변경 이력 / Changelog](CHANGELOG.md) · [Season 3](https://github.com/hosungsss/DunningUI)
+블리자드 기본 화면을 유지하면서 FPS와 지연 시간을 확인하고, 창 위치와 전문화별 설정을 관리하세요.  
+Keep the Blizzard interface, track FPS and latency, and manage window positions and profiles for each specialization.
 
-**제작자 아즈샤라 호드 더닝 / Dunning, Azshara Horde** · Google 검색어 더닝UI
+**[설치 ZIP 다운로드 · Download Alpha 3.5](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.0.0-alpha.3.5/DunningUI_Season4_Alpha3_5.zip)**　[12개 언어 설치 안내 · Installation guides](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5)　[SHA-256](dist/SHA256SUMS)
 
-[3.5 · 12 languages](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5) · [3.4.1 · Previous version](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.4.1)
+[한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [Modules](#modules) · [Troubleshooting](#help) · [Verification](#verify)
 
-## 언어 / Language
-미니맵 D 우클릭 → 언어 → 선택 → /reload. 계정 공통입니다. 글자가 깨지면 /dmin lang auto 후 /reload 하세요.
-Right-click D → Language → select → /reload. The account-wide setting defaults to the client language. Use /dmin lang enUS then /reload to recover. Fonts depend on your client. Technical status codes remain in English.
+**제작자** 아즈샤라 호드 더닝 · **Author** Dunning, Azshara Horde · [Google에서 더닝UI 검색](https://www.google.com/search?q=더닝UI)
 
-enUS koKR deDE frFR esES itIT ptBR ruRU zhCN zhTW jaJP trTR
-
-## GitHub 주소 복사 / Copy repository URL
-
-인게임에서 미니맵 D 아이콘을 좌클릭하고 **정보**를 누르면 주소가 선택됩니다. Ctrl+C로 복사하고 Esc로 닫으세요. 붙여넣기는 Ctrl+V입니다.
-
-Left-click the minimap icon and choose **About**. Press Ctrl+C to copy the selected address, Esc to close and Ctrl+V to paste.
-
-~~~text
-https://github.com/hosungsss/DunningUI-Season4
-~~~
+<a id="ko"></a>
 
 ## 한국어
 
-블리자드 기본 UI에 상태 표시와 편의 기능을 더합니다. 필요한 모듈을 열 때 불러오고, 오류가 발생한 기능을 격리합니다. 
+### 설치 및 업데이트
 
-1. 게임을 종료하고 WTF와 기존 DunningMinimalT1 계열 폴더를 AddOns 밖에 백업하세요.
-2. 위 설치 ZIP의 8개 폴더를 _retail_/Interface/AddOns/ 바로 아래에 넣으세요. 기존 TEST 1과 같은 폴더와 설정을 사용합니다.
-3. 이전 더닝UI를 비활성화하세요. 복구할 때는 게임을 종료하고 백업한 폴더와 WTF를 함께 복원하세요.
+1. WoW를 종료하고 `WTF`와 기존 `DunningMinimalT1` 계열 폴더를 `AddOns` 밖에 백업하세요.
+2. [설치용 ZIP](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.0.0-alpha.3.5/DunningUI_Season4_Alpha3_5.zip)을 풀어 **폴더 8개**를 `World of Warcraft\_retail_\Interface\AddOns\` 바로 아래에 넣으세요. 업데이트할 때는 기존 8개 폴더를 교체하세요.
+3. 아래 경로처럼 폴더가 한 번만 중첩되는지 확인하세요. 캐릭터 선택 화면에서 구버전 더닝UI를 끄고 시즌 4를 활성화하세요.
 
-미니맵 D 아이콘을 우클릭하고 **프로필**을 선택하세요. 캐릭터 또는 계정 범위를 정한 뒤 저장된 이름을 클릭하고 **연결+적용**을 누르세요. 현재 전문화의 이전 연결을 바꾸고 저장된 설정을 즉시 적용합니다. 새 이름은 먼저 **새로 저장**하세요.
+```text
+_retail_\Interface\AddOns\DunningMinimalT1\DunningMinimalT1.toc
+```
+
+### 첫 설정
+
+- **미니맵 D 아이콘**을 좌클릭하면 설정, 우클릭하면 빠른 메뉴가 열립니다. 아이콘을 드래그해 위치를 바꿀 수 있습니다.
+- **언어**는 기본적으로 클라이언트 설정을 따릅니다. D 우클릭 → **언어** → 원하는 언어 선택 후 채팅창에 `/reload`를 입력하세요. 같은 계정의 다른 캐릭터에도 적용됩니다.
+- **전문화별 프로필**은 D 우클릭 → **프로필**에서 캐릭터 또는 계정 범위를 고른 뒤 이름을 입력하고 **새로 저장**하세요. 목록에서 이름을 선택하고 **연결+적용**을 누르면 현재 전문화의 이전 연결을 교체하고 즉시 적용합니다.
+- **창 이동**을 켜면 지원하는 창 상단에 금색 손잡이가 나타납니다. 비전투 중 왼쪽 버튼으로 끌고, 우클릭하면 원래 위치로 돌아갑니다. 보호된 창은 이동이 제한됩니다.
+- **자동 판매와 수리**는 별도로 켜야 합니다. 자동 수리에는 개인 골드가 사용됩니다. 상인을 열 때 Shift를 누르면 두 기능을 건너뜁니다.
+
+<a id="en"></a>
 
 ## English
 
-DunningUI adds a compact HUD, layout tools and optional conveniences to the Blizzard interface. It loads packages on demand and isolates failing features. 
+### Install or update
 
-Exit WoW and back up WTF and the existing DunningMinimalT1 folders outside AddOns. Replace all eight folders directly under _retail_/Interface/AddOns/ using the installation ZIP above. Disable older DunningUI versions. TEST 1 settings are reused. Restore both backups with WoW closed to roll back.
+1. Exit WoW. Back up `WTF` and any existing `DunningMinimalT1` folders outside `AddOns`.
+2. Extract the [installer ZIP](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.0.0-alpha.3.5/DunningUI_Season4_Alpha3_5.zip) directly into `World of Warcraft/_retail_/Interface/AddOns/`. Replace all **eight folders** when updating. The GitHub source archives are for developers.
+3. Check for `AddOns/DunningMinimalT1/DunningMinimalT1.toc`. Disable earlier DunningUI versions and enable Season 4 at character selection.
 
-Right-click the minimap icon, open Profiles, choose Character or Account and select a saved name. **Link + apply** replaces the current specialization binding and applies the selected settings immediately. Save new names first.
+### First session
 
-## 조작 / Controls
+- **Minimap D** opens settings on left-click and shortcuts on right-click. Drag to reposition it.
+- **Language** follows the client by default. Right-click D → **Language**, choose a language and type `/reload`. The selection applies across the account.
+- **Profiles** lets you save settings for a character or account. Right-click D → **Profiles**, choose a scope, enter a name and select **Save new**. Select the saved name and click **Link + apply** to replace the current specialization binding and apply it immediately.
+- **Move windows** adds a gold handle to supported windows. Drag it out of combat or right-click it to reset the position. Protected frames may be unavailable.
+- **Selling junk and repairing gear** are opt-in. Repairs spend your own gold. Hold Shift when opening a vendor to skip both actions.
 
-| 입력 / Input | 기능 / Action |
-|---|---|
-| Left / Right click | 설정 / 빠른 메뉴 · Settings / Shortcuts |
-| Shift / Ctrl + left click | UI Studio / 진단 · Diagnostics |
-| /dmin icon | 아이콘 위치·표시 복원 / Restore icon |
-| /dmin profiles | 개인 프로필 / Profiles |
-| /dmin export | 진단 결과 / Diagnostic report |
-| /dmin stock | 기본 UI 전환 / Toggle stock UI |
+<a id="languages"></a>
 
-## 폴더 구조 / AddOn folders
+## 언어 선택 · Languages
+
+[12개 언어별 변경 사항과 설치 방법 · Localized release notes and installation](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5)
+
+각 명령어 입력 후 `/reload`를 실행하세요. · Run `/reload` after the command.
+
+| 언어 · Language | 명령어 · Command | 언어 · Language | 명령어 · Command |
+|---|---|---|---|
+| 한국어 | `/dmin lang koKR` | English | `/dmin lang enUS` |
+| Deutsch | `/dmin lang deDE` | Français | `/dmin lang frFR` |
+| Español | `/dmin lang esES` | Italiano | `/dmin lang itIT` |
+| Português brasileiro | `/dmin lang ptBR` | Русский | `/dmin lang ruRU` |
+| 简体中文 | `/dmin lang zhCN` | 繁體中文 | `/dmin lang zhTW` |
+| 日本語 | `/dmin lang jaJP` | Türkçe | `/dmin lang trTR` |
+
+`enGB` → `enUS` · `esMX` → `esES`
+
+일부 진단 코드와 제품명은 영어로 표시됩니다. 글꼴 지원은 게임 클라이언트에 따라 다릅니다.  
+Some diagnostic codes and product names remain in English. Font coverage depends on the game client.
+
+<a id="controls"></a>
+
+## 빠른 조작 · Controls
+
+| 미니맵 D · Minimap D | 명령어 · Command | 기능 · Action |
+|---|---|---|
+| 좌클릭 · Left-click | `/dmin` | 설정 · Settings |
+| 우클릭 · Right-click | — | 빠른 메뉴 · Shortcuts |
+| Shift + 좌클릭 · Shift + Left-click | `/dmin studio` | HUD·미니맵·세계 지도 배치 · HUD and map layout |
+| Ctrl + 좌클릭 · Ctrl + Left-click | `/dmin diag` | 성능 및 진단 · Performance and diagnostics |
+| — | `/dmin game` | 게임 설정 · Game settings |
+| — | `/dmin profiles` | 프로필 · Profiles |
+| — | `/dmin lang` | 언어 선택 · Language picker |
+| — | `/dmin test` | 클라이언트 점검 · Client check |
+| — | `/dmin export` | 진단 결과 복사 · Export diagnostics |
+
+**GitHub 주소 복사 · Copy the GitHub URL**  
+D 좌클릭 → 정보 → Ctrl+C → Esc · Left-click D → About → Ctrl+C → Esc
+
+```text
+https://github.com/hosungsss/DunningUI-Season4
+```
+
+<a id="modules"></a>
+
+## 폴더 구조 · AddOn folders
 
 | Folder | 역할 / Purpose |
 |---|---|
@@ -68,13 +113,48 @@ Right-click the minimap icon, open Profiles, choose Character or Account and sel
 | DunningMinimalT1_Bags | 가방 공간 / Bag space |
 | DunningMinimalT1_Diagnostics | 성능·진단 / Metrics and diagnostics |
 
-## 검증 / Verification
+<a id="help"></a>
 
-Python 3.12 · lupa 2.8
+## 문제 해결 · Troubleshooting
 
-    python -m pip install lupa==2.8
-    python -B offline.py verify.py
+| 증상 · Symptom | 해결 방법 · Action |
+|---|---|
+| 글자가 깨짐 · Missing glyphs | `/dmin lang auto` → `/reload` |
+| 아이콘이 사라짐 · Missing icon | `/dmin icon` |
+| 기본 UI 전환 · Toggle Blizzard UI | `/dmin stock` |
+| `NOT LOADED` | 선택 기능을 열고 다시 확인하세요. · Open the optional feature and check again. |
+| `CPU N/A` | 측정값이 없습니다. · CPU data is unavailable. |
 
-설치 ZIP은 dist에 있습니다. 검증 시 out에 다시 빌드합니다. 18개 모의 시험을 통과했으며 실게임 검증은 별도입니다.
+**오류 신고 · [Report an issue](https://github.com/hosungsss/DunningUI-Season4/issues)**  
+게임 빌드, 언어, 재현 순서와 `/dmin export` 결과를 첨부하세요. 공개 전에 개인정보를 지워 주세요.  
+Include your game build, locale, reproduction steps and `/dmin export` output. Remove personal details before posting.
 
-The installer is in dist. Verification rebuilds it under out and runs 18 offline suites. Live client validation is still required. Check minimap placement, specialization changes and combat transitions in game.
+**이전 버전 복원 · Rollback**  
+게임을 종료하고 백업한 애드온 폴더와 WTF를 함께 복원하세요.  
+Exit WoW and restore both your saved AddOn folders and WTF backup.
+
+<a id="verify"></a>
+
+## 개발 및 검증 · Verification
+
+[![Season 4 verification](https://github.com/hosungsss/DunningUI-Season4/actions/workflows/verify.yml/badge.svg)](https://github.com/hosungsss/DunningUI-Season4/actions/workflows/verify.yml)
+
+Python 3.12 · Lua 5.1 via lupa 2.8
+
+```sh
+python -m pip install lupa==2.8
+python -B offline.py verify.py
+```
+
+`out/`에 ZIP을 다시 빌드하고 18개 오프라인 시험을 실행합니다. 실게임에서 언어별 글꼴, 줄바꿈, 전투 전환은 추가 확인이 필요합니다.  
+The verifier rebuilds the ZIP in `out/` and runs 18 offline suites. Check font rendering, wrapping and combat transitions in the live client.
+
+## 버전 이력 · Release history
+
+| 버전 · Version | 변경 사항 · Changes |
+|---|---|
+| [Alpha 3.5](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5) | 12개 언어, 자동 감지, 계정 공통 선택 · 12 languages, automatic detection and account-wide selection |
+| [Alpha 3.4.1](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.4.1) | 정보 메뉴에서 공식 주소 복사 · Copy the repository URL from About |
+| Alpha 3.4 | 미니맵 메뉴, 전문화 연결, 메모리 합산 · Minimap shortcuts, specialization binding and combined memory reporting |
+
+[CHANGELOG.md](CHANGELOG.md) · [All releases](https://github.com/hosungsss/DunningUI-Season4/releases) · [Season 3](https://github.com/hosungsss/DunningUI)

@@ -1,6 +1,6 @@
 """Only parse the finite public report format. Never run posted code or print raw issue text."""
 import time,urllib.error,collections,json,os,re,urllib.request,urllib.parse
-RX=re.compile(r'DUI3[89]-(\d{5,6}-\d{4,8}|unknown)-(Core|Display|Menu|Vendor|Coordinates|Gryphons|Windows|Links|fps|latency|bags)-(MANUAL|ERROR|BLOCKED|MISSING|INVALID|ISOLATED|RESTRICTED)-(enUS|koKR|deDE|frFR|esES|itIT|ptBR|ruRU|zhCN|zhTW|jaJP|trTR)',re.ASCII)
+RX=re.compile(r'DUI(?:3[89]|40)-(\d{5,6}-\d{4,8}|unknown)-(Core|Display|Menu|Vendor|Coordinates|Gryphons|Windows|Links|fps|latency|bags)-(MANUAL|ERROR|BLOCKED|MISSING|INVALID|ISOLATED|RESTRICTED)-(enUS|koKR|deDE|frFR|esES|itIT|ptBR|ruRU|zhCN|zhTW|jaJP|trTR)',re.ASCII)
 MARK='<!-- dui38-auto -->'
 def plan(items):
     groups=collections.defaultdict(list)

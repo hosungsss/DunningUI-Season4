@@ -87,12 +87,12 @@ function C.bagText(tick)
 	return read("bags",states.bags,tick,C.bags)
 end
 local function reviewAPI()
+ if not C.api.bootstrap() or C.api.combat() then return end
  if pending then C.incident() end
  local cfg,faults,found
  for k,s in pairs(states) do
   if s[5]=="OPEN" then
    if not cfg then
-    if C.api.combat() then return end
     cfg,faults=C.state()
     if cfg.safe or cfg.stock or not cfg.hud or faults.Display then return end
    end

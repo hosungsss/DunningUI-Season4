@@ -7,7 +7,7 @@ cases=[
 "cmd('bench detail');assert(ns.bench.full==160)",
 "cmd('bench compare');assert(ns.bench.full==160)",
 "combat=true;cmd('bench detail');assert(not ns.bench)",
-"cmd('bug');assert(exportBox.selected:find('DUI39-',1,true))",
+"cmd('bug');assert(exportBox.selected:find('DUI40-',1,true))",
 "cmd('game');ns.game.close();cmd('game');assert(DunningGamePanel1.shown)",
 "cmd('');cmd('');cmd('');assert(DunningMinimalT1Menu.shown)",
 """
@@ -33,4 +33,4 @@ cmd("retry");for i=1,5 do tick() end;assert(stats.text:find("81"))
 ]
 for code in cases:
  boot(base+"function UpdateAddOnMemoryUsage() end;function GetAddOnMemoryUsage() return 20 end").execute(code)
-print('PASS',len(cases),'Core 4.2, aliases, UI lifecycle and recovery cases')
+print('PASS',len(cases),'Core 4.3, aliases, UI lifecycle and recovery cases')

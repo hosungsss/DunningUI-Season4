@@ -22,7 +22,7 @@ for i=1,30000 do
  cmd("restore");assert(not DunningMinimalT1DB.right and timers==1)
 end
 """)
-print("PASS Core 4.2 guard loss, retirement, memory/modules/recovery and 30000 corrupt settings restores")
+print("PASS Core 4.3 guard loss, retirement, memory/modules/recovery and 30000 corrupt settings restores")
 test("""
 cmd("game")
 local g=ns.game

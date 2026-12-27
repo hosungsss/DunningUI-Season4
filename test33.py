@@ -34,7 +34,7 @@ assert(DunningMinimalT1DB.right and DunningMinimalT1DB.advanced)
 assert(not DunningMinimalT1DB.sell and not DunningMinimalT1DB.repair and not DunningMinimalT1DB.url)
 assert(DunningMinimalT1History.ROLLBACK==1)
 ""","DunningMinimalT1DB={version=3,right=true,advanced=true,fps='corrupt'};DunningMinimalT1History={version=1,good={version=2,hud=true,fps=true,latency=true,right=false,advanced=false,safe=false}}")
-print("PASS Core 4.2 60s fault window, time reset, registration retirement, selective repair and spending fence")
+print("PASS Core 4.3 60s fault window, time reset, registration retirement, selective repair and spending fence")
 test("""
 local s=stats.SetText
 stats.SetText=error;fps=11;tick();stats.SetText=s

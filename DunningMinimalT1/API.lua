@@ -106,14 +106,24 @@ function A.loaded(id,strict)
  if v==true or v==1 then return true end
 end
 -- Read only public numbers before formatting.
+local fps,ms,fpsText,msText
 local function sample(key)
-	local fn=resolve(key)
+ local fn
+ if key=="fps" then fn=GetFramerate elseif key=="latency" then fn=GetNetStats end
+ if type(fn)~="function" then fn=resolve(key) end
 	if not fn then return nil,"MISSING" end
 	local v,_,_,world=fn()
 	if key=="latency" then v=world end
 	if restricted(v) then return nil,"RESTRICTED" end
 	if type(v)~="number" or not (v>=0 and v<=1000000) then return nil,"INVALID" end
-	return string.format("%.0f",v)
+	if key=="latency" then
+  if v~=ms then msText=string.format("%.0f",v);ms=v end
+  return msText
+ elseif key=="fps" then
+  if v~=fps then fpsText=string.format("%.0f",v);fps=v end
+  return fpsText
+ end
+ return string.format("%.0f",v)
 end
 function A.read(key)
 	local ok,v,reason=pcall(sample,key)

@@ -4,6 +4,7 @@ local ticker,invalid
 
 local active={}
 local function step()
+ if C.probe then C.probe.ticks=C.probe.ticks+1 end
 	local hud,map=active.Display,active.Coordinates
 	if hud then hud() end
 	if C.game.armed() and not pcall(C.game.sync) then

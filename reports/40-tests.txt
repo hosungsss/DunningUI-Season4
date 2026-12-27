@@ -1,0 +1,42 @@
+87020 395ecdab56a8cc61e98edb18f6e239ce35defab4b2f00140b19b5a2601be0607
+locale_test PASS
+profile_test PASS
+launcher_test PASS
+testT1 PASS
+test_alpha1 PASS
+audit PASS
+game_test PASS
+test24 PASS
+test25 PASS
+test26 PASS
+test27 PASS
+test28 PASS
+test29 PASS
+test30 PASS
+test31 PASS
+test32 PASS
+test33 PASS
+studio_test PASS
+test36 PASS
+test37 PASS
+test38 PASS
+test39 PASS
+test40 PASS
+
+PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error
+zip core shared options game studio utility bags diagnostics warm repeat100 reads
+DunningUI_Season4_Alpha4_0.zip 150.836 192.306 251.269 318.666 358.99 404.076 405.643 440.733 573.481 -0.438 8
+DunningUI_Season4_Alpha4_0.zip 150.836 192.306 251.269 318.666 358.99 404.076 405.643 440.733 573.481 -0.438 8
+DunningUI_Season4_Alpha4_0.zip 150.836 192.306 251.269 318.666 358.99 404.076 405.643 440.733 573.481 -0.438 8
+
+::warning::400 KiB advisory target exceeded
+::warning::400 KiB advisory target exceeded
+::warning::400 KiB advisory target exceeded
+
+PASS 960 encounters, 28800 ticks, retained KiB 0.421875
+PASS Studio nominal bounds 29
+
+DunningUI_Season4_Alpha3_9.zip varying False median wall us/tick 2.1261 KiB/1000 ticks GC paused 1.0
+DunningUI_Season4_Alpha3_9.zip varying True median wall us/tick 2.2264 KiB/1000 ticks GC paused 3.749
+DunningUI_Season4_Alpha4_0.zip varying False median wall us/tick 1.4785 KiB/1000 ticks GC paused 1.0
+DunningUI_Season4_Alpha4_0.zip varying True median wall us/tick 1.9026 KiB/1000 ticks GC paused 3.749

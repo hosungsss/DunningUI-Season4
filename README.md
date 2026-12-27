@@ -2,18 +2,18 @@
 
 # DunningUI · Season 4
 
-[Alpha 3.9 · Core 4.2 · 12 locales](RELEASE39.md)
+[Alpha 4.0 · Core 4.3 · 12 locales](RELEASE40.md)
 
-/dmin bug — 공개 신고 링크를 복사해 브라우저에서 직접 제출하세요. 게임 내 자동 전송은 없습니다. 400 KiB 목표 미달로 시험판만 배포합니다.
+전투 전 `/dmin combat` → 종료 후 `/dmin combat report` · GitHub 복사 `/dmin github`
 
-Copy the voluntary public issue link with /dmin bug. Submit manually in your browser. This test build exceeds the 400 KiB release target.
+Arm before combat, export after combat. No automatic uploads. See [test protocol](RELEASE40.md).
 
-**Alpha 3.9** · WoW Retail 한밤 / Midnight · `12.1.7.71586` · Interface `120107` · Pre-release
+**Alpha 4.0** · WoW Retail 한밤 / Midnight · `12.1.7.71586` · Interface `120107` · Pre-release
 
 블리자드 기본 화면을 유지하면서 FPS와 지연 시간을 확인하고, 창 위치와 전문화별 설정을 관리하세요.
 Keep the Blizzard interface, track FPS and latency, and manage window positions and profiles for each specialization.
 
-**[설치 ZIP 다운로드 · Download Alpha 3.9](dist/DunningUI_Season4_Alpha3_9.zip)**　[공식 Wiki · 12 languages](https://github.com/hosungsss/DunningUI-Season4/wiki)　[릴리즈 안내 · Release notes](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5)　[SHA-256](dist/SHA256SUMS)
+**[설치 ZIP 다운로드 · Download Alpha 4.0](dist/DunningUI_Season4_Alpha4_0.zip)**　[공식 Wiki · 12 languages](https://github.com/hosungsss/DunningUI-Season4/wiki)　[릴리즈 안내 · Release notes](RELEASE40.md)　[SHA-256](dist/SHA256SUMS)
 
 [한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [Modules](#modules) · [Troubleshooting](#help) · [Verification](#verify)
 
@@ -26,7 +26,7 @@ Keep the Blizzard interface, track FPS and latency, and manage window positions 
 ### 설치 및 업데이트
 
 1. WoW를 종료하고 `WTF`와 기존 `DunningMinimalT1` 계열 폴더를 `AddOns` 밖에 백업하세요.
-2. [설치용 ZIP](dist/DunningUI_Season4_Alpha3_9.zip)을 풀어 **폴더 8개**를 `World of Warcraft\_retail_\Interface\AddOns\` 바로 아래에 넣으세요. 업데이트할 때는 기존 8개 폴더를 교체하세요.
+2. [설치용 ZIP](dist/DunningUI_Season4_Alpha4_0.zip)을 풀어 **폴더 8개**를 `World of Warcraft\_retail_\Interface\AddOns\` 바로 아래에 넣으세요. 업데이트할 때는 기존 8개 폴더를 교체하세요.
 3. 아래 경로처럼 폴더가 한 번만 중첩되는지 확인하세요. 캐릭터 선택 화면에서 구버전 더닝UI를 끄고 시즌 4를 활성화하세요.
 
 ```text
@@ -48,7 +48,7 @@ _retail_\Interface\AddOns\DunningMinimalT1\DunningMinimalT1.toc
 ### Install or update
 
 1. Exit WoW. Back up `WTF` and any existing `DunningMinimalT1` folders outside `AddOns`.
-2. Extract the [installer ZIP](dist/DunningUI_Season4_Alpha3_9.zip) directly into `World of Warcraft/_retail_/Interface/AddOns/`. Replace all **eight folders** when updating. The GitHub source archives are for developers.
+2. Extract the [installer ZIP](dist/DunningUI_Season4_Alpha4_0.zip) directly into `World of Warcraft/_retail_/Interface/AddOns/`. Replace all **eight folders** when updating. The GitHub source archives are for developers.
 3. Check for `AddOns/DunningMinimalT1/DunningMinimalT1.toc`. Disable earlier DunningUI versions and enable Season 4 at character selection.
 
 ### First session
@@ -66,7 +66,7 @@ _retail_\Interface\AddOns\DunningMinimalT1\DunningMinimalT1.toc
 언어 이름을 클릭하면 해당 언어의 공식 사용 안내서가 열립니다.
 Select a language name to open its official Wiki guide.
 
-[12개 언어별 변경 사항과 설치 방법 · Localized release notes and installation](RELEASE39.md)
+[12개 언어별 변경 사항과 설치 방법 · Localized release notes and installation](RELEASE40.md)
 
 각 명령어 입력 후 `/reload`를 실행하세요. · Run `/reload` after the command.
 
@@ -162,11 +162,11 @@ The verifier rebuilds the ZIP in `out/` and runs 22 offline suites. Check font r
 
 | 버전 · Version | 변경 사항 · Changes |
 |---|---|
-| [Alpha 3.9](RELEASE39.md) | Core 4.2 · Recovery and triage |
+| [Alpha 4.0](RELEASE40.md) | Core 4.3 · Recovery and triage |
 | [Alpha 3.8](RELEASE38.md) | 사용자 오류 신고와 중복 집계 · Community reports and deduplication |
 | [Alpha 3.7](Alpha37.md) | Core 4.0 |
 | [Alpha 3.6](Alpha36.md) | RAM benchmark |
-| [Alpha 3.5](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5) | 12개 언어, 자동 감지, 계정 공통 선택 · 12 languages, automatic detection and account-wide selection |
+| [Alpha 3.5](RELEASE40.md) | 12개 언어, 자동 감지, 계정 공통 선택 · 12 languages, automatic detection and account-wide selection |
 | [Alpha 3.4.1](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.4.1) | 정보 메뉴에서 공식 주소 복사 · Copy the repository URL from About |
 | Alpha 3.4 | 미니맵 메뉴, 전문화 연결, 메모리 합산 · Minimap shortcuts, specialization binding and combined memory reporting |
 

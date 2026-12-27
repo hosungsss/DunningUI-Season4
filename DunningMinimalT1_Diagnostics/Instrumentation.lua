@@ -27,7 +27,7 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 Alpha 3.9",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	local rows={"DunningUI Season 4 Alpha 4.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links"}) do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
@@ -46,6 +46,7 @@ local L=C.metrics
 end
 
 	rows[#rows+1]=timings()
+ if C.loginMs then rows[#rows+1]=string.format("PLAYER_LOGIN %.3f ms",C.loginMs) end
 	for _,v in ipairs(C.api.impact(true)) do rows[#rows+1]=v end
 	return table.concat(rows," ; ")
 end
@@ -55,6 +56,8 @@ function C.closeExport()
 	end
 end
 function C.tools(msg)
+ if msg=="combat" then C.capture("arm");return end
+ if msg=="combat report" and not C.lastCombat then print("DunningUI: /dmin combat");return end
 	if msg=="profile" then
 		if not enabled then
 			if not C.api.now() then print("Minimal: timing N/A");return end
@@ -81,20 +84,21 @@ function C.tools(msg)
   if not tag:match("^%d+%-%d+$") then tag="unknown" end
   local issue=C.problem or "Core-MANUAL"
   if not issue:match("^%a+%-%u+$") then return end
-  ticket="DUI39-"..tag.."-"..issue.."-"..C.language()
+  ticket="DUI40-"..tag.."-"..issue.."-"..C.language()
   print(C.bugLabel,ticket)
   print(C.disclosure)
   ticket="https://github.com/hosungsss/DunningUI-Season4/issues/new?title="..ticket.."&body="..ticket
  end
- local text=ticket or msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
+ local text=msg=="combat report" and C.lastCombat or ticket or msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
 	C.closeDashboard();C.close()
-	field:SetText(text);field:Show();field:SetFocus();field:HighlightText()
+	if field.SetWidth then field:SetWidth(msg=="github" and 530 or 360) end
+ field:SetText(text);field:Show();field:SetFocus();field:HighlightText()
 	print(msg=="github" and C.t("GitHub 주소 복사 Ctrl+C · 닫기 Esc|Copy GitHub URL with Ctrl+C · Esc to close") or "DunningUI: Ctrl+C / Esc")
 end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 Alpha 3.9",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 Alpha 4.0",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for _,k in ipairs({"fps","latency"}) do
 		local v,e=A.read(k)
@@ -108,3 +112,61 @@ end
 
 
 
+
+-- One opt-in encounter. Only the final aggregate survives.
+local sampler
+local function cpu()
+ local ok,v=A.call("profiling","scriptProfile")
+ if ok and not A.restricted(v) and (v=="1" or v==1) then return A.measure("cpu") end
+end
+local function percentile(p,q)
+ local n=math.ceil(p.frames*q)
+ for i=1,251 do
+  n=n-p[i]
+  if n<=0 then return i==251 and ">250" or tostring(i) end
+ end
+end
+local function sample(_,dt)
+ local p=C.probe
+ if not p then return end
+ if A.restricted(dt) or type(dt)~="number" or not (dt>0 and dt<1800) then
+  C.capture("cancel");return
+ end
+ p.seconds=p.seconds+dt
+ p.frames=p.frames+1
+ local i=math.min(251,math.ceil(dt*1000))
+ p[i]=p[i]+1
+ if dt>.05 then p.slow=p.slow+1 end
+ if p.seconds>=1800 then C.capture("limit") end
+end
+function C.capture(action)
+ local p=C.probe
+ if action=="arm" then
+  if p or A.combat() then return end
+  sampler=sampler or A.frame("Frame",nil,UIParent)
+  if not sampler then print("DunningUI: unavailable");return end
+  local t={events=0,ticks=0,seconds=0,frames=0,slow=0}
+  for i=1,251 do t[i]=0 end
+  C.probe=t;C.lastCombat=nil
+  print("DunningUI: armed /dmin combat off")
+ elseif not p then return
+ elseif action=="start" then
+  if p.active then return end
+  p.active=true;p.events=0;p.ticks=0
+  p.cpu,p.count=cpu()
+  if not pcall(sampler.SetScript,sampler,"OnUpdate",sample) then C.probe=nil end
+ elseif action=="cancel" or p.active then
+  C.probe=nil
+  sampler:SetScript("OnUpdate",nil)
+  if action=="cancel" or p.frames==0 then return end
+  local cost="N/A"
+  if p.cpu then
+   local n,count=cpu()
+   if n and count==p.count and n>=p.cpu then
+    cost=string.format("%.3f ms/s (%d/8)",(n-p.cpu)/p.seconds,count)
+   end
+  end
+  C.lastCombat=string.format("DUI40 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks)
+  print(C.lastCombat)
+ end
+end

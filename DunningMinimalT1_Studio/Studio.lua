@@ -152,7 +152,7 @@ function C.layoutManage(action)
 		end
 		if next(archive) then d.archive=archive end
 	else print("/dmin layout pin / unpin / prune / recover");return end
-	print("Studio 3.9",id,action)
+	print("Studio 4.0",id,action)
 end
 local function save()
 	if not draft or A.combat() or key~=resolution() then C.cancelStudio();return end
@@ -327,20 +327,20 @@ local function build()
 			if pcall(self.SetPropagateKeyboardInput,self,not action) and action then edit(action) end
 		end)
 	end
-	local bar=A.frame("Frame",nil,f);bar:SetSize(636,271);bar:SetPoint("TOP",0,-10)
+	local bar=A.frame("Frame",nil,f);bar:SetSize(636,303);bar:SetPoint("TOP",0,-10)
 	bar:EnableMouse(true);f.bar=bar;A.escape(id);panel=f
 	f:SetScript("OnHide",function(self) C.cancelStudio();C.release(self) end)
 	end
 	C.mount(f,f.bar,636)
-	C.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r|cff00eafaUI|r  /  |cff58f2cfSTUDIO 3.9|r","GameFontNormal")
-	readout=C.label(-14,-13,"","GameFontHighlightSmall","TOPRIGHT")
+	C.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r|cff00eafaUI|r  /  |cff58f2cfSTUDIO 4.0|r","GameFontNormal")
+	readout=C.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
 	local function invoke(b,key)
 		local op=b.duKey
 		if key=="RightButton" then op=op=="s-" and "s+" or op=="a-" and "a+" or op end
 		if not pcall(C.edit,op) then C.cancelStudio() end
 	end
 	local function button(x,y,w,text,action)
-		local b=C.button(x,-y,w,text,invoke)
+		local b=C.button(x,-y-(y>=37 and 32 or 0),w,text,invoke)
 		b.duKey=action
 		if (action=="s-" or action=="a-") and b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp","RightButtonUp");b.duDual=true end
 		return b
@@ -348,8 +348,8 @@ local function build()
 	for i,name in ipairs(names) do buttons[i]=button(12+(i-1)*106,37,103,name,i) end
 	local native
 	for x,y,w,op,label in ([=[
-184,4,58,dock,이동|Dock
-246,4,74,previous,이전 배치|Previous
+450,4,70,dock,이동|Dock
+524,4,98,previous,이전 배치|Previous
 330,37,96,grid,모눈|Grid
 428,37,96,snap,
 526,37,96,mirror,좌우 반전|Mirror

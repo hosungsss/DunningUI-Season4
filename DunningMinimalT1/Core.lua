@@ -158,7 +158,11 @@ local function command(msg)
   if #code==4 and code~="auto" then code=code:sub(1,2)..code:sub(3):upper() end
   C.chooseLanguage(code);return
  end
- if msg=="bug" then
+ if msg=="combat off" then
+  if C.capture then C.capture("cancel") end
+  return
+ end
+ if msg=="bug" or msg=="github" or msg=="combat" or msg=="combat report" then
   if not C.api.combat() and C.options("diagnostics") then C.tools(msg) end
   return
  end
@@ -195,7 +199,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 Alpha 3.9",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 Alpha 4.0",(draft or queued) and "pending" or "ready")
 		C.health(db)
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
@@ -237,7 +241,7 @@ local function start()
 	DunningMinimalT1DB=db
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI Alpha 3.9  /dmin test  /dmin export")
+	print("DunningUI Alpha 4.0  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
@@ -295,12 +299,18 @@ for _,event in ipairs({"PLAYER_LOGIN","PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISAB
 	end
 end
 local function handle(_,event,...)
+ if C.probe then
+  C.probe.events=C.probe.events+1
+  if event=="PLAYER_REGEN_DISABLED" then pcall(C.capture,"start")
+  elseif event=="PLAYER_REGEN_ENABLED" then pcall(C.capture,"end")
+  elseif event=="PLAYER_LOGOUT" then pcall(C.capture,"cancel") end
+ end
 	if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then
 		dispatch(event,...);return
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
 		locked=true
-		print("Season 4 Alpha 3.9: missing combat or secret guard. Disabled.")
+		print("Season 4 Alpha 4.0: missing combat or secret guard. Disabled.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then
@@ -332,7 +342,16 @@ local function handle(_,event,...)
 	end
 	dispatch(event,...)
 end
+local function stamp()
+ local ok,n=C.api.call("elapsed")
+ if ok and not C.api.restricted(n) and type(n)=="number" and n>=0 and n<math.huge then return n end
+end
 if not pcall(events.SetScript,events,"OnEvent",function(...)
+ local begin=select(2,...)=="PLAYER_LOGIN" and stamp()
 	if not pcall(handle,...) then print("DunningUI: event failed /dmin health") end
 	if db then pcall(C.protect) end
+ if begin then
+  local finish=stamp()
+  if finish and finish>=begin then C.loginMs=finish-begin end
+ end
 end) then locked=true end

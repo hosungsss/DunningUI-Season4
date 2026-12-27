@@ -7,7 +7,7 @@
 블리자드 기본 화면을 유지하면서 FPS와 지연 시간을 확인하고, 창 위치와 전문화별 설정을 관리하세요.  
 Keep the Blizzard interface, track FPS and latency, and manage window positions and profiles for each specialization.
 
-**[설치 ZIP 다운로드 · Download Alpha 3.5](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.0.0-alpha.3.5/DunningUI_Season4_Alpha3_5.zip)**　[12개 언어 설치 안내 · Installation guides](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5)　[SHA-256](dist/SHA256SUMS)
+**[설치 ZIP 다운로드 · Download Alpha 3.5](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.0.0-alpha.3.5/DunningUI_Season4_Alpha3_5.zip)**　[공식 Wiki · 12 languages](https://github.com/hosungsss/DunningUI-Season4/wiki)　[릴리즈 안내 · Release notes](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5)　[SHA-256](dist/SHA256SUMS)
 
 [한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [Modules](#modules) · [Troubleshooting](#help) · [Verification](#verify)
 
@@ -55,7 +55,10 @@ _retail_\Interface\AddOns\DunningMinimalT1\DunningMinimalT1.toc
 
 <a id="languages"></a>
 
-## 언어 선택 · Languages
+## 언어별 공식 Wiki · Language guides
+
+언어 이름을 클릭하면 해당 언어의 공식 사용 안내서가 열립니다.  
+Select a language name to open its official Wiki guide.
 
 [12개 언어별 변경 사항과 설치 방법 · Localized release notes and installation](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5)
 
@@ -63,12 +66,12 @@ _retail_\Interface\AddOns\DunningMinimalT1\DunningMinimalT1.toc
 
 | 언어 · Language | 명령어 · Command | 언어 · Language | 명령어 · Command |
 |---|---|---|---|
-| 한국어 | `/dmin lang koKR` | English | `/dmin lang enUS` |
-| Deutsch | `/dmin lang deDE` | Français | `/dmin lang frFR` |
-| Español | `/dmin lang esES` | Italiano | `/dmin lang itIT` |
-| Português brasileiro | `/dmin lang ptBR` | Русский | `/dmin lang ruRU` |
-| 简体中文 | `/dmin lang zhCN` | 繁體中文 | `/dmin lang zhTW` |
-| 日本語 | `/dmin lang jaJP` | Türkçe | `/dmin lang trTR` |
+| [한국어](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90koKR) | `/dmin lang koKR` | [English](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90enUS) | `/dmin lang enUS` |
+| [Deutsch](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90deDE) | `/dmin lang deDE` | [Français](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90frFR) | `/dmin lang frFR` |
+| [Español](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90esES) | `/dmin lang esES` | [Italiano](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90itIT) | `/dmin lang itIT` |
+| [Português brasileiro](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90ptBR) | `/dmin lang ptBR` | [Русский](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90ruRU) | `/dmin lang ruRU` |
+| [简体中文](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90zhCN) | `/dmin lang zhCN` | [繁體中文](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90zhTW) | `/dmin lang zhTW` |
+| [日本語](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90jaJP) | `/dmin lang jaJP` | [Türkçe](https://github.com/hosungsss/DunningUI-Season4/wiki/Guide%E2%80%90trTR) | `/dmin lang trTR` |
 
 `enGB` → `enUS` · `esMX` → `esES`
 

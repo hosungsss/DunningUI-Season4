@@ -1,4 +1,11 @@
-DunningUI Season 4 Alpha 3.4 Final | Retail 120107/71586
+DunningUI Season 4 Alpha 3.5 · Language / 언어
+미니맵 D 우클릭 → 언어 → 선택 → /reload
+Right-click D → Language → choose a language → /reload
+/dmin lang    /dmin lang auto    /dmin lang enUS
+enUS koKR deDE frFR esES itIT ptBR ruRU zhCN zhTW jaJP trTR
+The setting applies across characters. If glyphs are missing, type /dmin lang auto then /reload.
+Some diagnostic codes and product names stay in English.
+DunningUI Season 4 Alpha 3.5 | Retail 120107/71586
 GitHub
 https://github.com/hosungsss/DunningUI-Season4
 /dmin → 정보 / About → Ctrl+C → Esc
@@ -22,6 +29,6 @@ Rollback with the game closed by restoring both backups.
 연결 해제는 현재 전문화의 연결만 지웁니다. 프로필 내용과 현재 화면 설정은 유지합니다.
 Profiles: choose scope, select a saved name, then Link + apply to replace the current specialization binding.
 
-2026-12-27 | 4.0.0-alpha.3.4 | Season 4 Alpha 3.4 Final
+2026-12-27 | 4.0.0-alpha.3.5 | Season 4 Alpha 3.5
 미니맵 실행 메뉴, 전문화 연결 즉시 적용, 로드된 패키지 합산 진단.
 Minimap shortcuts, immediate specialization binding, combined metrics for loaded packages.

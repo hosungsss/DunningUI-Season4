@@ -2,11 +2,19 @@
 
 # DunningUI · Season 4
 
-**Alpha 3.4 Final · 4.0.0-alpha.3.4.1** · WoW Retail 한밤 / Midnight · 12.1.7.71586 · Interface 120107
+**Alpha 3.5 · 4.0.0-alpha.3.5** · WoW Retail 한밤 / Midnight · 12.1.7.71586 · Interface 120107
 
-[설치 ZIP 다운로드 / Download ZIP](https://github.com/hosungsss/DunningUI-Season4/raw/refs/heads/main/dist/DunningUI_Season4_Alpha3_4_Final_1.zip) · [SHA-256](dist/SHA256SUMS) · [변경 이력 / Changelog](CHANGELOG.md) · [Season 3](https://github.com/hosungsss/DunningUI)
+[설치 ZIP 다운로드 / Download ZIP](https://github.com/hosungsss/DunningUI-Season4/raw/refs/heads/main/dist/DunningUI_Season4_Alpha3_5.zip) · [SHA-256](dist/SHA256SUMS) · [변경 이력 / Changelog](CHANGELOG.md) · [Season 3](https://github.com/hosungsss/DunningUI)
 
 **제작자 아즈샤라 호드 더닝 / Dunning, Azshara Horde** · Google 검색어 더닝UI
+
+[3.5 · 12 languages](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5) · [3.4.1 · Previous version](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.4.1)
+
+## 언어 / Language
+미니맵 D 우클릭 → 언어 → 선택 → /reload. 계정 공통입니다. 글자가 깨지면 /dmin lang auto 후 /reload 하세요.
+Right-click D → Language → select → /reload. The account-wide setting defaults to the client language. Use /dmin lang enUS then /reload to recover. Fonts depend on your client. Technical status codes remain in English.
+
+enUS koKR deDE frFR esES itIT ptBR ruRU zhCN zhTW jaJP trTR
 
 ## GitHub 주소 복사 / Copy repository URL
 
@@ -20,7 +28,7 @@ https://github.com/hosungsss/DunningUI-Season4
 
 ## 한국어
 
-블리자드 기본 UI에 상태 표시와 편의 기능을 더합니다. 필요한 모듈을 열 때 불러오고, 오류가 발생한 기능을 격리합니다. 이 빌드는 Alpha 3.4 개발 주기의 최종판입니다.
+블리자드 기본 UI에 상태 표시와 편의 기능을 더합니다. 필요한 모듈을 열 때 불러오고, 오류가 발생한 기능을 격리합니다. 
 
 1. 게임을 종료하고 WTF와 기존 DunningMinimalT1 계열 폴더를 AddOns 밖에 백업하세요.
 2. 위 설치 ZIP의 8개 폴더를 _retail_/Interface/AddOns/ 바로 아래에 넣으세요. 기존 TEST 1과 같은 폴더와 설정을 사용합니다.
@@ -30,7 +38,7 @@ https://github.com/hosungsss/DunningUI-Season4
 
 ## English
 
-DunningUI adds a compact HUD, layout tools and optional conveniences to the Blizzard interface. It loads packages on demand and isolates failing features. This is the final build of the Alpha 3.4 cycle.
+DunningUI adds a compact HUD, layout tools and optional conveniences to the Blizzard interface. It loads packages on demand and isolates failing features. 
 
 Exit WoW and back up WTF and the existing DunningMinimalT1 folders outside AddOns. Replace all eight folders directly under _retail_/Interface/AddOns/ using the installation ZIP above. Disable older DunningUI versions. TEST 1 settings are reused. Restore both backups with WoW closed to roll back.
 
@@ -67,6 +75,6 @@ Python 3.12 · lupa 2.8
     python -m pip install lupa==2.8
     python -B offline.py verify.py
 
-설치 ZIP은 dist에 있습니다. 검증 시 out에 다시 빌드합니다. 17개 모의 시험을 통과했으며 실게임 검증은 별도입니다.
+설치 ZIP은 dist에 있습니다. 검증 시 out에 다시 빌드합니다. 18개 모의 시험을 통과했으며 실게임 검증은 별도입니다.
 
-The installer is in dist. Verification rebuilds it under out and runs 17 offline suites. Live client validation is still required. Check minimap placement, specialization changes and combat transitions in game.
+The installer is in dist. Verification rebuilds it under out and runs 18 offline suites. Live client validation is still required. Check minimap placement, specialization changes and combat transitions in game.

@@ -33,7 +33,7 @@ local function render()
 		panel:SetScale(math.min(scale,parent:GetWidth()/556,parent:GetHeight()/582))
 	end
 	C.menuTheme()
-	status:SetText("|cff58f2cfDUNNING|r  /  3.4 Final   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "ALPHA"))
+	status:SetText("|cff58f2cfDUNNING|r  /  3.5   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "ALPHA"))
 	local list=page==1 and options.advanced and extras or groups[page]
 	if filter~="" then list=groups[1].." gryphon links latency bags right positions conflicts" end
 	local i=0
@@ -77,8 +77,8 @@ local function build()
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.0.0-alpha.3.4.1 / Azshara Horde / 더닝")
-		print("3.4 Game Center / Core 3.9 / Profiles / Studio 3.9")
+		print("DunningUI 4.0.0-alpha.3.5 / Azshara Horde / 더닝")
+		print("3.5 Game Center / Core 3.9 / Profiles / Studio 3.9")
 		print("Google: 더닝UI   https://github.com/hosungsss/DunningUI-Season4")
 		if C.options("diagnostics") then C.tools("github") end
 				return

@@ -30,7 +30,7 @@ local function tip()
  local g=GameTooltip
  if not g or A.combat() then return end
  g:SetOwner(b,"ANCHOR_LEFT")
- g:SetText("DunningUI   |cff58f2cf3.4 Final|r")
+ g:SetText("DunningUI   |cff58f2cf3.5|r")
  g:AddLine((A.read("fps") or "-").." FPS    "..(A.read("latency") or "-").." ms")
  if C.metrics then g:AddLine(C.metrics.perf()) end
  local h=DunningMinimalT1History or {}

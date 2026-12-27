@@ -1,5 +1,13 @@
 # 변경 이력 / Changelog
 
+[3.5 · 12 languages](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.5) · [3.4.1](https://github.com/hosungsss/DunningUI-Season4/releases/tag/v4.0.0-alpha.3.4.1)
+
+## Alpha 3.5 · 2026-12-27
+
+12개 언어와 계정별 선택 메뉴를 추가했습니다. / Added 12 interface languages and an account-wide selector.
+
+
+
 ## 4.0.0-alpha.3.4.1 · 2026-12-27
 
 - 정보 메뉴에서 시즌 4 주소를 자동 선택합니다. / About selects the Season 4 URL for copying.

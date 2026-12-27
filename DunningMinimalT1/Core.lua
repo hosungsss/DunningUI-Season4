@@ -1,11 +1,4 @@
 local _, C = ...
-local ko = C.api.locale()=="koKR"
-function C.t(k,e)
-	if e then return ko and k or e end
-	local i=k:find("|",1,true)
-	if not i then return k end
-	return ko and k:sub(1,i-1) or k:sub(i+1)
-end
 local t=C.t
 local defaults={"hud","fps","latency","right","advanced","safe","stock","sell","repair","gryphon","move","coords","url","bags"}
 
@@ -159,7 +152,13 @@ end
 local function command(msg)
 	if msg~=nil and (C.api.restricted(msg) or type(msg)~="string") then return end
 	msg=(msg or ""):lower():match("^%s*(.-)%s*$")
-	if msg=="icon" then C.launch(nil,true);return end
+	if msg=="lang" then if C.options() then C.languages() end;return end
+ if msg:match("^lang ") then
+  local code=msg:sub(6)
+  if #code==4 and code~="auto" then code=code:sub(1,2)..code:sub(3):upper() end
+  C.chooseLanguage(code);return
+ end
+ if msg=="icon" then C.launch(nil,true);return end
 	if msg=="test" then msg="check" end
 	if msg=="memory" then msg="diag" end
 	if msg=="log" or msg=="recovery" then C.log();return end
@@ -189,7 +188,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 Alpha 3.4 Final",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 Alpha 3.5",(draft or queued) and "pending" or "ready")
 		C.health(db)
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
@@ -221,6 +220,7 @@ local function start()
 	if type(DunningMinimalT1DB)=="table" and DunningMinimalT1DB.version~=nil and DunningMinimalT1DB.version~=1 and DunningMinimalT1DB.version~=2 and DunningMinimalT1DB.version~=3 then
 		locked=true;print("DunningUI Minimal: unsupported settings version");return
 	end
+	C.initLanguage();C.initLanguage=nil
 	if not C.historyInit() then locked=true;print("Minimal: unsupported history");return end
 	C.initPrefs(DunningMinimalT1DB==nil)
 	C.initLoad()
@@ -230,7 +230,7 @@ local function start()
 	DunningMinimalT1DB=db
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI Alpha 3.4 Final  /dmin test  /dmin export")
+	print("DunningUI Alpha 3.5  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
@@ -293,7 +293,7 @@ local function handle(_,event,...)
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
 		locked=true
-		print("Season 4 Alpha 3.4 Final: missing combat or secret guard. Disabled.")
+		print("Season 4 Alpha 3.5: missing combat or secret guard. Disabled.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then

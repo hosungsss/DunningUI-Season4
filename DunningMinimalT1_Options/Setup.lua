@@ -17,7 +17,7 @@ local function build()
 	end
 	C.mount(f,nil,460)
 	
-	C.label(0,-21,"DUNNING UI   /   SEASON 4     3.4",nil,"TOP")
+	C.label(0,-21,"DUNNING UI   /   SEASON 4     3.5",nil,"TOP")
 	C.label(0,-53,t("테마를 선택하세요. 기존 기능 설정은 유지됩니다.|Choose a theme. Feature settings stay unchanged."),nil,"TOP")
 	
 	local selected=C.label(0,-120,"",nil,"TOP")

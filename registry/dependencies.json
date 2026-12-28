@@ -121,6 +121,12 @@
       "C_MerchantFrame.SellAllJunkItems"
     ]
   },
+  "junkCount": {
+    "owner": "Vendor",
+    "paths": [
+      "C_MerchantFrame.GetNumJunkItems"
+    ]
+  },
   "junkOK": {
     "owner": "Vendor",
     "paths": [

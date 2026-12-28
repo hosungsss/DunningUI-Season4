@@ -4,36 +4,6 @@ local A,groups=C.api,C.api.groups
 local function numeric(v)
 	return not A.restricted(v) and type(v)=="number" and v==v and v>=0 and v<math.huge
 end
-local function yes(key)
-	local ok,v=A.call(key)
-	return ok and not A.restricted(v) and v==true
-end
-local merchant,seen
-local function setVendor(cfg) merchant=cfg end
-C.register("Vendor",setVendor,setVendor)
-C.listen("Vendor","MERCHANT_CLOSED",function() seen=false end)
-C.listen("Vendor","MERCHANT_SHOW",function()
-	if seen then return end
-	seen=true
-	if A.policy(A.buildTag())~="TARGET" or not merchant or not (merchant.sell or merchant.repair) or A.combat() or C.conflict("vendor") then return end
-	local ok,shift=A.call("shift")
-	if not ok or A.restricted(shift) or shift~=false then return end
-	if A.restricted(MerchantFrame) or not MerchantFrame or not MerchantFrame:IsShown() then return end
-	if merchant.sell and yes("junkOK") and not A.combat() then
-		local sold,result=A.call("junk")
-		if not sold or A.restricted(result) or result==false then C.note("Vendor");C.incident("Vendor","ERROR");print("DunningUI: sell unavailable") end
-	end
-	if merchant.repair and yes("canRepair") and not A.combat() and MerchantFrame:IsShown() then
-		local read,cost,can=A.call("cost")
-		local cash,balance=A.call("money")
-		if read and cash and numeric(cost) and numeric(balance) and not A.restricted(can)
-			and cost==math.floor(cost) and balance==math.floor(balance) and can==true and cost>0 and balance>=cost and not A.combat() then
-			local done,result=A.call("repair",false)
-			if not done or A.restricted(result) or result==false then C.note("Vendor");C.incident("Vendor","ERROR");print("DunningUI: repair unavailable") end
-		end
-	end
-end)
-
 local caps,enabled,pending={},false,false
 local function valid(o)
 	return not A.restricted(o) and o and not (o.IsForbidden and o:IsForbidden())

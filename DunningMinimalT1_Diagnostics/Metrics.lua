@@ -6,7 +6,7 @@ local paths,groups
 local call,resolve,restricted=A.call,A.resolve,A.restricted
 function L.report()
 	local tag=A.buildTag()
-	print("Season 4 4.0.0",tag,A.policy(tag))
+	print("Season 4 4.1.0",tag,A.policy(tag))
 	for _,key in ipairs({"addons","fps","latency","clock","combat","secret","frame","locale","build"}) do
 		local _,path=resolve(key)
 		print(key,path)
@@ -15,7 +15,7 @@ end
 
 local owners={
 	Game={"info","write","instance","challenge","groupSize","settings","showPanel"},
-	Vendor={"junk","junkOK","repair","cost","canRepair","money","shift"},
+	Vendor={"junkCount","junk","junkOK","repair","cost","canRepair","money","shift"},
 	Coordinates={"map","position"},Windows={"cursor","after"},Gryphons={"hook"},Bags={"bags"},
 	Display={"clock","fps","latency"},Menu={"frame","locale","loadUI","spec","specInfo","rest"},
 	Core={"addons","secret","combat","build"},Diagnostics={"elapsed","mem","memUpdate","cpu","cpuUpdate","profiling"}

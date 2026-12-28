@@ -1,0 +1,90 @@
+Lua sources 38
+075cac85ef8f77e94ecc688d1ad86070987101b426dceb44c245a70f8cd80549
+120107 71586 TARGET PASS
+120107 71587 PATCH PASS
+120108 71600 READ_ONLY PASS
+120200 71601 READ_ONLY PASS
+120200 71999 READ_ONLY PASS
+130000 80000 READ_ONLY PASS
+PASS 15 API mutations
+PASS recovery, guard restoration, CVar fallback, schema preservation
+test410 PASS
+test37 PASS
+PASS missing frame factory
+PASS register event failure
+PASS broken namespace report
+PASS invalid locale
+PASS export cleanup failure
+PASS restricted slash msg
+PASS partial export widget
+PASS partial menu retry
+PASS safe menu fault rollback
+PASS privacy restore
+PASS queued opt out
+PASS damaged live counters
+PASS unknown settings safe stop
+PASS schema 4 session isolation
+PASS timer invalid handle
+PASS map cleanup failure
+PASS map malformed vector
+PASS map late conflict
+PASS bag permanent failure
+PASS link token boundary
+PASS privacy URL focus
+PASS merchant actuation error
+PASS secret chat
+PASS unreadable shift drag
+PASS late addon and combat
+PASS dashboard partial rebuild
+PASS latency secret on bag count
+PASS menu report while faulted
+PASS safe mode privacy
+PASS clock blocked merchant
+PASS optional event failure
+PASS deferred cap restoration
+PASS stale conflict status
+PASS window isolation
+PASS future schema history
+Failures: 0
+audit PASS
+PASS delayed income, event bursts, read-only verification, blocked writes, no resubmission
+test403 PASS
+PASS 500 settings changes, stale timers, disabled status and logging removal
+test402 PASS
+PASS migration, 1000 visits, cancellation, popup guards, 12 locales
+test401 PASS
+test36 PASS
+koKR PASS
+enUS PASS
+deDE PASS
+frFR PASS
+esES PASS
+itIT PASS
+ptBR PASS
+ruRU PASS
+zhCN PASS
+zhTW PASS
+jaJP PASS
+trTR PASS
+esMX PASS
+enGB PASS
+xxXX PASS
+locale_test PASS
+burst 3
+callbacks (1, 2000, 2000)
+unchanged 1
+replaced 0
+shift SELL=CLEAR REPAIR=CLEAR GATE=SHIFT/UNKNOWN
+combat SELL=CLEAR REPAIR=CLEAR GATE=COMBAT
+fault (1, 0)
+badSell (1, 0, 1)
+late 1
+noSaleLate 0
+tooLate 0
+reenter (1, 0)
+normalNested (1, 1)
+invalid 0
+retention 0.203125
+test404 PASS
+PASS 12 locales, 1440 commands, 120 combat transitions
+test410ui PASS

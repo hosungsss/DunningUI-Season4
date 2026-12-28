@@ -7,7 +7,7 @@ local t=C.t
 local page=1
 local filter=""
 local finder
-local groups={"hud sell repair move url coords advanced diag fps","hud fps latency bags right coords gryphon move advanced","sell repair url links advanced diag conflicts"}
+local groups={"hud sell repair move url coords advanced diag fps","hud fps latency bags right coords gryphon move advanced","sell repair destroy url links conflicts"}
 local extras="hud fps latency bags right positions conflicts advanced diag"
 
 local tabs={t("전체|All"),t("화면|Display"),t("편의 기능|Utilities")}
@@ -33,9 +33,9 @@ local function render()
 		panel:SetScale(math.min(scale,parent:GetWidth()/556,parent:GetHeight()/582))
 	end
 	C.menuTheme()
-	status:SetText("|cff58f2cfDUNNING|r  /  4.0.0   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "RELEASE"))
+	status:SetText("|cff58f2cfDUNNING|r  /  4.1.0   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or "RELEASE"))
 	local list=page==1 and options.advanced and extras or groups[page]
-	if filter~="" then list=groups[1].." gryphon links latency bags right positions conflicts" end
+	if filter~="" then list=groups[1].." destroy gryphon links latency bags right positions conflicts" end
 	local i=0
 	for key in list:gmatch("%a+") do
 		if filter=="" or (L[key].." "..key):lower():find(filter,1,true) then
@@ -79,8 +79,8 @@ local function build()
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.0.0 / Azshara Horde / 더닝")
-		print("4.0.0 Game Center / Core 4.4 / Profiles / Studio 4.0.0")
+		print("DunningUI 4.1.0 / Azshara Horde / 더닝")
+		print("4.1.0 Game Center / Core 5.0 / Profiles / Studio 4.1.0")
 		print("Google: 더닝UI   /dmin github")
 		if C.options("diagnostics") then C.tools("github") end
 				return
@@ -99,7 +99,7 @@ local function build()
 		b.duKey=key
 		if key then controls[key]=b end
 	end
-	L.studio="UI Studio 4.0.0";L.check=L.client;L.game=t("게임 설정|Game settings")
+	L.studio="UI Studio 4.1.0";L.check=L.client;L.game=t("게임 설정|Game settings")
 	button(490,-12,30)
 	for i,k in ipairs({"studio","game","optimize","check"}) do button(18+(i-1)*126,-56,121,k) end
 	C.label(23,138,t("검색 · Enter로 게임 설정 검색|Search · Enter for game options"),"GameFontHighlightSmall","BOTTOMLEFT")

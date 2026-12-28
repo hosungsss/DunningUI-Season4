@@ -36,3 +36,19 @@ zhTW={"檢查用戶端","按住 Shift 開啟商店可略過出售和修理。"}
 }
 local row=header[lang=="esMX" and "esES" or lang] or header.enUS
 C.labels.client=row[1];C.labels.shift=row[2]
+
+local labels=({
+koKR="삭제 문구 입력",
+enUS="Fill delete text",
+frFR="Texte de suppression",
+deDE="Löschtext einfügen",
+esES="Texto de borrado",
+itIT="Testo eliminazione",
+ptBR="Texto de exclusão",
+ruRU="Ввести текст удаления",
+zhCN="填入删除文字",
+zhTW="填入刪除文字",
+jaJP="削除文字を入力",
+trTR="Silme metnini gir",
+})[lang]
+C.labels.destroy=labels or "Fill delete text"

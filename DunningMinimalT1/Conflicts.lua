@@ -4,7 +4,7 @@ local groups={
 	party="Cell Grid2",boss="BigWigs DBM-Core",
 	move="MoveAny BlizzMove MoveAnything ElvUI",
 	gryphon="Bartender4 Dominos ElvUI GW2_UI NDui",
-	vendor="Leatrix_Plus EnhanceQoL Scrap ElvUI",
+	vendor="Leatrix_Plus EnhanceQoL Scrap ElvUI Dejunk AutoVendor",
 	url="Prat-3.0 WIM ElvUI",
 	coords="MapCoords TomTom"
 }

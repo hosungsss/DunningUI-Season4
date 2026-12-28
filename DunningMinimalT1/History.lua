@@ -27,7 +27,11 @@ end
 C.codes=codes
 local function valid(src,defaults)
 	if type(src)~="table" or (src.version~=1 and src.version~=2 and src.version~=3) then return false end
-	for i,k in ipairs(defaults) do if (src.version==3 or i<=6) and not (src.version==1 and k=="safe") and type(src[k])~="boolean" then return false end end
+	for i,k in ipairs(defaults) do
+		-- v4.0.0 wrote the first fourteen fields. New fields default to off.
+		if (src.version==3 or i<=6) and not (src.version==1 and k=="safe")
+			and not (i>14 and src[k]==nil) and type(src[k])~="boolean" then return false end
+	end
 	return not src.hud or src.fps or src.latency
 end
 local schema
@@ -49,11 +53,11 @@ function C.restore(src,defaults,clean)
 					if type(src[k])=="boolean" then recovered[k]=src[k] end
 				end
 			end
-			recovered.sell=false;recovered.repair=false;recovered.url=false
+			recovered.destroy=false;recovered.sell=false;recovered.repair=false;recovered.url=false
 			return recovered
 		end
 		local repaired=clean(src)
-		repaired.sell=false;repaired.repair=false;repaired.url=false
+		repaired.destroy=false;repaired.sell=false;repaired.repair=false;repaired.url=false
 		return repaired
 	end
 	return clean(src)
@@ -64,7 +68,7 @@ function C.snapshot(older)
 	if valid(v,schema) and not v.safe and not v.stock then return v end
 end
 local function save(cfg)
-	if not cfg then return end
+	if C.futureDB or not cfg then return end
 	local old=C.snapshot()
 	if old then
 		local changed=false

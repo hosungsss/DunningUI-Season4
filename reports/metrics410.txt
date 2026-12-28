@@ -1,0 +1,9 @@
+zip core shared options game studio utility bags diagnostics warm repeat100 reads
+DunningUI_Season4_4.0.4.zip 151.919 186.336 253.354 320.527 360.555 432.601 434.167 474.471 598.202 -0.297 8
+DunningUI_Season4_4.0.4.zip 151.919 186.336 253.354 320.527 360.555 432.601 434.167 474.471 598.202 -0.297 8
+DunningUI_Season4_4.0.4.zip 151.919 186.336 253.354 320.527 360.555 432.601 434.167 474.471 598.202 -0.297 8
+DunningUI_Season4_4.1.0.zip 169.104 203.491 262.481 329.804 369.831 442.14 443.706 484.079 608.674 -0.297 8
+DunningUI_Season4_4.1.0.zip 169.104 203.491 262.481 329.804 369.831 442.14 443.706 484.079 608.674 -0.297 8
+DunningUI_Season4_4.1.0.zip 169.104 203.491 262.481 329.804 369.831 442.14 443.706 484.079 608.674 -0.297 8
+('PASS visits, events, sales, repairs', 5000, 100000, 533, 1294)
+('PASS 10000 reentrant visits, max sale nesting, watchdog ticks, pending callbacks', 1, 3977, 0)

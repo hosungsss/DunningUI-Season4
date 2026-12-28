@@ -27,8 +27,8 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 4.0.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
-	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links"}) do
+	local rows={"DunningUI Season 4 4.1.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links","DeleteText"}) do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
 	for _,k in ipairs({"fps","latency"}) do rows[#rows+1]=k.."="..C.metric(k,cfg) end
@@ -36,6 +36,8 @@ function C.summary()
 	rows[#rows+1]=C.runtimeStatus()
 	rows[#rows+1]=C.api.perf()
  rows[#rows+1]=A.policy(rows[2])
+ rows[#rows+1]=A.summary()
+ if C.vendorStatus then rows[#rows+1]=C.vendorStatus().." DELETE_TEXT="..C.deleteStatus() end
 local L=C.metrics
  local b=C.bench
  if b and L.total and L.loaded==8 then
@@ -95,7 +97,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 4.0.0",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 4.1.0",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for _,k in ipairs({"fps","latency"}) do
 		local v,e=A.read(k)

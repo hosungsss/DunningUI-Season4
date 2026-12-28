@@ -26,7 +26,8 @@ case("safe menu fault rollback","cmd('sell');cmd('');DunningMinimalT1Menu.SetHei
 case("privacy restore","cmd('url');tick();tick();tick();cmd('url');cmd('restore');assert(not DunningMinimalT1DB.url)")
 case("queued opt out","cmd('sell');tick();tick();tick();combat=true;cmd('sell');cmd('restore');combat=false;fire('PLAYER_REGEN_ENABLED');visit();assert(sales==0)",vendor)
 case("damaged live counters","DunningMinimalT1History.ERROR=0/0;DunningMinimalT1History.RESTART={};cmd('report');cmd('restart');assert(DunningMinimalT1History.RESTART==1)")
-case("unknown settings safe stop","assert(not cmd and timers==0)","DunningMinimalT1DB={version=4}")
+case("unknown settings safe stop","assert(not cmd and timers==0 and DunningMinimalT1DB.version==5)","DunningMinimalT1DB={version=5}")
+case("schema 4 session isolation","assert(cmd and timers==1 and ns.futureDB);cmd('reset');assert(DunningMinimalT1DB==old and old.version==4 and not old.hud)","DunningMinimalT1DB={version=4};old=DunningMinimalT1DB")
 case("timer invalid handle","C_Timer.NewTicker=function() timers=timers+1;return {} end;cmd('restart');for i=1,30 do cmd('restart') end;assert(timers<=1)")
 case("map cleanup failure","""Minimap=CreateFrame();function Minimap:CreateFontString() mini=CreateFrame();return mini end
 C_Map={GetBestMapForUnit=function() return 1 end,GetPlayerMapPosition=function() return {GetXY=function() return .5,.5 end} end}

@@ -13,6 +13,7 @@ A.packages=packages
 A.ids={"Core","Shared","Options","Game","Studio","Utility","Bags","Diagnostics"}
 function A.policy(tag)
  if tag=="120107/71586" then return "TARGET" end
+ if type(tag)=="string" and tag:match("^120107/[1-9]%d*$") then return "PATCH" end
  if tag=="120200/71601" then return "PTR" end
  return "UNTESTED"
 end

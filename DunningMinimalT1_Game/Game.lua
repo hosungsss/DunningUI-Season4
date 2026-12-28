@@ -111,7 +111,7 @@ local conflict=t("외부 변경|Changed externally")
 function G.read(k)
 	if not G.by[k] or A.combat() then return nil,na end
 	local tag=A.buildTag()
-	if A.policy(tag)~="TARGET" then return nil,na end
+	if A.capability("game",tag)~="READY" then return nil,na end
 	local ok,v,_,_,char,locked,secure,ro=A.call("info",k)
 	if not ok or A.restricted(v) or A.restricted(char) or A.restricted(locked) or A.restricted(secure) or A.restricted(ro)
 	  or type(char)~="boolean" or locked~=false or ro~=false or secure~=false

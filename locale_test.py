@@ -22,7 +22,7 @@ for code in codes+['esMX','enGB','xxXX']:
  cmd('studio');assert(DunningStudio2.shown)
  cmd('game');assert(ns.gameReady and ns.game.by.autoLootDefault)
  cmd('diag');assert(ns.diagnosticsReady)
- cmd('export');assert(exportBox.selected:find('4.0.0',1,true))
+ cmd('export');assert(exportBox.selected:find('4.1.0',1,true))
  assert(timers==1 and DunningMinimalT1History.ERROR==0)
  """)
  if expected not in ['enUS','koKR']:

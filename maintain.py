@@ -1,10 +1,10 @@
 """Season 4 package and API checks. Run from the project root with Python 3.12."""
-import argparse, hashlib, json, os, re, subprocess, sys, tempfile, zipfile
+import argparse, hashlib, json, os, re, sys, tempfile, zipfile
 from pathlib import Path
 
 root=Path("DunningMinimalT1")
 out=Path("out")
-package="DunningUI_Season4_4.0.0.zip"
+package="DunningUI_Season4_4.1.0.zip"
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 def tables():

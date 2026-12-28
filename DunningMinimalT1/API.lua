@@ -2,7 +2,7 @@ local _,C=...
 local A={}
 C.api=A
 local registry={
-	junk={"C_MerchantFrame.SellAllJunkItems"},junkOK={"C_MerchantFrame.IsSellAllJunkEnabled"},
+	junkCount={"C_MerchantFrame.GetNumJunkItems"},junk={"C_MerchantFrame.SellAllJunkItems"},junkOK={"C_MerchantFrame.IsSellAllJunkEnabled"},
 	repair={"RepairAllItems"},cost={"GetRepairAllCost"},canRepair={"CanMerchantRepair"},money={"GetMoney"},
 	shift={"IsShiftKeyDown"},map={"C_Map.GetBestMapForUnit"},position={"C_Map.GetPlayerMapPosition"},
 	after={"C_Timer.After"},cursor={"GetCursorPosition"},hook={"hooksecurefunc"},bags={"C_Container.GetContainerNumFreeSlots"},
@@ -39,7 +39,7 @@ local function resolve(key)
 		if not fn or path:find(".",1,true) then
 			local ok
 			ok,fn=pcall(lookup,path)
-			if not ok then return nil,"UNREADABLE" end
+			if not ok then if single then return nil,"UNREADABLE" end;fn=nil end
 		end
 		if type(fn)=="function" then return fn,path end
 	end
@@ -135,6 +135,12 @@ function A.baseline(old,store)
 	for k in pairs(registry) do keys[#keys+1]=k end
 	for k in pairs(dual) do keys[#keys+1]=k end
  table.sort(keys)
+ -- Preserve the previous compact inventory when inserting junkCount.
+ if type(old)=="string" and old:sub(1,4)=="A29:" and #old==3+#keys then
+  for i,k in ipairs(keys) do
+   if k=="junkCount" then old=old:sub(1,i+3).."-"..old:sub(i+4);break end
+  end
+ end
 	for i,k in ipairs(keys) do
 		local _,path=resolve(k)
 		local p=registry[k] or dual[k]

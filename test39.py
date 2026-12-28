@@ -33,4 +33,4 @@ cmd("retry");for i=1,5 do tick() end;assert(stats.text:find("81"))
 ]
 for code in cases:
  boot(base+"function UpdateAddOnMemoryUsage() end;function GetAddOnMemoryUsage() return 20 end").execute(code)
-print('PASS',len(cases),'Core 4.4, aliases, UI lifecycle and recovery cases')
+print('PASS',len(cases),'Core 5.0, aliases, UI lifecycle and recovery cases')

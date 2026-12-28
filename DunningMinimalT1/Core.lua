@@ -1,6 +1,6 @@
 local _, C = ...
 local t=C.t
-local defaults={"hud","fps","latency","right","advanced","safe","stock","sell","repair","gryphon","move","coords","url","bags"}
+local defaults={"hud","fps","latency","right","advanced","safe","stock","sell","repair","gryphon","move","coords","url","bags","destroy"}
 
 local modules, faults, blocked={},{},{}
 local db, draft, previous, locked, pendingOpen
@@ -49,7 +49,7 @@ end
 local function refresh()
 	local failed=false
 	C.launch(db.stock or db.safe)
-	if not (db.safe or db.stock or C.utilityReady) and (db.coords or db.url or db.sell or db.repair or db.move or db.gryphon) then
+	if not (db.safe or db.stock or C.utilityReady) and (db.destroy or db.coords or db.url or db.sell or db.repair or db.move or db.gryphon) then
 		failed=not C.options("utility")
 	end
 	if db.bags and not (db.safe or db.stock or C.bagsReady) and not C.options("bags") then failed=true end
@@ -87,14 +87,14 @@ local function commit(nextDB)
 	if nextDB.stock then queued=nil end
 	previous=clean(db)
 	db=clean(nextDB)
-	DunningMinimalT1DB=db
+	if not C.futureDB then DunningMinimalT1DB=db end
 	draft=nil
 	local ok=refresh()
 	if db.stock or db.safe then C.verifyRestore() end
 	if not ok and not nextDB.stock and not nextDB.safe then
 		db=clean(previous)
-		for k in ("sell repair url move gryphon"):gmatch("%a+") do if not nextDB[k] then db[k]=false end end
-		DunningMinimalT1DB=db
+		for k in ("sell repair destroy url move gryphon"):gmatch("%a+") do if not nextDB[k] then db[k]=false end end
+		if not C.futureDB then DunningMinimalT1DB=db end
 		C.note("ROLLBACK")
 		refresh()
 		print(t("설정 복원 · /dmin health|Settings restored · /dmin health"))
@@ -106,7 +106,7 @@ end
 function C.applyProfile(cfg)
 	if not db or draft or db.safe or db.stock or C.api.combat() then return false end
 	local target=clean(cfg)
-	for k in ("sell repair url safe stock"):gmatch("%a+") do target[k]=db[k] end
+	for k in ("sell repair destroy url safe stock"):gmatch("%a+") do target[k]=db[k] end
 	commit(target)
 	for k,v in pairs(target) do if db[k]~=v then return false end end
 	return true
@@ -116,17 +116,18 @@ local function known(key)
 end
 function C.change(key)
 	local nextDB=clean(draft or db)
-	if key=="reset" then nextDB=clean(nil)
+	if C.futureDB and (key=="sell" or key=="repair" or key=="destroy") then return end
+ if key=="reset" then nextDB=clean(nil)
 	elseif key=="stock" and not nextDB.stock then
 		nextDB.stock=true
 		if draft then
-			for k in ("sell repair url"):gmatch("%a+") do nextDB[k]=nextDB[k] and db[k] end
+			for k in ("sell repair destroy url"):gmatch("%a+") do nextDB[k]=nextDB[k] and db[k] end
 		end
 	elseif key=="undo" then
 		if draft then draft=nil;return end
 		if not previous then return end
 		nextDB=clean(previous)
-		for k in ("sell repair url"):gmatch("%a+") do nextDB[k]=nextDB[k] and db[k] end
+		for k in ("sell repair destroy url"):gmatch("%a+") do nextDB[k]=nextDB[k] and db[k] end
 	elseif known(key) then
 		nextDB[key]=not nextDB[key]
 		if key=="hud" and nextDB.hud and not (nextDB.fps or nextDB.latency) then
@@ -136,7 +137,8 @@ function C.change(key)
 	commit(nextDB)
 end
 local function restart()
-	if db.safe or db.stock then print("Minimal: /dmin safe");return end
+	C.api.scan()
+ if db.safe or db.stock then print("Minimal: /dmin safe");return end
 	for _,m in ipairs(modules) do
 		if m[1]=="Display" or faults[m[1]] then
 			m.attempt,m.good,m.since=nil,nil,nil
@@ -152,7 +154,9 @@ end
 local function command(msg)
 	if msg~=nil and (C.api.restricted(msg) or type(msg)~="string") then return end
 	msg=(msg or ""):lower():match("^%s*(.-)%s*$")
-	if msg=="lang" then if C.options() then C.languages() end;return end
+	if msg=="caps" then print(C.api.summary());if C.vendorStatus then print(C.vendorStatus()) end;return end
+ if msg=="vendor" then print(C.vendorStatus and C.vendorStatus() or "Vendor OFF");return end
+ if msg=="lang" then if C.options() then C.languages() end;return end
  if msg:match("^lang ") then
   local code=msg:sub(6)
   if #code==4 and code~="auto" then code=code:sub(1,2)..code:sub(3):upper() end
@@ -190,7 +194,7 @@ local function command(msg)
 		if snapshot then
 			local restored=clean(snapshot)
 			local current=draft or db
-			for k in ("sell repair url"):gmatch("%a+") do restored[k]=restored[k] and current[k] end
+			for k in ("sell repair destroy url"):gmatch("%a+") do restored[k]=restored[k] and current[k] end
 			commit(restored)
 		else print("Minimal: no snapshot") end
 	elseif msg=="retry" then
@@ -199,8 +203,9 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 4.0.0",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 4.1.0",(draft or queued) and "pending" or "ready")
 		C.health(db)
+  if C.vendorStatus then print(C.vendorStatus(),"DELETE_TEXT="..C.deleteStatus()) end
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
 	elseif msg=="" then
 		if combat then pendingOpen=true;print(t("전투 후 설정 열기|Opening after combat"))
@@ -228,7 +233,9 @@ local function start()
 	if a or b then
 		locked=true;print(t("기존 더닝UI 활성화로 Minimal 중지|Minimal paused · another DunningUI is active"));return
 	end
-	if type(DunningMinimalT1DB)=="table" and DunningMinimalT1DB.version~=nil and DunningMinimalT1DB.version~=1 and DunningMinimalT1DB.version~=2 and DunningMinimalT1DB.version~=3 then
+	if type(DunningMinimalT1DB)=="table" and DunningMinimalT1DB.version==4 then
+  C.futureDB=true;print("DunningUI: DB 4 preserved, session defaults only. /dmin caps")
+ elseif type(DunningMinimalT1DB)=="table" and DunningMinimalT1DB.version~=nil and DunningMinimalT1DB.version~=1 and DunningMinimalT1DB.version~=2 and DunningMinimalT1DB.version~=3 then
 		locked=true;print("DunningUI Minimal: unsupported settings version");return
 	end
 	C.initLanguage();C.initLanguage=nil
@@ -237,15 +244,17 @@ local function start()
 	C.initLoad()
 	if not pcall(C.initProfiles) then C.trace("Profiles","INIT") end
 	C.initProfiles=nil
-	db=C.restore(DunningMinimalT1DB,defaults,clean)
-	DunningMinimalT1DB=db
+	local source=DunningMinimalT1DB
+ if C.futureDB then source=nil end
+ db=C.restore(source,defaults,clean)
+	if not C.futureDB then DunningMinimalT1DB=db end
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI 4.0.0  /dmin test  /dmin export")
+	print("DunningUI 4.1.0  /dmin test  /dmin export")
 
 	local tag=C.api.buildTag()
 
-	if tag~="unknown" and C.api.policy(tag)=="UNTESTED" then
+	if C.api.mode(tag)=="READ_ONLY" then
 
 		C.note("BUILD")
 
@@ -308,12 +317,12 @@ local function handle(_,event,...)
  end
 	-- All current ADDON_LOADED listeners rescan on PLAYER_REGEN_ENABLED.
  if C.fighting and event=="ADDON_LOADED" then return end
+ if not db and start and not locked and event=="PLAYER_ENTERING_WORLD" and C.api.bootstrap() then event="PLAYER_LOGIN" end
  if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then
 		dispatch(event,...);return
 	end
 	if event=="PLAYER_LOGIN" and not C.api.bootstrap() then
-		locked=true
-		print("Season 4 4.0.0: missing combat or secret guard. Disabled.")
+		print("Season 4 4.1.0: waiting for combat and secret guards.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then

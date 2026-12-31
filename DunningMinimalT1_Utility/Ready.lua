@@ -13,7 +13,8 @@ function C.verifyRestore()
 		if not (cfg.stock or cfg.safe) then return end
 		local ok1,one=pcall(C.restoreCaps)
 		local ok2,two=pcall(C.restoreWindows)
-		if ok1 and one and ok2 and two and C.clockStopped() then return end
+		local ok3,three=pcall(C.restoreLook)
+  if ok1 and one and ok2 and two and ok3 and three and C.clockStopped() then return end
 		count=count+1
 		if count<=3 then
 			local ok,value=A.call("after",count,verify)

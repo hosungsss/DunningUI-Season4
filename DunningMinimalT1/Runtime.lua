@@ -3,12 +3,32 @@ local A=C.api
 local ticker,invalid
 
 local active={}
+-- Ten peace ticks to settle after load. One sample per minute thereafter.
+local wait=10
+local function monitor()
+ if C.pauseRAM or C.liveHealth or A.combat() then return end
+ local r=C.watch or {}
+ local n,m=A.measure("mem",r)
+ if not n then C.stale=true;return end
+ C.stale=nil
+ if r.count~=m then
+  r.count,r.first,r.peak,r.samples=m,n,n,0
+  for i=1,8 do r[i+8]=r[i] end
+ end
+ r.samples=r.samples+1;r.last=n;r.peak=math.max(r.peak,n)
+ C.watch=r
+end
 local function step()
  if C.probe then C.probe.ticks=C.probe.ticks+1 end
 	local hud,map=active.Display,active.Coordinates
 	if hud then hud() end
 	-- Map labels were cleared on combat entry. All remaining jobs require peace.
  if C.fighting then return end
+ wait=wait-1
+ if wait==0 then
+  wait=20
+  if not pcall(monitor) then C.stale=true end
+ end
  if C.game.armed() and not pcall(C.game.sync) then
 		C.trace("Game","SYNC");pcall(C.game.stop)
 	end
@@ -91,7 +111,7 @@ function C.schedule(m,read,faults)
 		if not A.bootstrap() then
 			pending[m]=nil;C.trace(m[1],"GUARD");C.isolate(m);return
 		end
-		if A.combat() then m.waiting=true;return end
+		if C.fighting or A.combat() then m.waiting=true;return end
 		m.waiting,pending[m]=nil,nil
 		local ok=pcall(recover,m,read,faults,key)
 		if not ok then
@@ -122,9 +142,12 @@ function C.retryState(k)
 end
 function C.clocks() return ticker,pending end
 local function blocked(_,name)
-	if A.restricted(name) or type(name)~="string" then return end
-	if name=="DunningMinimalT1" then C.note("BLOCKED");C.incident("Core","BLOCKED");return end
-	for _,v in pairs(A.packages) do if v==name then C.note("BLOCKED");C.incident("Core","BLOCKED");return end end
+ if A.restricted(name) or type(name)~="string" then return end
+ for i,id in ipairs(A.ids) do
+  if name==(i==1 and "DunningMinimalT1" or A.packages[id:lower()]) then
+   C.note("BLOCKED");C.incident("Core","BLOCKED");return
+  end
+ end
 end
 C.listen("Runtime","ADDON_ACTION_BLOCKED",blocked)
 C.listen("Runtime","ADDON_ACTION_FORBIDDEN",blocked)

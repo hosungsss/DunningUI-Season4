@@ -31,6 +31,10 @@ local function anchors(f)
  end
  return pts
 end
+local function setPoints(f,points)
+ f:ClearAllPoints()
+ for _,point in ipairs(points) do f:SetPoint(unpack(point,1,5)) end
+end
 local function reset(name)
  local h=handles[name]
  local pts=original[name]
@@ -38,12 +42,8 @@ local function reset(name)
   local f=h.panel
   local backup=anchors(f)
   if not backup then return end
-  local function set(points)
-   f:ClearAllPoints()
-   for _,point in ipairs(points) do f:SetPoint(unpack(point,1,5)) end
-  end
-  if not pcall(set,pts) then
-   if #backup>0 then pcall(set,backup) end
+  if not pcall(setPoints,f,pts) then
+   if #backup>0 then pcall(setPoints,f,backup) end
    C.note("Windows");return
   end
   original[name]=nil
@@ -95,6 +95,14 @@ local function cursor()
  local ok,x,y=A.call("cursor")
  if ok and valid(x) and valid(y) then return x,y end
 end
+local dx,dy,lastX,lastY
+local function update(g)
+ if active~=g then return end
+ if A.combat() or conflict or cfg.off or not g.panel:IsShown() then stop();return end
+ local a,b=cursor()
+ if a and (lastX~=a or lastY~=b) then lastX,lastY=a,b;place(g,dx+a,dy+b) end
+end
+local function moving(g) guard(update,g) end
 local function begin(g)
  local f=g.panel
  if g.retired or cfg.off or cfg.lock or conflict or not usable(f) then return end
@@ -104,14 +112,8 @@ local function begin(g)
  local mx,my=cursor()
  if not valid(x) or not valid(y) or not valid(mx) or not valid(my) then return end
  stop();active=g
- local lastX,lastY
- local function update()
-  if active~=g then return end
-  if A.combat() or conflict or cfg.off or not f:IsShown() then stop();return end
-  local a,b=cursor()
-  if a and (lastX~=a or lastY~=b) then lastX,lastY=a,b;place(g,x*sc-w/2+a-mx,y*sc-h/2+b-my) end
- end
- g:SetScript("OnUpdate",function() guard(update) end)
+ dx,dy,lastX,lastY=x*sc-w/2-mx,y*sc-h/2-my,nil,nil
+ g:SetScript("OnUpdate",moving)
 end
 local function start(self) guard(begin,self) end
 
@@ -120,9 +122,11 @@ local function released(g,key)
  local ok,v=A.call("shift")
  if ok and not A.restricted(v) and v==true then stop();cfg.pos[g.key]=nil;guard(reset,g.key) end
 end
-local function attach(name,f)
+local function onHide(self) if active==self then stop() end end
+local function updateGrip(name,g,f)
+ if not g then
  if not usable(f) or not f.HookScript then return end
- local g=A.frame("Button",nil,f)
+ g=A.frame("Button",nil,f)
  g.panel=f;g.key=name
  g:SetSize(64,14);g:SetPoint("TOP",f,"TOP",0,-3)
  local line=g:CreateTexture(nil,"OVERLAY")
@@ -130,7 +134,7 @@ local function attach(name,f)
  g:RegisterForDrag("LeftButton")
  g:SetScript("OnDragStart",start)
  g:SetScript("OnDragStop",stop)
- g:SetScript("OnHide",function(self) if active==self then stop() end end)
+ g:SetScript("OnHide",onHide)
  g:SetScript("OnMouseUp",released)
  local function later()
   if not active and not g.retired and not conflict and not cfg.off then guard(restore,g) end
@@ -141,7 +145,6 @@ local function attach(name,f)
  end)
  handles[name]=g
 end
-local function updateGrip(name,g,f)
  if g.panel~=f or not usable(f) then
   if active==g then stop() end
   return
@@ -164,9 +167,8 @@ local function scan()
    guard(reset,name)
    handles[name]=nil;original[name]=nil
   end
-  if not handles[name] and f and not conflict and not cfg.off then guard(attach,name,f) end
   local g=handles[name]
-  if g then guard(updateGrip,name,g,f) end
+  if g or (f and not conflict and not cfg.off) then guard(updateGrip,name,g,f) end
  end
 end
 
@@ -182,7 +184,7 @@ local function apply(options)
 end
 C.register("Windows",apply,apply)
 C.listen("Windows","PLAYER_REGEN_DISABLED",stop)
-local function rescan() if cfg and (not cfg.off or next(original)) then scan() end end
+local function rescan() if not C.fighting and cfg and (not cfg.off or next(original)) then scan() end end
 for _,event in ipairs({"ADDON_LOADED","PLAYER_REGEN_ENABLED","DISPLAY_SIZE_CHANGED","UI_SCALE_CHANGED"}) do
 	C.listen("Windows",event,rescan)
 end

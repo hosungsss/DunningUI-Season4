@@ -12,25 +12,14 @@ end
 local function stop()
  b:SetScript("OnUpdate",nil)
 end
-local function drag()
- if A.combat() or p.lock then stop();return end
- local x,y=GetCursorPosition()
- local u,v=Minimap:GetCenter()
- local s=Minimap:GetEffectiveScale()
- if not u or not v or not s or s<=0 then return end
- x,y=x/s-u,y/s-v
- if x*x+y*y<4 then return end
- p.angle=math.atan2 and math.atan2(y,x) or math.atan(y/(x==0 and .001 or x))+(x<0 and math.pi or 0)
- place()
-end
 local function tick()
- if not pcall(drag) then stop();C.note("ERROR") end
+ C.ui.dragIcon(b,p,place)
 end
 local function tip()
  local g=GameTooltip
  if not g or A.combat() then return end
  g:SetOwner(b,"ANCHOR_LEFT")
- g:SetText("DunningUI   |cff58f2cf4.1.0|r")
+ g:SetText("DunningUI   |cff58f2cf4.3.0|r")
  g:AddLine((A.read("fps") or "-").." FPS    "..(A.read("latency") or "-").." ms")
  if C.metrics then g:AddLine(C.metrics.perf()) end
  local h=DunningMinimalT1History or {}
@@ -76,7 +65,7 @@ local function update(stock)
   f:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
   f:RegisterForClicks("LeftButtonUp","RightButtonUp")
   f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart",function() if not p.lock and not A.combat() then leave();b:SetScript("OnUpdate",tick) end end)
+  f:SetScript("OnDragStart",function() if not p.lock and C.options("shared") then leave();b:SetScript("OnUpdate",tick) end end)
   f:SetScript("OnDragStop",stop)
   f:SetScript("OnHide",function() stop();leave() end)
   f:SetScript("OnEnter",function() pcall(tip) end)

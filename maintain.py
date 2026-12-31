@@ -4,11 +4,18 @@ from pathlib import Path
 
 root=Path("DunningMinimalT1")
 out=Path("out")
-package="DunningUI_Season4_4.1.0.zip"
+package="DunningUI_Season4_4.3.0.zip"
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 def tables():
     src=(root/("API.lua" if (root/"API.lua").exists() else "Loader.lua")).read_text(encoding="utf8")+Path("DunningMinimalT1_Diagnostics/Metrics.lua").read_text(encoding="utf8")
+    if "local registry={" not in src:
+        cold=re.search(r'="(\|addons:[^"]+)"',src)[1]
+        groups=re.search(r'="(addons:Core [^"]+)"',src)[1]
+        registry={k:v.split(",") for k,v in re.findall(r"\|(\w+):([^|]+)",cold)}
+        owners=dict(pair.split(":") for pair in groups.split())
+        require(len(registry)>30 and set(owners)==set(registry),"packed inventory")
+        return registry,owners
     def read(name):
         body=src.split("local "+name+"={",1)[1].split("\n}",1)[0]
         require(re.fullmatch(r'[\s\w=,."{}]+',body),"unexpected registry syntax")
@@ -88,8 +95,8 @@ def report(a,b,mode):
             "3. 변경한 API.lua와 관련 모듈을 검토하고 테스트 후 실제 게임에서 전투 전후를 확인합니다."]
     (out/"impact.md").write_text("\n".join(lines)+"\n",encoding="utf8")
     return review
-def payload(f):
-    data=f.read_bytes()
+def payload(f,source=None):
+    data=f.read_bytes() if source is None else source.encode('utf8')
     if f.suffix!=".lua":return data
     # Only remove indentation and full-line comments outside long strings.
     lines=[]
@@ -104,6 +111,16 @@ def payload(f):
     require(not inside,"unterminated data")
     from compact import shrink;return shrink(b"".join(lines))
 def packed():
+    from pack421 import build,catalog
+    ui=dict(build())
+    layout=Path("DunningMinimalT1_Shared/Layout.lua")
+    ui[layout]=catalog(ui[layout],ui[None])
+    loader=root/"Loader.lua"
+    source=loader.read_text("utf8")
+    a=source.index("-- BEGIN UNPACKED STAGING")
+    b=source.index("-- END UNPACKED STAGING")
+    staging=source[a:b].split("local function stageModule()\n",1)[1].removesuffix("end\n")
+    ui[loader]=source[:a]+source[b:].replace(" stageModule()","")
     result={}
     for rootdir in sorted(Path(".").glob("DunningMinimalT1*")):
         if not rootdir.is_dir(): continue
@@ -113,7 +130,33 @@ def packed():
         require(len(files)==len(set(files)) and set(files)==set(rootdir.glob("*.lua")),"TOC mismatch")
         target=rootdir/("Loader.lua" if rootdir==root else "Windows.lua" if rootdir.name=="DunningMinimalT1_Utility" else files[0].name)
         result[toc]=("\n".join(line for line in lines if not line.endswith(".lua"))+"\n"+target.name+"\n").encode()
-        result[target]=b"".join(b"do\n"+payload(f)+b"\nend\n" for f in files)
+        # Share a single namespace upvalue per package. File-local variables
+        # retain their lexical scopes, and the registration transaction stays separate.
+        header=b"local _,C=...\n" if rootdir==root else b"local C=DunningMinimalT133Bridge\nif not C then return end\nlocal A=C.api\n"
+        chunks=[header]
+        for f in files:
+            source=ui.get(f)
+            # Build the immutable path and ownership inventories once, outside WoW.
+            if f.name in ("API.lua","Metrics.lua"):
+                if source is None: source=f.read_text("utf8")
+                if f.name=="API.lua":
+                    cold="".join("|"+k+":"+",".join(registry[k]) for k in sorted(registry))+"|"
+                    source=source[:source.index("local registry={")]+'local cold="'+cold+'"\n'+source[source.index("local function binding"):]
+                else:
+                    groups=" ".join(k+":"+owners[k] for k in sorted(owners))
+                    source=source[:source.index("local owners={")]+'groups="'+groups+'"\n'+source[source.index("function L.impact"):]
+            part=payload(f,source)
+            pattern=rb"(?m)^local _, *C *= *\.\.\. *$" if rootdir==root else rb"(?m)^local C=DunningMinimalT133Bridge *$"
+            part,n=re.subn(pattern,b"",part,count=1)
+            require(n==1,str(f))
+            if rootdir!=root:part=part.replace(b"if not C then return end\n",b"\n",1)
+            if f!=root/"API.lua":
+                part=re.sub(rb"(?m)^local A=C\.api *$",b"",part,count=1)
+            chunks.extend([b"do\n",part,b"\nend\n"])
+            if f==root/"API.lua":chunks.append(b"local A=C.api\n")
+        result[target]=b"".join(chunks)
+        if rootdir!=root:result[target]=payload(loader,staging)+result[target]
+        if rootdir.name=="DunningMinimalT1_Shared":result[target]=ui[None].encode()+result[target]
     for f in [root/"Icon.tga",root/"README.txt",Path("DunningMinimalT1_Studio/Grid.tga")]:
         result[f]=f.read_bytes()
     return result

@@ -1,54 +1,22 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
 local lang=C.language()
-local keys={"hud","sell","repair","gryphon","move","coords","url","links","bags","advanced","right","conflicts","positions","stock","undo","reset","diag"}
-local words={
-jaJP={"情報表示","不要品を自動売却","自動修理・自費","グリフォン非表示","ウィンドウ移動","マップ座標","URLを記憶","最新URLをコピー","バッグ空き","詳細設定","右寄せ","競合確認","位置をリセット","標準UI","元に戻す","初期化","診断"},
-trTR={"Bilgi göster","Çöpü otomatik sat","Otomatik onar · kendi altının","Grifonları gizle","Pencereleri taşı","Harita koordinatları","Sohbet URL’sini hatırla","Son URL’yi kopyala","Boş çanta yuvası","Diğer ayarlar","Sağa hizala","Çakışmaları denetle","Pencereleri sıfırla","Blizzard arayüzü","Geri al","Varsayılanlar","Tanılama"},
-enUS={"Show stats","Sell junk","Repair · own gold","Hide gryphons","Move windows","Map coordinates","Remember chat URL","Copy latest URL","Free bag slots","More options","Align right","Check conflicts","Reset windows","Blizzard UI","Undo","Defaults","Diagnostics"},
-koKR={"정보 표시","잡템 자동 판매","자동 수리 · 개인 골드","독수리 숨김","창 이동","지도 좌표","채팅 URL 기억","최근 URL 복사","가방 빈칸","세부 설정","오른쪽 배치","충돌 확인","창 위치 초기화","기본 UI","실행 취소","초기화","진단"},
-deDE={"Status","Plunder verkaufen","Reparatur · eigenes Gold","Greifen aus","Fenster bewegen","Koordinaten","Chat-URL merken","URL kopieren","Freie Plätze","Mehr Optionen","Rechts","Konflikte prüfen","Fenster zurücksetzen","Blizzard-UI","Zurück","Standard","Diagnose"},
-esES={"Estadísticas","Vender basura","Reparar · oro propio","Ocultar grifos","Mover ventanas","Coordenadas","Recordar URL","Copiar URL","Espacio libre","Más opciones","A la derecha","Conflictos","Restaurar ventanas","Interfaz Blizzard","Deshacer","Reiniciar","Diagnóstico"},
-frFR={"Statistiques","Vendre les gris","Réparer · or perso","Masquer griffons","Déplacer fenêtres","Coordonnées","Mémoriser URL","Copier URL","Places libres","Plus d’options","À droite","Conflits","Réinit. fenêtres","Interface Blizzard","Annuler","Défaut","Diagnostic"},
-itIT={"Statistiche","Vendi scarti","Ripara · oro proprio","Nascondi grifoni","Sposta finestre","Coordinate","Ricorda URL","Copia URL","Spazio libero","Altre opzioni","A destra","Conflitti","Ripristina finestre","Interfaccia Blizzard","Annulla","Predefiniti","Diagnostica"},
-ptBR={"Estatísticas","Vender lixo","Reparo · ouro próprio","Ocultar grifos","Mover janelas","Coordenadas","Lembrar URL","Copiar URL","Espaços livres","Mais opções","À direita","Conflitos","Restaurar janelas","Interface Blizzard","Desfazer","Padrões","Diagnóstico"},
-ruRU={"Показатели","Продажа хлама","Ремонт · своё золото","Скрыть грифонов","Двигать окна","Координаты","Запомнить URL","Копировать URL","Места в сумках","Дополнительно","Справа","Конфликты","Сбросить окна","Интерфейс Blizzard","Отмена","Сброс","Диагностика"},
-zhCN={"显示信息","出售垃圾","自动修理 · 个人金币","隐藏狮鹫","移动窗口","地图坐标","记住聊天链接","复制最近链接","背包空位","更多选项","靠右","冲突检查","重置窗口","默认界面","撤销","重置","诊断"},
-zhTW={"顯示資訊","出售垃圾","自動修理 · 個人金幣","隱藏獅鷲","移動視窗","地圖座標","記住聊天網址","複製最近網址","背包空位","更多選項","靠右","衝突檢查","重設視窗","預設介面","復原","重設","診斷"}
-}
-local list=words[lang=="esMX" and "esES" or lang] or words.enUS
-C.labels={fps="FPS",latency="ms"}
-for i,key in ipairs(keys) do C.labels[key]=list[i] or words.enUS[i] end
-
-local header={
-jaJP={"動作確認","商人を開くときにShiftを押すと売却と修理をスキップします。"},
-trTR={"İstemci testi","Satış ve onarımı atlamak için satıcıyı açarken Shift tuşunu basılı tutun."},
-koKR={"클라이언트 점검","Shift + 상점 열기 · 자동 판매와 수리 건너뛰기"},
-enUS={"Client check","Hold Shift when opening a vendor to skip sales and repairs"},
-deDE={"Client prüfen","Umschalt beim Händler hält die Automatik an."},
-esES={"Verificar cliente","Mayús al abrir la tienda omite la venta y reparación."},
-frFR={"Vérifier le client","Maj à l’ouverture suspend la vente et la réparation."},
-itIT={"Verifica client","Maiusc all’apertura sospende vendita e riparazione."},
-ruRU={"Проверка клиента","Shift при открытии отменяет продажу и ремонт."},
-ptBR={"Verificar cliente","Segure Shift ao abrir a loja para ignorar venda e reparo."},
-zhCN={"客户端检查","按住 Shift 打开商店可跳过出售和修理。"},
-zhTW={"檢查用戶端","按住 Shift 開啟商店可略過出售和修理。"}
-}
-local row=header[lang=="esMX" and "esES" or lang] or header.enUS
-C.labels.client=row[1];C.labels.shift=row[2]
-
-local labels=({
-koKR="삭제 문구 입력",
-enUS="Fill delete text",
-frFR="Texte de suppression",
-deDE="Löschtext einfügen",
-esES="Texto de borrado",
-itIT="Testo eliminazione",
-ptBR="Texto de exclusão",
-ruRU="Ввести текст удаления",
-zhCN="填入删除文字",
-zhTW="填入刪除文字",
-jaJP="削除文字を入力",
-trTR="Silme metnini gir",
-})[lang]
-C.labels.destroy=labels or "Fill delete text"
+-- Locale 2.0. Exactly one active label set, no transient per-locale tables.
+if lang=="esMX" then lang="esES" end
+local text
+if lang=="deDE" then text=[=[|hud=Status|sell=Plunder verkaufen|repair=Reparatur · eigenes Gold|gryphon=Greifen aus|move=Fenster bewegen|coords=Koordinaten|url=Chat-URL merken|links=URL kopieren|bags=Freie Plätze|advanced=Mehr Optionen|right=Rechts|conflicts=Konflikte prüfen|positions=Fenster zurücksetzen|stock=Blizzard-UI|undo=Zurück|reset=Standard|diag=Diagnose|client=Client prüfen|shift=Umschalt beim Händler hält die Automatik an.|destroy=Löschtext einfügen|]=]
+elseif lang=="esES" then text=[=[|hud=Estadísticas|sell=Vender basura|repair=Reparar · oro propio|gryphon=Ocultar grifos|move=Mover ventanas|coords=Coordenadas|url=Recordar URL|links=Copiar URL|bags=Espacio libre|advanced=Más opciones|right=A la derecha|conflicts=Conflictos|positions=Restaurar ventanas|stock=Interfaz Blizzard|undo=Deshacer|reset=Reiniciar|diag=Diagnóstico|client=Verificar cliente|shift=Mayús al abrir la tienda omite la venta y reparación.|destroy=Texto de borrado|]=]
+elseif lang=="frFR" then text=[=[|hud=Statistiques|sell=Vendre les gris|repair=Réparer · or perso|gryphon=Masquer griffons|move=Déplacer fenêtres|coords=Coordonnées|url=Mémoriser URL|links=Copier URL|bags=Places libres|advanced=Plus d’options|right=À droite|conflicts=Conflits|positions=Réinit. fenêtres|stock=Interface Blizzard|undo=Annuler|reset=Défaut|diag=Diagnostic|client=Vérifier le client|shift=Maj à l’ouverture suspend la vente et la réparation.|destroy=Texte de suppression|]=]
+elseif lang=="itIT" then text=[=[|hud=Statistiche|sell=Vendi scarti|repair=Ripara · oro proprio|gryphon=Nascondi grifoni|move=Sposta finestre|coords=Coordinate|url=Ricorda URL|links=Copia URL|bags=Spazio libero|advanced=Altre opzioni|right=A destra|conflicts=Conflitti|positions=Ripristina finestre|stock=Interfaccia Blizzard|undo=Annulla|reset=Predefiniti|diag=Diagnostica|client=Verifica client|shift=Maiusc all’apertura sospende vendita e riparazione.|destroy=Testo eliminazione|]=]
+elseif lang=="jaJP" then text=[=[|hud=情報表示|sell=不要品を自動売却|repair=自動修理・自費|gryphon=グリフォン非表示|move=ウィンドウ移動|coords=マップ座標|url=URLを記憶|links=最新URLをコピー|bags=バッグ空き|advanced=詳細設定|right=右寄せ|conflicts=競合確認|positions=位置をリセット|stock=標準UI|undo=元に戻す|reset=初期化|diag=診断|client=動作確認|shift=商人を開くときにShiftを押すと売却と修理をスキップします。|destroy=削除文字を入力|]=]
+elseif lang=="koKR" then text=[=[|hud=정보 표시|sell=잡템 자동 판매|repair=자동 수리 · 개인 골드|gryphon=독수리 숨김|move=창 이동|coords=지도 좌표|url=채팅 URL 기억|links=최근 URL 복사|bags=가방 빈칸|advanced=세부 설정|right=오른쪽 배치|conflicts=충돌 확인|positions=창 위치 초기화|stock=기본 UI|undo=실행 취소|reset=초기화|diag=진단|client=클라이언트 점검|shift=Shift + 상점 열기 · 자동 판매와 수리 건너뛰기|destroy=삭제 문구 입력|]=]
+elseif lang=="ptBR" then text=[=[|hud=Estatísticas|sell=Vender lixo|repair=Reparo · ouro próprio|gryphon=Ocultar grifos|move=Mover janelas|coords=Coordenadas|url=Lembrar URL|links=Copiar URL|bags=Espaços livres|advanced=Mais opções|right=À direita|conflicts=Conflitos|positions=Restaurar janelas|stock=Interface Blizzard|undo=Desfazer|reset=Padrões|diag=Diagnóstico|client=Verificar cliente|shift=Segure Shift ao abrir a loja para ignorar venda e reparo.|destroy=Texto de exclusão|]=]
+elseif lang=="ruRU" then text=[=[|hud=Показатели|sell=Продажа хлама|repair=Ремонт · своё золото|gryphon=Скрыть грифонов|move=Двигать окна|coords=Координаты|url=Запомнить URL|links=Копировать URL|bags=Места в сумках|advanced=Дополнительно|right=Справа|conflicts=Конфликты|positions=Сбросить окна|stock=Интерфейс Blizzard|undo=Отмена|reset=Сброс|diag=Диагностика|client=Проверка клиента|shift=Shift при открытии отменяет продажу и ремонт.|destroy=Ввести текст удаления|]=]
+elseif lang=="trTR" then text=[=[|hud=Bilgi göster|sell=Çöpü otomatik sat|repair=Otomatik onar · kendi altının|gryphon=Grifonları gizle|move=Pencereleri taşı|coords=Harita koordinatları|url=Sohbet URL’sini hatırla|links=Son URL’yi kopyala|bags=Boş çanta yuvası|advanced=Diğer ayarlar|right=Sağa hizala|conflicts=Çakışmaları denetle|positions=Pencereleri sıfırla|stock=Blizzard arayüzü|undo=Geri al|reset=Varsayılanlar|diag=Tanılama|client=İstemci testi|shift=Satış ve onarımı atlamak için satıcıyı açarken Shift tuşunu basılı tutun.|destroy=Silme metnini gir|]=]
+elseif lang=="zhCN" then text=[=[|hud=显示信息|sell=出售垃圾|repair=自动修理 · 个人金币|gryphon=隐藏狮鹫|move=移动窗口|coords=地图坐标|url=记住聊天链接|links=复制最近链接|bags=背包空位|advanced=更多选项|right=靠右|conflicts=冲突检查|positions=重置窗口|stock=默认界面|undo=撤销|reset=重置|diag=诊断|client=客户端检查|shift=按住 Shift 打开商店可跳过出售和修理。|destroy=填入删除文字|]=]
+elseif lang=="zhTW" then text=[=[|hud=顯示資訊|sell=出售垃圾|repair=自動修理 · 個人金幣|gryphon=隱藏獅鷲|move=移動視窗|coords=地圖座標|url=記住聊天網址|links=複製最近網址|bags=背包空位|advanced=更多選項|right=靠右|conflicts=衝突檢查|positions=重設視窗|stock=預設介面|undo=復原|reset=重設|diag=診斷|client=檢查用戶端|shift=按住 Shift 開啟商店可略過出售和修理。|destroy=填入刪除文字|]=]
+else text=[=[|hud=Show stats|sell=Sell junk|repair=Repair · own gold|gryphon=Hide gryphons|move=Move windows|coords=Map coordinates|url=Remember chat URL|links=Copy latest URL|bags=Free bag slots|advanced=More options|right=Align right|conflicts=Check conflicts|positions=Reset windows|stock=Blizzard UI|undo=Undo|reset=Defaults|diag=Diagnostics|client=Client check|shift=Hold Shift when opening a vendor to skip sales and repairs|destroy=Fill delete text|]=] end
+-- Compact read-only defaults. Session-specific controls stay in the overlay.
+C.labels=setmetatable({fps="FPS",latency="ms"},{__index=function(_,key)
+ if type(key)=="string" and key:match("^%a+$") then return text:match("|"..key.."=([^|]*)") end
+end})

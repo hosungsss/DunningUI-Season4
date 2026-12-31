@@ -18,30 +18,36 @@ local registry={
 	profiling={"C_CVar.GetCVar","GetCVar"},locale={"GetLocale"},frame={"CreateFrame"}
 }
 
-local primary,dual={},{}
-for key,paths in pairs(registry) do
- if #paths==1 then primary[key]=paths[1] else dual[key]=paths end
+-- Direct HUD reads use public functions. Keep only path text for fallback resolution.
+local cold={}
+for key,v in pairs(registry) do
+ cold[#cold+1]="|"..key..":"..table.concat(v,",")
 end
-registry=primary
+cold=table.concat(cold).."|"
+local function binding(key)
+ 
+ if type(key)~="string" or not key:match("^%a+$") then return end
+ local _,i=cold:find("|"..key..":",1,true)
+ if i then
+  local first,second=cold:match("^([^,|]+),?([^|]*)",i+1)
+  return first,second~="" and second or nil
+ end
+end
 local function lookup(path)
-	local ns,method=path:match("^([%w_]+)%.([%w_]+)$")
-	if not ns then return _G[path] end
-	local obj=_G[ns]
-	if type(obj)=="table" then return obj[method] end
+	local i=path:find(".",1,true)
+ if not i then return _G[path] end
+ local obj=_G[path:sub(1,i-1)]
+ if type(obj)=="table" then return obj[path:sub(i+1)] end
 end
 local function resolve(key)
-	local paths=registry[key] or dual[key]
+	local paths,alt=binding(key)
 	if not paths then return nil,"MISSING" end
-	local single=type(paths)=="string"
-	for i=1,single and 1 or #paths do
-		local path=single and paths or paths[i]
-		local fn=rawget(_G,path)
-		if not fn or path:find(".",1,true) then
-			local ok
-			ok,fn=pcall(lookup,path)
-			if not ok then if single then return nil,"UNREADABLE" end;fn=nil end
-		end
-		if type(fn)=="function" then return fn,path end
+	
+	for i=1,alt and 2 or 1 do
+		local path=i==1 and paths or alt
+		local ok,fn=pcall(lookup,path)
+  if ok and type(fn)=="function" then return fn,path end
+  if not ok and (not alt or i==2) then return nil,"UNREADABLE" end
 	end
 	return nil,"MISSING"
 end
@@ -51,7 +57,7 @@ local function call(key,...)
 	return pcall(fn,...)
 end
 function A.bootstrap()
-	return resolve("combat")~=nil and resolve("secret")~=nil
+	return type(rawget(_G,"InCombatLockdown"))=="function" and type(rawget(_G,"issecretvalue"))=="function"
 end
 local function restricted(v)
 	local fn=rawget(_G,"issecretvalue")
@@ -60,7 +66,9 @@ local function restricted(v)
 	return not ok or result~=false
 end
 function A.combat()
-	local ok,v=call("combat")
+	local fn=rawget(_G,"InCombatLockdown")
+ if type(fn)~="function" then return true end
+ local ok,v=pcall(fn)
  if not ok or restricted(v) then return true end
  return v~=nil and v~=false
 end
@@ -73,9 +81,6 @@ function A.frame(...)
 	if fn then local ok,v=pcall(fn,...);if ok then return v end end
 end
 
-function A.escape(name)
-	if type(UISpecialFrames)=="table" then table.insert(UISpecialFrames,name) end
-end
 local tickerBroken
 function A.timer(fn)
 	local factory=resolve("clock")
@@ -132,8 +137,8 @@ function A.read(key)
 end
 function A.baseline(old,store)
 	local keys,codes,prior={},{},{}
-	for k in pairs(registry) do keys[#keys+1]=k end
-	for k in pairs(dual) do keys[#keys+1]=k end
+	for k in cold:gmatch("|(%a+):") do keys[#keys+1]=k end
+	
  table.sort(keys)
  -- Preserve the previous compact inventory when inserting junkCount.
  if type(old)=="string" and old:sub(1,4)=="A29:" and #old==3+#keys then
@@ -143,15 +148,14 @@ function A.baseline(old,store)
  end
 	for i,k in ipairs(keys) do
 		local _,path=resolve(k)
-		local p=registry[k] or dual[k]
-		local first=type(p)=="string" and p or p[1]
+		local first,second=binding(k)
 		local last=type(old)=="table" and old[k] or type(old)=="string" and  #old==4+#keys and old:sub(1,4)=="A29:" and old:sub(4+i,4+i)
-		if last=="?" then last="UNREADABLE" elseif last=="1" then last=first elseif last=="2" and type(p)=="table" then last=p[2] elseif last=="0" then last="MISSING" end
-		if last~=path and (last=="MISSING" or last=="UNREADABLE" or last==first or type(p)=="table" and last==p[2]) then prior[k]=last end
+		if last=="?" then last="UNREADABLE" elseif last=="1" then last=first elseif last=="2" then last=second elseif last=="0" then last="MISSING" end
+		if last~=path and (last=="MISSING" or last=="UNREADABLE" or last==first or second and last==second) then prior[k]=last end
 		codes[i]=path=="MISSING" and "0" or path=="UNREADABLE" and "?" or path==first and "1" or "2"
 	end
 	store.paths="A29:"..table.concat(codes)
-	A.inventory={registry,lookup,prior,store.paths,dual}
+	A.inventory={binding,lookup,prior,store.paths}
 end
 function A.ready(name,cfg)
 	if name=="Display" and cfg.hud then return resolve("clock")~=nil end

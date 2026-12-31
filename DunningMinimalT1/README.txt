@@ -1,10 +1,17 @@
-DunningUI Season 4 4.1.0 | 120107 live / 120200 PTR candidate
+DunningUI Season 4 4.3.0 Structural Optimization & Combat Stability Edition | 120107 live / 120200 PTR candidate
+2026-12-31 | v4.3.0 | Core 5.5 | Dunning (Azshara Horde)
+Back up WTF and the eight DunningMinimalT1 folders before updating.
+Out of combat, keep the HUD on. Use /dmin export, wait 65 seconds, then export again.
+AUTO pending means no matching baseline yet. /dmin bench loads all eight packages.
+설치 전에 WTF와 기존 8개 폴더를 백업하세요. /dmin 으로 설정을 엽니다.
+비전투 상태에서 HUD를 켜고 /dmin export 실행 후 65초 뒤 다시 실행하면 메모리 변화를 확인할 수 있습니다.
+12.2.0 PTR simulation only. Memory targets remain under review.
 /dmin github   Ctrl+C, then paste in browser.
 /dmin combat   Arm one encounter. /dmin combat off cancels. /dmin combat report copies the result.
 /dmin bug  Preview public GitHub report URL and copy with Ctrl+C. Only submit after review.
 /dmin bench   RAM by package (loads all eight packages outside combat)
 /dmin bench reset   clear baseline only. Use /reload for a cold start.
-/dmin caps   Core 5.0 capability report and Vendor Engine 3.0 status.
+/dmin caps   Core 5.5 capability report and Vendor Engine 3.2 status.
 TARGET = 120107/71586. PATCH = another numeric build of 120107. READ_ONLY disables merchant, CVar and delete-text actions.
 READY means required functions were found. Value checks and combat guards still apply.
 DB=SESSION preserves schema 4 of DunningMinimalT1DB and disables those writes. Other unsupported schemas stop startup.
@@ -15,14 +22,14 @@ EMPTY = no initial junk. BAG_CHANGED = skipped. FUNDS = insufficient funds. READ
 CREDIT_WAIT = pending repair only. API_ERROR = first failed query this visit. Shift while opening skips automation.
 Delayed sales recheck available poor-item slot details. Changes or unverifiable bag updates cancel the sale.
 GATE=REOPEN이면 상점을 닫고 다시 여세요. 수리에는 개인 소지금만 사용합니다.
-DunningUI Season 4 4.1.0 · Language / 언어
+DunningUI Season 4 4.3.0 · Language / 언어
 미니맵 D 우클릭 → 언어 → 선택 → /reload
 Right-click D → Language → choose a language → /reload
 /dmin lang    /dmin lang auto    /dmin lang enUS
 enUS koKR deDE frFR esES itIT ptBR ruRU zhCN zhTW jaJP trTR
 The setting applies across characters. If glyphs are missing, type /dmin lang auto then /reload.
 Some diagnostic codes and product names stay in English.
-DunningUI Season 4 4.1.0 | Retail 120107/71586
+DunningUI Season 4 4.3.0 | Retail 120107/71586
 GitHub
 https://github.com/hosungsss/DunningUI-Season4
 /dmin → 정보 / About → Ctrl+C → Esc
@@ -46,7 +53,7 @@ Rollback with the game closed by restoring both backups.
 연결 해제는 현재 전문화의 연결만 지웁니다. 프로필 내용과 현재 화면 설정은 유지합니다.
 Profiles: choose scope, select a saved name, then Link + apply to replace the current specialization binding.
 
-2026-12-28 | 4.1.0 | Core 5.0
+2026-12-28 | 4.2.2 | Core 5.0
 /dmin vendor  SELL / REPAIR. SENT = requested, CLEAR = no remaining junk or repair cost.
 Shift while opening skips this visit. Repairs use personal funds only.
 /dmin destroy  Toggle delete text helper (default OFF).

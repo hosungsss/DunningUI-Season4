@@ -1,16 +1,17 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
+local U=C.ui
 local A,t=C.api,C.t
 local targets=C.layout[11]
 local names={"HUD",t("미니맵|Minimap"),t("세계 지도|World map")}
-local undo,redo={},{}
+local undo,redo
 local panel,grid,handle,readout,sample,snapButton
 local draft,index,key,drag
 local snap=true
 local spacing,spacingButton=8
-local lockButton,details,compareButton
+local lockButton,details,compareButton,gridButton
 local buttons={}
-local locked,comparing,baseline={}
+local locked,comparing,baseline
 local starts=0
 local links,finite,limit,dim,resolution,copy,profiles,current,bounds,apply=unpack(C.layout)
 local function endDrag()
@@ -19,24 +20,31 @@ local function endDrag()
 end
 function C.cancelStudio()
 	if not draft then return end
-	C.previewLayout=nil;draft=nil;undo={};redo={};baseline=nil;comparing=false;locked={}
+	C.previewLayout=nil;draft=nil;undo=nil;redo=nil;baseline=nil;comparing=false;locked=nil
 	endDrag()
 	if panel then pcall(panel.Hide,panel) end
 	if not A.combat() then pcall(apply,current()) end
 end
 -- Reuse the oldest private snapshot once the edit window is full.
+local function snapshot(slot,swap)
+ for i,name in ipairs(targets) do
+  local j=i*4-3
+  local v=draft[name]
+  local x,y,size,alpha=slot[j],slot[j+1],slot[j+2],slot[j+3]
+  if v then slot[j],slot[j+1],slot[j+2],slot[j+3]=v.x,v.y,v.size,v.alpha
+  else slot[j]=false end
+  if swap then
+   if x then
+    v=v or {};v.x,v.y,v.size,v.alpha=x,y,size,alpha;draft[name]=v
+   else draft[name]=nil end
+  end
+ end
+ return slot
+end
 local function branch()
-	local slot=#undo>=20 and table.remove(undo,1) or {}
-	for _,name in ipairs(targets) do
-		local v=draft[name]
-		if v then
-			local dst=slot[name] or {}
-			dst.x,dst.y,dst.size,dst.alpha=v.x,v.y,v.size,v.alpha
-			slot[name]=dst
-		else slot[name]=nil end
-	end
-	undo[#undo+1]=slot
-	if #redo>0 then redo={} end
+ local slot=#undo>=20 and table.remove(undo,1) or table.remove(redo) or {false,false,false,false,false,false,false,false,false,false,false,false}
+ undo[#undo+1]=snapshot(slot)
+ if #redo>0 then redo={} end
 end
 local defaultPreview={y=0,size=100,alpha=100}
 local function selected()
@@ -74,13 +82,13 @@ local function preview(changed)
 	if shownIndex~=index then shownIndex=index;sample:SetText(names[index].."   "..(index==1 and "90 FPS" or "42.5, 63.1")) end
 	if not changed or x~=lastX or y~=lastY or lastSize~=v.size or lastAlpha~=v.alpha then
 	lastX,lastY,lastSize,lastAlpha=x,y,v.size,v.alpha
-	readout:SetText(string.format("%s   X %.0f   Y %.0f    |    %.0f%%    /    %.0f%%",names[index],x,y,v.size,v.alpha))
+ readout:SetText(string.format("%s%s|r     X %.0f    Y %.0f     %s %.0f%%     %s %.0f%%",C.color(),names[index],x,y,t("크기|Size"),v.size,t("투명도|Alpha"),v.alpha))
 	end
 	if not changed then
 	spacingButton:SetText(t("간격 |Step ")..spacing)
 	snapButton:SetText(snap and t("정렬 ON|Snap ON") or t("정렬 OFF|Snap OFF"))
-	for i,b in ipairs(buttons) do b:SetText(names[i]);C.accent(b,i==index) end
-	C.accent(snapButton,snap);C.accent(lockButton,locked[index]);C.accent(compareButton,comparing)
+	for i,b in ipairs(buttons) do b:SetText(names[i]);U.accent(b,i==index) end
+	U.accent(gridButton,grid:IsShown());U.accent(snapButton,snap);U.accent(lockButton,locked[index]);U.accent(compareButton,comparing)
 	lockButton:SetText(locked[index] and t("잠금 해제|Unlock") or t("잠금|Lock"))
 	compareButton:SetText(comparing and t("편집 복귀|Edit") or t("원본 보기|Compare"))
 	end
@@ -152,7 +160,7 @@ function C.layoutManage(action)
 		end
 		if next(archive) then d.archive=archive end
 	else print("/dmin layout pin / unpin / prune / recover");return end
-	print("Studio 4.1.0",id,action)
+	print("Studio 4.3.0",id,action)
 end
 local function save()
 	if not draft or A.combat() or key~=resolution() then C.cancelStudio();return end
@@ -218,7 +226,7 @@ function C.edit(action)
 	if action=="undo" or action=="redo" then
 		local src,dst=undo,redo
 		if action=="redo" then src,dst=redo,undo end
-		if #src>0 then dst[#dst+1]=draft;draft=table.remove(src) end
+		if #src>0 then dst[#dst+1]=snapshot(table.remove(src),true) end
 	elseif action=="grid" then grid:SetShown(not grid:IsShown());if panel.xGuide then panel.xGuide:SetShown(grid:IsShown());panel.yGuide:SetShown(grid:IsShown()) end
 	elseif action=="snap" then snap=not snap
 	elseif action=="center" or action=="lower" then
@@ -282,7 +290,13 @@ local function startDrag()
 	drag={x=left/vw,y=bottom/vh,mx=x,my=y,w=w*sc,h=h*sc}
 	handle:SetScript("OnUpdate",function() if not pcall(step) then C.cancelStudio() end end)
 end
-local function build()
+
+function C.studio()
+	if draft then C.cancelStudio();return end
+	local cfg=C.state()
+	if cfg.stock or cfg.safe or A.combat() then print("DunningUI: stock / safe");return end
+	C.close();C.closeDashboard();C.closeExport()
+	if not panel or C.host~=panel then do
 	local f=panel
 	if not f then
 	if starts>=3 then error("studio reload required") end
@@ -327,20 +341,19 @@ local function build()
 			if pcall(self.SetPropagateKeyboardInput,self,not action) and action then edit(action) end
 		end)
 	end
-	local bar=A.frame("Frame",nil,f);bar:SetSize(636,303);bar:SetPoint("TOP",0,-10)
-	bar:EnableMouse(true);f.bar=bar;A.escape(id);panel=f
-	f:SetScript("OnHide",function(self) C.cancelStudio();C.release(self) end)
+	U.escape(id);panel=f
+	f:SetScript("OnHide",function(self) C.cancelStudio();U.release(self) end)
 	end
-	C.mount(f,f.bar,636)
-	C.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r|cff00eafaUI|r  /  |cff58f2cfSTUDIO 4.1.0|r","GameFontNormal")
-	readout=C.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
+	U.mount(f,true)
+	U.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r"..C.color().."UI|r   /   STUDIO   |cff95a7b74.3.0|r","GameFontNormal")
+	readout=U.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
 	local function invoke(b,key)
 		local op=b.duKey
 		if key=="RightButton" then op=op=="s-" and "s+" or op=="a-" and "a+" or op end
 		if not pcall(C.edit,op) then C.cancelStudio() end
 	end
 	local function button(x,y,w,text,action)
-		local b=C.button(x,-y-(y>=37 and 32 or 0),w,text,invoke)
+		local b=U.button(x,-y-(y>=37 and 32 or 0),w,text,invoke)
 		b.duKey=action
 		if (action=="s-" or action=="a-") and b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp","RightButtonUp");b.duDual=true end
 		return b
@@ -374,7 +387,7 @@ local function build()
 500,111,119,apply,적용|Apply
 ]=]):gmatch("(%d+),(%d+),(%d+),([^,]+),([^\n]*)") do
 		local b=button(tonumber(x),tonumber(y),tonumber(w),t(label),op)
-		if op=="apply" then C.accent(b,true) elseif op=="snap" then snapButton=b elseif op=="compare" then compareButton=b
+		if op=="grid" then gridButton=b elseif op=="apply" then U.accent(b,true) elseif op=="snap" then snapButton=b elseif op=="compare" then compareButton=b
 		elseif op=="lock" then lockButton=b elseif op=="spacing" then spacingButton=b
 		elseif op=="native" then native=b end
 	end
@@ -383,18 +396,13 @@ local function build()
 		C.cancelStudio()
 		if not A.restricted(EditModeManagerFrame) and EditModeManagerFrame then A.call("showPanel",EditModeManagerFrame) end
 	end
-	C.label(0,12,t("제작자  아즈샤라 호드 더닝|Created by Dunning (Azshara Horde)"),"GameFontHighlightSmall","BOTTOM")
-	details=C.label(0,35,"","GameFontHighlightSmall","BOTTOM")
-end
-function C.studio()
-	if draft then C.cancelStudio();return end
-	local cfg=C.state()
-	if cfg.stock or cfg.safe or A.combat() then print("DunningUI: stock / safe");return end
-	C.close();C.closeDashboard();C.closeExport()
-	if not panel or C.host~=panel then build() end
+	U.label(0,12,t("제작자  아즈샤라 호드 더닝|Created by Dunning (Azshara Horde)"),"GameFontHighlightSmall","BOTTOM")
+	details=U.label(0,35,"","GameFontHighlightSmall","BOTTOM")
+end end
 	local w,h=dim(UIParent)
 	panel.bar:SetScale(math.min(1,w/660,h/420))
-	key=resolution();index=1;draft=current();baseline=copy(draft)
+	undo,redo,locked={},{},{}
+ key=resolution();index=1;draft=current();baseline=copy(draft)
 	hx,hy,lastUndo=nil,nil,nil;panel:Show();preview()
 end
 

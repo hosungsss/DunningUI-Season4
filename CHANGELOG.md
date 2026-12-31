@@ -1,3 +1,8 @@
+# [v4.3.0](RELEASE430.md) · 2026-12-31
+
+Core 5.5 · 모듈별 메모리 측정, 공용 UI 객체 추적 및 전투 보고서 개선.  
+Per-package memory tracking, pooled widget counts and combat reports. See the linked notes for measurement limits.
+
 # v4.1.0 · 2026-12-28 · Pre-release
 
 **Core 5.0 · Vendor Engine 3.0**

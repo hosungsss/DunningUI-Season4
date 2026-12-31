@@ -27,6 +27,7 @@ local function instance()
 end
 C.instance=instance
 local function context()
+ if C.fighting then return end
 	local _,area=instance()
 	if not area then
 		local ok,v=A.call("rest")

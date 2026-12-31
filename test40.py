@@ -47,7 +47,9 @@ print("PASS 960 encounters, 28800 ticks, retained KiB",l.globals().result)
 
 import re
 src=Path("DunningMinimalT1_Studio/Studio.lua").read_text("utf8")
-assert "636,303" in src and "(-14,-41," in src and "y>=37 and 32" in src
+folder=Path("DunningMinimalT1_Shared")
+pool="".join(f.read_text("utf8") for f in folder.glob("*.lua"))
+assert re.search(r"\w+:SetSize\(636,303\)",pool) and "U.mount(f,true)" in src and "(-14,-41," in src and "y>=37 and 32" in src
 boxes=[(14,4,420,28),(14,38,608,23)]+[(12+106*i,69,103,29) for i in range(3)]
 for x,y,w in re.findall(r"^(\d+),(\d+),(\d+),",src,re.M):
  x,y,w=map(int,(x,y,w))

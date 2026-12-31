@@ -1,5 +1,6 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
+local U=C.ui
 local A=C.api
 local enabled=false
 local samples={}
@@ -19,7 +20,7 @@ function C.run(key,fn,...)
 end
 local function timings()
 	local out={}
-	for _,key in ipairs({"Display","Menu","HUD","Vendor","Coordinates","Windows","Links","Gryphons"}) do
+	for key in ("Display Menu HUD Vendor Coordinates Windows Links Gryphons"):gmatch("%S+") do
 		local s=samples[key]
 		if s then out[#out+1]=string.format("%s=%d/%.4f/%.4f",key,s[1],s[2]/s[1],s[3]) end
 	end
@@ -27,11 +28,12 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	local rows={"DunningUI Season 4 4.1.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
-	for _,k in ipairs({"Display","Menu","Vendor","Gryphons","Windows","Coordinates","Links","DeleteText"}) do
+	C.pauseRAM=nil
+ local rows={"DunningUI Season 4 4.3.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+	for k in ("Display Menu Vendor Gryphons Windows Coordinates Links DeleteText"):gmatch("%S+") do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
-	for _,k in ipairs({"fps","latency"}) do rows[#rows+1]=k.."="..C.metric(k,cfg) end
+	for k in ("fps latency"):gmatch("%S+") do rows[#rows+1]=k.."="..C.metric(k,cfg) end
 	rows[#rows+1]=C.counts()
 	rows[#rows+1]=C.runtimeStatus()
 	rows[#rows+1]=C.api.perf()
@@ -42,10 +44,23 @@ local L=C.metrics
  local b=C.bench
  if b and L.total and L.loaded==8 then
  local n=L.total
+ 
  b.full=b.full or n
- rows[#rows+1]=string.format("base %d/8 %.2f KB load %s repeat %+.2f KB",b.count,b.start,b.count<8 and string.format("%+.2f KB",b.full-b.start) or "N/A",n-b.full)
- for i,id in ipairs(A.ids) do rows[#rows+1]=string.format("%s %.2f KB",id,L.ram[i]) end
+ rows[#rows+1]=string.format("base %d/8 %.2f KB load %s repeat %+.2f KB peak(sampled) %.2f KB",b.count,b.start,b.count<8 and string.format("%+.2f KB",b.full-b.start) or "N/A",n-b.full,b.peak)
 end
+ if L.total then
+  local r=C.watch
+  if r and r.count==L.loaded and not C.stale then
+   rows[#rows+1]=string.format("AUTO n=%d first=%.1f last=%.1f peak=%.1f KB",r.samples,r.first,r.last,r.peak)
+  else r=nil;rows[#rows+1]=C.stale and "AUTO unavailable" or "AUTO pending" end
+  for i,id in ipairs(A.ids) do
+   local v=L.ram[i]
+   rows[#rows+1]=id.." "..(v and string.format("%.2f KB",v) or "OFF")..(v and r and r[i+8] and string.format(" (%+.2f)",v-r[i+8]) or "")
+  end
+  if C.beforeCount==L.loaded then rows[#rows+1]=string.format("vs last pre-restart sample %+.1f KB",L.total-C.beforeRestart) end
+ end
+ if C.minFPS then rows[#rows+1]="combat HUD min FPS (session) "..C.minFPS end
+ if U.poolStats then rows[#rows+1]=U.poolStats() end
 
 	rows[#rows+1]=timings()
  if C.loginMs then rows[#rows+1]=string.format("PLAYER_LOGIN %.3f ms",C.loginMs) end
@@ -71,7 +86,7 @@ function C.tools(msg)
 	end
 	C.closeDashboard();C.close();if C.closeProfiles then C.closeProfiles() end
  do
-		local candidate=C.copyInput(UIParent,C.closeExport)
+		local candidate=U.copyInput(UIParent,C.closeExport)
 		candidate:Hide()
 		candidate:SetSize(360,32);candidate:SetFrameStrata("DIALOG")
 		candidate:SetPoint("CENTER");candidate:SetAutoFocus(false)
@@ -97,9 +112,9 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 4.1.0",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 4.3.0",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
-	for _,k in ipairs({"fps","latency"}) do
+	for k in ("fps latency"):gmatch("%S+") do
 		local v,e=A.read(k)
 		print(k,v and "OK" or e)
 	end
@@ -114,28 +129,25 @@ end
 
 -- One opt-in encounter. Only the final aggregate survives.
 local sampler
-local function cpu()
- local ok,v=A.call("profiling","scriptProfile")
- if ok and not A.restricted(v) and (v=="1" or v==1) then return A.measure("cpu") end
-end
+local cpu=C.metrics.cpuSample
 local function percentile(p,q)
  local n=math.ceil(p.frames*q)
  for i=1,251 do
-  n=n-p[i]
+  n=n-(p[i] or 0)
   if n<=0 then return i==251 and ">250" or tostring(i) end
  end
 end
-local ceil=math.ceil
+local ceil,guard=math.ceil,A.restricted
 local function sample(_,dt)
  local p=C.probe
  if not p then return end
- if A.restricted(dt) or type(dt)~="number" or not (dt>0 and dt<1800) then
+ if guard(dt) or type(dt)~="number" or not (dt>0 and dt<1800) then
   C.capture("cancel");return
  end
  p.seconds=p.seconds+dt
  p.frames=p.frames+1
  local i=dt>.25 and 251 or ceil(dt*1000)
- p[i]=p[i]+1
+ p[i]=(p[i] or 0)+1
  if dt>.033 then
   p.over33=p.over33+1
   if dt>.05 then p.slow=p.slow+1 end
@@ -151,7 +163,7 @@ function C.capture(action)
   sampler=sampler or A.frame("Frame",nil,UIParent)
   if not sampler then print("DunningUI: unavailable");return end
   local t={max=0,over33=0,over100=0,events=0,ticks=0,seconds=0,frames=0,slow=0}
-  for i=1,251 do t[i]=0 end
+  -- Record only observed millisecond buckets, bounded at 251.
   C.probe=t;C.lastCombat=nil
   print("DunningUI: armed /dmin combat off")
  elseif not p then return
@@ -165,13 +177,13 @@ function C.capture(action)
   sampler:SetScript("OnUpdate",nil)
   if action=="cancel" or p.frames==0 then return end
   local cost="N/A"
-  if p.cpu then
+  if p.cpu and not A.combat() then
    local n,count=cpu()
    if n and count==p.count and n>=p.cpu then
     cost=string.format("%.3f ms/s (%d/8)",(n-p.cpu)/p.seconds,count)
    end
   end
-  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100)
+  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d avgFPS=%.1f",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100,p.frames/p.seconds).." v4.3.0"
   print(C.lastCombat)
  end
 end

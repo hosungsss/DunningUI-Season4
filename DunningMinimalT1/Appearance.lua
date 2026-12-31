@@ -13,20 +13,22 @@ function C.initPrefs(fresh)
 	prefs=p
 	theme=colors[p.theme] and p.theme or "modern"
 	offer=p.done==false
+ if A.mode(nil,true)~="READ_ONLY" and not C.futureDB and type(p.hybrid)=="table" and p.hybrid.v==1 and (p.hybrid.id=="modern" or p.hybrid.id=="heritage" or p.hybrid.id=="minimal") then C.hybrid=p.hybrid end
 end
-function C.setTheme(id)
-	if A.combat() then return end
-	id=id or (theme=="modern" and "heritage" or theme=="heritage" and "minimal" or "modern")
-	if not colors[id] then return end
-	theme=id
-	if prefs then prefs.theme=id end
-	if C.repaint then C.repaint() end
-	if C.tint then pcall(C.tint) end
-	if C.menuTheme then C.menuTheme() end
+function C.chooseTheme(id)
+ if colors[id] then theme=id;if prefs then prefs.theme=id end;return true end
 end
-
 function C.finishWelcome() offer=false;if prefs then prefs.done=true end end
 
 C.listen("Welcome","PLAYER_ENTERING_WORLD",function()
 	if offer and not A.combat() and C.options() then offer=false;C.showSetup() end
 end)
+
+function C.smart(toggle)
+ if not prefs then return false end
+ if toggle and not C.api.combat() and not C.futureDB then
+  prefs.smart=prefs.smart~=true
+  C.rebind()
+ end
+ return prefs.smart==true
+end

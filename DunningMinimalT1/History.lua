@@ -1,7 +1,7 @@
 local _,C=...
 -- The first six schema entries belong to versions 1 and 2.
 local store
-local codes={"MISSING","ERROR","INVALID","RESTRICTED","Display","Menu","ROLLBACK","REPAIR","MIGRATE","RESTART","CANCEL","Vendor","Coordinates","Windows","Gryphons","Links","Bags","RECOVERED","ISOLATED","LAYOUT","BLOCKED","SAFETY","REBIND","BUILD"}
+local codes="MISSING ERROR INVALID RESTRICTED Display Menu ROLLBACK REPAIR MIGRATE RESTART CANCEL Vendor Coordinates Windows Gryphons Links Bags RECOVERED ISOLATED LAYOUT BLOCKED SAFETY REBIND BUILD"
 local function count(n)
 	if type(n)=="number" and n>=0 and n<=999999 then return math.floor(n) end
 	return 0
@@ -12,11 +12,11 @@ function C.historyInit()
 	if old.version~=nil and old.version~=1 then return false end
 	store={version=1,good=old.good,older=old.older}
 	C.api.baseline(old.paths,store)
-	for _,k in ipairs(codes) do
+	for k in codes:gmatch("%S+") do
 		local n=count(old[k]);if n>0 then store[k]=n end
 	end
 	setmetatable(store,{__index=function(_,key)
-		for _,k in ipairs(codes) do if key==k then return 0 end end
+		for k in codes:gmatch("%S+") do if key==k then return 0 end end
 	end})
 	DunningMinimalT1History=store
 	return true
@@ -78,12 +78,13 @@ local function save(cfg)
 	end
 	store.good=cfg
 end
-function C.saveInactive()
-	local cfg=C.verified()
-	if cfg and not cfg.hud then save(cfg) end
-end
 local streak=0
-function C.observe(ok)
+function C.observe(ok,inactive)
+ if inactive then
+  local cfg=C.verified()
+  if cfg and not cfg.hud then save(cfg) end
+  return
+ end
 	if not ok then streak=0;return end
 	if streak>=3 then return end
 	streak=streak+1

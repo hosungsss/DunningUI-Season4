@@ -15,6 +15,9 @@ function C.overlap(key)
 	end
 end
 function C.conflict(key)
+ if key=="repair" or key=="sell" then
+  if not C.vendorBlock and not C.options("shared") then return "?" end
+  return C.vendorBlock(key,C.vendorPeers()) end
 	local db=C.profiles.db
 	if key~="vendor" and db and type(db.prefer)=="table" and db.prefer[key]==true then return end
 	return C.overlap(key)

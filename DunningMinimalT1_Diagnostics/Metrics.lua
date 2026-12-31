@@ -1,13 +1,13 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
 local A,L=C.api,{}
-local registry,lookup,prior,baseline,dual=unpack(A.inventory)
-local paths,groups
+local binding,lookup,prior,baseline=unpack(A.inventory)
+local groups
 local call,resolve,restricted=A.call,A.resolve,A.restricted
 function L.report()
 	local tag=A.buildTag()
-	print("Season 4 4.1.0",tag,A.policy(tag))
-	for _,key in ipairs({"addons","fps","latency","clock","combat","secret","frame","locale","build"}) do
+	print("Season 4 4.3.0",tag,A.policy(tag))
+	for key in ("addons fps latency clock combat secret frame locale build"):gmatch("%S+") do
 		local _,path=resolve(key)
 		print(key,path)
 	end
@@ -22,23 +22,14 @@ local owners={
 }
 do
 	local keys={}
-	for key in pairs(registry) do keys[#keys+1]=key end
-	for key in pairs(dual) do keys[#keys+1]=key end
+	for _,list in pairs(owners) do for _,key in ipairs(list) do keys[#keys+1]=key end end
+	
  table.sort(keys)
-	local slots={}
- for i=1,#keys do slots[i]=false end
- paths={unpack(slots)}
- local ids={}
+	local ids={}
  for owner,list in pairs(owners) do
   for _,k in ipairs(list) do keys[k]=owner end
  end
- for i,k in ipairs(keys) do
-		local code=baseline:sub(4+i,4+i)
-		local p=registry[k] or dual[k]
-		local n=i
-		ids[i]=k..":"..keys[k]
-		paths[n]=prior[k] or code=="0" and "MISSING" or code=="?" and "UNREADABLE" or type(p)=="string" and p or p[tonumber(code)]
-	end
+ for i,k in ipairs(keys) do ids[i]=k..":"..keys[k] end
  groups=table.concat(ids," ")
 end
 function L.impact(quiet,countOnly)
@@ -46,7 +37,9 @@ function L.impact(quiet,countOnly)
  local i=0
  for key,group in groups:gmatch("(%a+):(%a+)") do
   i=i+1
-  local old=paths[i]
+  local code=baseline:sub(i+4,i+4)
+  local first,second=binding(key)
+  local old=prior[key] or code=="0" and "MISSING" or code=="?" and "UNREADABLE" or code=="2" and second or first
   local _,path=resolve(key)
 		if path=="UNREADABLE" or path=="MISSING" or path~=old then
 			if countOnly then result=result+1 else
@@ -62,12 +55,15 @@ function L.num(n)
 	if not restricted(n) and type(n)=="number" and n>=0 and n<10000000 then return n end
 end
 L.ram,L.cpu={},{}
-function L.perf()
+function L.cpuSample(values)
  local ok,v=call("profiling","scriptProfile")
- local cpu,c
- if ok and not restricted(v) and (v=="1" or v==1) then cpu,c=A.measure("cpu",L.cpu) end
+ if ok and not restricted(v) and (v=="1" or v==1) then return A.measure("cpu",values) end
+end
+function L.perf()
+ local cpu,c=L.cpuSample(L.cpu)
  local n,m=A.measure("mem",L.ram)
  L.total,L.loaded=n,m
+ local b=C.bench;if b and n and m==8 and (not b.peak or n>b.peak) then b.peak=n end
  return "RAM  "..(n and string.format("%.1f KB (%d/8)",n,m) or "N/A").."     CPU  "..(cpu and string.format("%.1f ms (%d/8)",cpu,c) or "N/A")
 end
 function L.now()
@@ -78,8 +74,8 @@ end
 function L.snapshot()
 	local entries={}
 	for k in groups:gmatch("(%a+):%a+") do
-  local paths=registry[k] or dual[k]
-		for _,path in ipairs(type(paths)=="string" and {paths} or paths) do
+  local paths={binding(k)}
+		for _,path in ipairs(paths) do
 			local ok,fn=pcall(lookup,path)
 			local state="unknown"
 			if ok and not restricted(fn) then
@@ -97,8 +93,8 @@ C.metrics=L
 
 function C.counts(show)
 	local out={}
-	for _,k in ipairs(C.codes) do
-		local v=DunningMinimalT1History[k]
+	for k in C.codes:gmatch("%S+") do
+		local v=rawget(DunningMinimalT1History,k)
 		if type(v)~="number" then v=0 end
 		if show then print(k,v) else out[#out+1]=k.."="..v end
 	end

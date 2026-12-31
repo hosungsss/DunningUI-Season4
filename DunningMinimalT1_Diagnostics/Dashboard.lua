@@ -1,46 +1,29 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
+local U=C.ui
 local t=C.t
 local box,lines,safe,ready,summary,fpsLabel
 local first,last,mean,count,lastPerf,pulse,trend,peak
 local num=C.metrics.num
 local breakdown,impact,previousCount
-local parts,modules,overlap={},{},{}
-local samples,rising={},{}
-local function memory(cpu)
-	local n,loaded=C.metrics.total,0
- for i,id in ipairs(C.api.ids) do
-  local value=C.metrics.total and C.metrics.ram[i]
-
-  if value then
-   loaded=loaded+1
-   local m=C.metrics.cpu[i]
-			local prev=samples[i]
-			rising[i]=prev and value and value>prev+1 and math.min(5,rising[i]+1) or 0
-			samples[i]=value or nil
-			parts[loaded]=(rising[i]>=5 and "|cffffbf69+|r" or "")..id:sub(1,2).." "..string.format("%.0f",value).."/"..(cpu and num(m) and string.format("%.1f",m) or "-")
-		end
-	end
-	breakdown=n and loaded.."/8 KB/ms   "..table.concat(parts,"  ",1,loaded) or "RAM N/A"
-	if previousCount~=loaded then first,last,peak,trend=nil,nil,nil,0;previousCount=loaded end
-	if not n then C.memoryAlert=nil;last=nil;first=nil;peak=nil;trend=0;return "N/A" end
-	first=first or n
-	trend=last and n>last+1 and math.min(5,(trend or 0)+1) or 0
-	if trend==5 and not C.memoryAlert then C.trace("RAM","RISING") end
-	C.memoryAlert=trend==5
-	peak=math.max(n,peak or 0)
-	last=n
-	return string.format("Total %.1f KB   %+.1f  peak %.1f%s",n,n-first,peak,trend>=5 and "  |cffffbf69CHECK|r" or trend>0 and " UP" or " -")
+local parts,modules,overlap,samples
+local function resetDashboard()
+ C.pauseRAM=true
+ C.liveHealth,C.memoryAlert=nil,nil
+ breakdown,impact,previousCount,first,last,mean,count,lastPerf,peak,trend,pulse=nil
+ parts,modules,overlap,samples=nil
+ U.release(box)
 end
 function C.closeDashboard()
-	C.liveHealth=nil;C.memoryAlert=nil
-	if box then pcall(box.Hide,box) end
+ C.liveHealth,C.memoryAlert=nil,nil
+ if box and pcall(box.Hide,box) and C.host==box then resetDashboard() end
 end
 local function paint(live)
+ if not parts then parts,modules,overlap,samples={},{},{},{} end
 	local cfg,faults=C.state()
 	local state=cfg.stock and "STOCK" or cfg.safe and "SAFE" or (faults.Display and "ERROR" or "OK")
 	if state=="OK" and cfg.hud then
-		for _,k in ipairs({"fps","latency","bags"}) do
+		for k in ("fps latency bags"):gmatch("%S+") do
 			if cfg[k] and C.metric(k,cfg)~="OK" then state="CHECK" end
 		end
 	end
@@ -56,11 +39,37 @@ local function paint(live)
 	pulse=(pulse or 0)+1
 	if not live or not lastPerf or pulse%5==0 then
 		local perf=A.perf()
-		lastPerf=perf.."  /  "..memory(not perf:find("CPU  N/A",1,true))
+		local totalText
+  local cpu=not perf:find("CPU  N/A",1,true)
+	local n,loaded=C.metrics.total,0
+ for i,id in ipairs(C.api.ids) do
+  local value=n and C.metrics.ram[i]
+
+  if value then
+   loaded=loaded+1
+   local m=C.metrics.cpu[i]
+			local prev=samples[i]
+			samples[i+8]=prev and value>prev+1 and math.min(5,samples[i+8]+1) or 0
+			samples[i]=value
+			parts[loaded]=(samples[i+8]>=5 and "|cffffbf69+|r" or "")..id:sub(1,2).." "..string.format("%.0f",value).."/"..(cpu and num(m) and string.format("%.1f",m) or "-")
+		end
+	end
+	breakdown=n and loaded.."/8 KB/ms   "..table.concat(parts,"  ",1,loaded) or "RAM N/A"
+	if previousCount~=loaded or not n then first,last,peak,trend=nil,nil,nil,0;previousCount=loaded end
+	if not n then C.memoryAlert=nil;totalText="N/A" else
+	first=first or n
+	trend=last and n>last+1 and math.min(5,(trend or 0)+1) or 0
+	if trend==5 and not C.memoryAlert then C.trace("RAM","RISING") end
+	C.memoryAlert=trend==5
+	peak=math.max(n,peak or 0)
+	last=n
+	totalText=string.format("Total %.1f KB   %+.1f  peak %.1f%s",n,n-first,peak,trend>=5 and "  |cffffbf69CHECK|r" or trend>0 and " UP" or " -")
+  end
+  lastPerf=perf.."  /  "..totalText
 		impact=A.impact(true,true)
 	end
 	local tint=state=="OK" and C.color() or state=="ERROR" and "|cffff647c" or "|cffffbf69"
-	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 5.0")
+	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 5.5")
 	fpsLabel:SetText((f and math.floor(f) or "-").." FPS                     "..(num(world) or "-").." ms                     "..C.color()..C.autoStatus().."|r")
 	local i,count=0,0
 	for k,flag in ("Display hud Coordinates coords Gryphons gryphon Windows move Vendor vendor Links url"):gmatch("(%a+) (%a+)") do
@@ -76,51 +85,41 @@ local function paint(live)
 		table.concat(modules,"   ",1,3),
 		table.concat(modules,"   ",4,6),
 		C.runtimeStatus(),
-		"Core 5.0   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
+		"Core 5.5   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
 		"Overlap   "..(count>0 and table.concat(overlap," / ",1,count) or "-"),
 		t("정상 설정 사본    |Snapshot    ")..(C.snapshot() and "OK" or "–").."    "..C.latest()
 	},"\n\n"))
 	safe:SetText(cfg.safe and t("안전 모드 해제|Exit safe mode") or t("안전 모드|Safe mode"))
 end
-local builds=0
-local function build()
-	if not ready then
-		if builds>=3 then error("reload required") end
-		builds=builds+1
-		local name=builds==1 and "DunningMinimalT1Health" or "DunningMinimalT1Health"..builds
-		box=C.dialog(name,588,566)
-		box:SetScript("OnHide",function() C.liveHealth=nil;C.memoryAlert=nil;breakdown=nil;impact=nil;previousCount=nil;first=nil;last=nil;mean=nil;count=nil;lastPerf=nil;peak=nil;trend=nil;pulse=nil;for i=1,8 do samples[i]=nil;rising[i]=nil;parts[i]=nil;modules[i]=nil;overlap[i]=nil end;C.release(box) end)
-	end
-	C.mount(box,nil,588)
-	C.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.1.0|Health 4.1.0"),"GameFontNormalLarge")
-	summary=C.label(22,-51)
-	fpsLabel=C.label(22,-81,"","GameFontNormalLarge")
-	lines=C.label(22,-127,"","GameFontHighlightSmall")
-	if lines.SetWidth then lines:SetWidth(546);lines:SetHeight(294) end
-	if lines.SetJustifyV then lines:SetJustifyV("TOP") end
-	local function button(x,y,w,label,cmd)
-		return C.button(x,-y,w,label,function()
-			if not cmd then C.closeDashboard();return end
-			if C.api.combat() then return end
-			if cmd~="refresh" then C.command(cmd) end
-			if C.host==box and not pcall(paint) then C.closeDashboard() end
-		end)
-	end
-	button(535,12,36,"X")
-	button(18,433,130,t("새로 고침|Refresh"),"refresh")
-	button(154,433,129,t("복구 이력|Recovery"),"recovery")
-	button(296,433,130,t("모듈|Modules"),"modules")
-	button(432,433,130,t("모듈 재시작|Restart"),"restart")
-	safe=button(18,467,266,"","safe")
-	button(296,467,266,t("정상 설정 복원|Restore"),"restore")
-	button(18,501,266,t("보고서 복사|Copy report"),"export")
-	button(296,501,266,t("시간 측정 전환|Toggle timing"),"profile")
-	ready=true
-end
+
 function C.dashboard()
 	C.close()
-	if not ready or C.host~=box then C.closeDashboard();build() end
-	C.fit(box,610,583)
+	if not ready or C.host~=box then C.closeDashboard();do
+	if not ready then
+  box=U.dialog("DunningMinimalT1Health",588,566)
+		box:SetScript("OnHide",resetDashboard)
+	end
+	U.mount(box)
+	U.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.3.0|Health 4.3.0"),"GameFontNormalLarge")
+	summary=U.label(22,-51)
+	fpsLabel=U.label(22,-81,"","GameFontNormalLarge")
+	lines=U.label(22,-127,"","GameFontHighlightSmall")
+	if lines.SetWidth then lines:SetWidth(546);lines:SetHeight(294) end
+	if lines.SetJustifyV then lines:SetJustifyV("TOP") end
+	local function selectAction(b)
+  local cmd=b.duKey
+  if cmd=="close" then C.closeDashboard();return end
+  if cmd~="refresh" then C.command(cmd) end
+  if C.host==box and not pcall(paint) then C.closeDashboard() end
+ end
+ for x,y,w,k,label in ("535,12,36,close,X;18,433,130,refresh,새로 고침|Refresh;154,433,129,recovery,복구 이력|Recovery;296,433,130,modules,모듈|Modules;432,433,130,restart,모듈 재시작|Restart;18,467,266,safe,;296,467,266,restore,정상 설정 복원|Restore;18,501,266,export,보고서 복사|Copy report;296,501,266,profile,시간 측정 전환|Toggle timing;"):gmatch("(%d+),(%d+),(%d+),(%w+),([^;]*);") do
+  local b=U.button(tonumber(x),-tonumber(y),tonumber(w),t(label),selectAction)
+  b.duKey=k
+  if k=="safe" then safe=b end
+ end
+ ready=true
+end end
+	U.fit(box,610,583)
 	paint();box:Show()
 	C.liveHealth=function()
 		if C.host==box and box:IsShown() and not C.api.combat() then paint(true) else C.liveHealth=nil;C.memoryAlert=nil end

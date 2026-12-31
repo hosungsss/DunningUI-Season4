@@ -1,6 +1,7 @@
 local _, C=...
 local label,timer,options,owner
 
+local hidden=false
 local rendered,lastFPS,lastMS,lastBags,lastColor
 local cancelFailed=false
 local function stop()
@@ -19,36 +20,47 @@ local function draw(tick)
 	local v,active=C.collect(options,tick)
 	if not active then C.observe(false);stop();return false end
 	local defer=tick and C.sampleLoad(v,options)
-	local extra
-	if options.bags and C.bags then
-		if defer and lastBags then extra=lastBags else extra=C.bagText(tick) end
+	local minimal=C.hybrid and C.hybrid.idle==true
+ local smart=C.smart()
+ local combat=(minimal or smart) and (C.fighting or C.api.combat())
+ local idle=minimal and not combat or false
+ if hidden~=idle then hidden=idle;rendered=nil end
+ local compact=smart and combat
+ local fps=v.fps
+ if compact and v.latency then fps=nil end
+ local extra
+	if not compact and options.bags and C.bags then
+		if defer and lastBags then extra=lastBags else extra=C.collect(nil,tick) end
 	end
 	local color=C.color()
 	local healthy=(not options.fps or v.fps~=nil) and (not options.latency or v.latency~=nil)
 	-- Always show latency changes and transitions into or out of missing data.
-	if rendered and lastMS==v.latency and lastBags==extra and lastColor==color and (lastFPS==v.fps or defer and lastFPS and v.fps) then return healthy end
+	if rendered and lastMS==v.latency and lastBags==extra and lastColor==color and (lastFPS==fps or defer and lastFPS and fps) then return healthy end
 	local value=""
-	if v.fps then value=color..v.fps.."|r FPS" end
-	if v.latency then value=value..(v.fps and "   ·   " or "")..v.latency.." ms" end
+	if fps then value=color..fps.."|r FPS" end
+	if v.latency then value=value..(fps and "   ·   " or "")..v.latency.." ms" end
 	if extra then value=value.."   ·   "..extra end
-	if value~=rendered then
-		if value=="" then label:Hide() else label:SetText(value);label:Show() end
+	local changed=value~=rendered
+ if changed then
+  if hidden or value=="" then label:Hide() else label:SetText(value);if not rendered or rendered=="" then label:Show() end end
 		rendered=value
 	end
-	lastFPS,lastMS,lastBags,lastColor=v.fps,v.latency,extra,color
-	return not tick or healthy
+	lastFPS,lastMS,lastBags,lastColor=fps,v.latency,extra,color
+	if changed and tick and C.previewHUD then pcall(C.previewHUD) end
+ return not tick or healthy
 end
-function C.tint()
-	if timer and rendered and lastFPS and lastColor~=C.color() then
+function C.hudView(recolor)
+	if recolor and timer and rendered and lastFPS and lastColor~=C.color() then
 		local s=C.color()..rendered:sub(#lastColor+1)
 		label:SetText(s);rendered=s;lastColor=C.color()
 	end
+ if timer and rendered and rendered~="" then return rendered,lastMS or lastFPS,lastMS~=nil end
 end
 local function tick()
 	if not timer then return end
 	local ok,valid=C.run("HUD",draw,true)
 	C.observe(ok and valid)
-	if not ok then C.fail(owner) else C.stable(owner,not not valid) end
+	if not ok then C.fail(owner) elseif owner.attempt then C.stable(owner,not not valid) end
 end
 C.register("Display",function(cfg,m)
 	if not cfg.hud then stop();return end

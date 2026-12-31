@@ -3,84 +3,72 @@ if not C then return end
 local A,t=C.api,C.t
 local G={draft={}}
 C.game=G
-local toggle={0,1}
-local fields={key=1,label=2,group=3,values=4,basic=5}
-local row={__index=function(self,k) return rawget(self,fields[k]) end}
-local function item(key,ko,en,group,values,basic)
-	local d=setmetatable({key,t(ko,en),group,values or toggle,basic,t(en,ko)},row)
-	G.list[#G.list+1]=d;G.by[key]=d
-end
-local volume={0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1}
+
+
 local function catalog(self,k)
 	if k~="by" and k~="list" and k~="profiles" then return end
 	self.list,self.by,self.profiles={},{},{}
-local function profile(label,spec)
-	local data={}
-	for k,v in spec:gmatch("([%w_]+)=(%d+)") do data[k]=tonumber(v) end
-	G.profiles[#G.profiles+1]={label=label,data=data}
-end
-profile(t("초보자|Beginner"),"autoLootDefault=1 showTutorials=1 lockActionBars=1 countdownForCooldowns=1")
-profile(t("미니멀|Minimal"),"showTutorials=0 nameplateShowFriends=0 nameplateShowAll=0")
-profile(t("균형|Balanced"),"graphicsShadowQuality=3 graphicsViewDistance=6 maxFPSBk=30")
-profile(t("성능|Performance"),"graphicsShadowQuality=1 graphicsViewDistance=4 maxFPSBk=15")
-profile(t("쐐기돌|Mythic+"),"nameplateShowEnemies=1 nameplateShowAll=1 countdownForCooldowns=1 showTargetOfTarget=1")
-profile(t("공격대|Raid"),"nameplateShowFriends=0 countdownForCooldowns=1 graphicsShadowQuality=1")
-profile("PvP","nameplateShowEnemies=1 nameplateShowFriends=1 showTargetOfTarget=1")
-profile(t("감상|Cinematic"),"graphicsViewDistance=9 graphicsShadowQuality=5 Sound_EnableMusic=1 nameplateShowAll=0")
-
-
-	local groups={t("조작|Play"),t("화면|UI"),t("소리|Audio"),t("그래픽|Video"),t("채팅|Chat"),t("전투|Combat")}
-	local choices={nil,volume,{1,1.5,2,2.6},{0,1,2,4},{30,60,90,120,144,165,240},{15,30,45,60},{1,2,3,4,5,6},{1,2,3,4,5,6,7,8,9,10}}
+ local groups={t("조작|Play"),t("화면|UI"),t("소리|Audio"),t("그래픽|Video"),t("채팅|Chat"),t("전투|Combat")}
+	local fields={key=1,label=2,group=3,values=4,basic=5}
+ local row={__index=function(self,k) return rawget(self,fields[k]) end}
+ local volume={0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1}
+ local choices={{0,1},volume,{1,1.5,2,2.6},{0,1,2,4},{30,60,90,120,144,165,240},{15,30,45,60},{1,2,3,4,5,6},{1,2,3,4,5,6,7,8,9,10}}
 	for key,ko,en,g,v,b in ([=[
-autoLootDefault|자동 전리품 획득|Auto loot|1|1|1
-autoSelfCast|자신에게 자동 시전|Auto self cast|1|1|1
-enableMouseoverCast|마우스오버 시전|Mouseover cast|1|1|0
-interactOnLeftClick|왼쪽 클릭 상호작용|Left click interact|1|1|0
-cameraDistanceMaxZoomFactor|카메라 최대 거리|Camera zoom|1|3|1
-cameraSmoothStyle|카메라 추적 방식|Camera following|1|4|0
-lockActionBars|행동 단축바 잠금|Lock action bars|2|1|1
-countdownForCooldowns|재사용 대기시간 숫자|Cooldown numbers|2|1|1
-showTargetOfTarget|대상의 대상|Target of target|2|1|1
-nameplateShowEnemies|적 이름표|Enemy nameplates|2|1|1
-nameplateShowFriends|아군 이름표|Friendly nameplates|2|1|0
-nameplateShowAll|이름표 항상 표시|Always show plates|2|1|0
-showTutorials|도움말 표시|Tutorials|2|1|0
-Sound_MasterVolume|전체 음량|Master volume|3|2|1
-Sound_MusicVolume|음악 음량|Music volume|3|2|1
-Sound_SFXVolume|효과음 음량|Effects volume|3|2|1
-Sound_AmbienceVolume|환경음 음량|Ambient volume|3|2|0
-Sound_EnableMusic|음악 사용|Music enabled|3|1|0
-Sound_EnableSoundWhenGameIsInBG|백그라운드 소리|Background audio|3|1|0
-maxFPS|최대 FPS|Max FPS|4|5|1
-maxFPSBk|백그라운드 FPS|Background FPS|4|6|0
-graphicsShadowQuality|그림자 품질|Shadow quality|4|7|0
-graphicsViewDistance|시야 거리|View distance|4|8|0
-chatBubbles|말풍선|Chat bubbles|5|1|0
-chatBubblesParty|파티 말풍선|Party bubbles|5|1|0
-chatClassColorOverride|직업 색상 재정의|Class color override|5|1|0
-showLootSpam|전리품 상세 표시|Detailed loot|5|1|0
-chatMouseScroll|마우스 휠 스크롤|Mouse scroll|5|1|0
-enableFloatingCombatText|전투 메시지|Combat text|6|1|0
-floatingCombatTextCombatDamage|피해량 표시|Damage numbers|6|1|0
-floatingCombatTextCombatHealing|치유량 표시|Healing numbers|6|1|0
-showVKeyCastbar|이름표 시전바|Plate cast bars|6|1|0
-showVKeyCastbarOnlyOnTarget|대상 시전바만|Target cast only|6|1|0
-autoDismount|자동 탈것 내리기|Automatic dismount|1|1|0
-autoClearAFK|자동 자리 비움 해제|Clear AFK|1|1|0
-enableMouseSpeed|마우스 감도 설정|Mouse speed control|1|1|0
-cameraWaterCollision|수면 카메라 충돌|Water collision|1|1|0
-cameraBobbing|카메라 흔들림|Camera bobbing|1|1|0
-Sound_EnableSFX|효과음 사용|Sound effects|3|1|0
-Sound_EnableAmbience|환경음 사용|Ambient sound|3|1|0
-Sound_EnableReverb|잔향 효과|Reverb|3|1|0
-useMaxFPS|최대 FPS 제한 사용|Limit FPS|4|1|0
-useMaxFPSBk|백그라운드 제한 사용|Limit background FPS|4|1|0
-colorblindMode|색각 보조 표시|Colorblind labels|2|1|0
-displayFreeBagSlots|가방 빈칸 표시|Free bag slots|2|1|0
-]=]):gmatch("([^|\n]+)|([^|]+)|([^|]+)|(%d)|(%d)|(%d)") do
-		item(key,ko,en,groups[tonumber(g)],choices[tonumber(v)],b=="1")
+autoLootDefault|자동 전리품 획득|Auto loot|111
+autoSelfCast|자신에게 자동 시전|Auto self cast|111
+enableMouseoverCast|마우스오버 시전|Mouseover cast|110
+interactOnLeftClick|왼쪽 클릭 상호작용|Left click interact|110
+cameraDistanceMaxZoomFactor|카메라 최대 거리|Camera zoom|131
+cameraSmoothStyle|카메라 추적 방식|Camera following|140
+lockActionBars|행동 단축바 잠금|Lock action bars|211
+countdownForCooldowns|재사용 대기시간 숫자|Cooldown numbers|211
+showTargetOfTarget|대상의 대상|Target of target|211
+nameplateShowEnemies|적 이름표|Enemy nameplates|211
+nameplateShowFriends|아군 이름표|Friendly nameplates|210
+nameplateShowAll|이름표 항상 표시|Always show plates|210
+showTutorials|도움말 표시|Tutorials|210
+Sound_MasterVolume|전체 음량|Master volume|321
+Sound_MusicVolume|음악 음량|Music volume|321
+Sound_SFXVolume|효과음 음량|Effects volume|321
+Sound_AmbienceVolume|환경음 음량|Ambient volume|320
+Sound_EnableMusic|음악 사용|Music enabled|310
+Sound_EnableSoundWhenGameIsInBG|백그라운드 소리|Background audio|310
+maxFPS|최대 FPS|Max FPS|451
+maxFPSBk|백그라운드 FPS|Background FPS|460
+graphicsShadowQuality|그림자 품질|Shadow quality|470
+graphicsViewDistance|시야 거리|View distance|480
+chatBubbles|말풍선|Chat bubbles|510
+chatBubblesParty|파티 말풍선|Party bubbles|510
+chatClassColorOverride|직업 색상 재정의|Class color override|510
+showLootSpam|전리품 상세 표시|Detailed loot|510
+chatMouseScroll|마우스 휠 스크롤|Mouse scroll|510
+enableFloatingCombatText|전투 메시지|Combat text|610
+floatingCombatTextCombatDamage|피해량 표시|Damage numbers|610
+floatingCombatTextCombatHealing|치유량 표시|Healing numbers|610
+showVKeyCastbar|이름표 시전바|Plate cast bars|610
+showVKeyCastbarOnlyOnTarget|대상 시전바만|Target cast only|610
+autoDismount|자동 탈것 내리기|Automatic dismount|110
+autoClearAFK|자동 자리 비움 해제|Clear AFK|110
+enableMouseSpeed|마우스 감도 설정|Mouse speed control|110
+cameraWaterCollision|수면 카메라 충돌|Water collision|110
+cameraBobbing|카메라 흔들림|Camera bobbing|110
+Sound_EnableSFX|효과음 사용|Sound effects|310
+Sound_EnableAmbience|환경음 사용|Ambient sound|310
+Sound_EnableReverb|잔향 효과|Reverb|310
+useMaxFPS|최대 FPS 제한 사용|Limit FPS|410
+useMaxFPSBk|백그라운드 제한 사용|Limit background FPS|410
+colorblindMode|색각 보조 표시|Colorblind labels|210
+displayFreeBagSlots|가방 빈칸 표시|Free bag slots|210
+]=]):gmatch("([^|\n]+)|([^|]+)|([^|]+)|(%d)(%d)(%d)") do
+		local d=setmetatable({key,t(ko,en),groups[tonumber(g)],choices[tonumber(v)],b=="1",t(en,ko)},row)
+  self.list[#self.list+1]=d;self.by[key]=d
 	end
-	setmetatable(self,nil)
+	for label,spec in ("초보자|Beginner,1=1 13=1 7=1 8=1;미니멀|Minimal,13=0 11=0 12=0;균형|Balanced,22=3 23=6 21=30;성능|Performance,22=1 23=4 21=15;쐐기돌|Mythic+,10=1 12=1 8=1 9=1;공격대|Raid,11=0 8=1 22=1;PvP,10=1 11=1 9=1;감상|Cinematic,23=9 22=5 18=1 12=0;"):gmatch("([^,]+),([^;]+);") do
+ local data={}
+ for k,v in spec:gmatch("(%d+)=(%d+)") do data[self.list[tonumber(k)][1]]=tonumber(v) end
+ G.profiles[#G.profiles+1]={label=t(label),data=data}
+end
+setmetatable(self,nil)
 	return self[k]
 end
 local lazy={__index=catalog}
@@ -93,18 +81,10 @@ local function sane(k,v)
 	if not valid(v) then return false end
 	local d=G.by[k]
 	if #d.values==2 then return v==0 or v==1 end
-	if d.values==volume then return v<=1 end
+	if d.values==G.by.Sound_MasterVolume.values then return v<=1 end
 	if k=="cameraDistanceMaxZoomFactor" then return v<=4 end
 	if k=="maxFPS" or k=="maxFPSBk" then return v<=1000 and v%1==0 end
 	return v<=10 and v%1==0
-end
-local function storage(char)
-	if char then
-		if DunningGameCharacterT1==nil then DunningGameCharacterT1={version=1} end
-		return DunningGameCharacterT1
-	end
-	if DunningGameAccountT1==nil then DunningGameAccountT1={version=1} end
-	return DunningGameAccountT1
 end
 local na=t("사용 불가|Unavailable")
 local conflict=t("외부 변경|Changed externally")
@@ -118,7 +98,14 @@ function G.read(k)
 	  or not A.resolve("write") or (type(v)~="string" and type(v)~="number") then return nil,na end
 	v=tonumber(v)
 	if not sane(k,v) then return nil,na end
-	local db=storage(char)
+	local db
+ if char then
+  if DunningGameCharacterT1==nil then DunningGameCharacterT1={version=1} end
+  db=DunningGameCharacterT1
+ else
+  if DunningGameAccountT1==nil then DunningGameAccountT1={version=1} end
+  db=DunningGameAccountT1
+ end
 	if type(db)~="table" or db.version~=1 then return nil,na end
 	local r=db[k]
 	if r~=nil then
@@ -247,17 +234,6 @@ function G.trim()
 	G.by,G.list,G.profiles=nil,nil,nil
 	setmetatable(G,lazy)
 end
-local function recover()
-	if not active then return true end
-	if A.combat() then return false end
-	local now,why,db,r=G.read(key)
-	if not why and r and r==active and r.temp then
-		if not run({[key]={from=now,to=r.before,restore=true,db=db}}) then return false end
-	elseif r==active and why then return false
-	elseif not now then return false end
-	active=nil
-	return true
-end
 local instance=C.instance
 function G.recommend()
 	local n=instance()
@@ -270,7 +246,13 @@ local function sync()
 	if busy or not (active or armed) or A.combat() then return end
 	local n=instance()
 	if not armed or C.autoStatus()~="LIGHT" or not (n==3 or n==5 or n==6) then
-		if not recover() then
+		if not active then return end
+  local now,why,db,r=G.read(key)
+  local restored=now and not (r==active and why)
+  if not why and r and r==active and r.temp then
+   restored=run({[key]={from=now,to=r.before,restore=true,db=db}})
+  end
+  if restored then active=nil else
 			armed=false;active=nil
 			print(t("그림자 복원 확인 필요 /dmin game|Check shadow restore /dmin game"))
 		end

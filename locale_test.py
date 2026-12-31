@@ -22,7 +22,7 @@ for code in codes+['esMX','enGB','xxXX']:
  cmd('studio');assert(DunningStudio2.shown)
  cmd('game');assert(ns.gameReady and ns.game.by.autoLootDefault)
  cmd('diag');assert(ns.diagnosticsReady)
- cmd('export');assert(exportBox.selected:find('4.1.0',1,true))
+ cmd('export');assert(exportBox.selected:find('4.3.0',1,true))
  assert(timers==1 and DunningMinimalT1History.ERROR==0)
  """)
  if expected not in ['enUS','koKR']:
@@ -37,7 +37,17 @@ for code in codes+['esMX','enGB','xxXX']:
 
 import zipfile,re
 payload=next(Path('DunningMinimalT1').glob('Languages.lua'),Path('DunningMinimalT1/Loader.lua')).read_text('utf8')
+shared=Path("DunningMinimalT1_Shared/Layout.lua").read_text('utf8')
 packs=re.findall(r'\[=\[(.*?)\]=\]',payload)
+assert len(packs)==11
+mini=packs[1:]
+rows=[x for x in re.findall(r'\[=\[(.*?)\]=\]',shared) if not x.startswith('|1|=')][:11]
+if len(rows)==10:
+ entries=[[v.split('=',1) for v in row.split('|') if '=' in v] for row in rows]
+ names=[k for k,v in entries[0]]
+ assert all([k for k,v in group]==names for group in entries)
+ rows=['|'.join(v.strip() for k,v in group) for group in entries]+['|'.join(names)]
+packs=packs[:1]+rows
 assert len(packs)==12
 notice=packs.pop(0).split('|')
 assert len(notice)==12 and {item.split(':',1)[0] for item in notice}==set(codes)
@@ -48,12 +58,17 @@ for item in notice:
  assert vm.eval("ns.bugLabel")==label and vm.eval("ns.disclosure")==description
 assert len(packs)==11
 for row in packs:
- assert len(row.split('|'))==229 and all(s.strip() for s in row.split('|'))
+ assert len(row.split('|'))==265 and all(s.strip() for s in row.split('|'))
 
 keys=packs[-1].split('|')
-assert len(set(keys))==229
+assert len(set(keys))==265
 for code,values in zip(codes[2:],packs[:-1]):
  l=boot(pre+"locale='"+code+"'")
  tr=l.eval("ns.t")
+ for pair in mini[codes[2:].index(code)].split('|'):
+  k,v=pair.split('=',1)
+  assert tr("test|"+k)==v==values.split('|')[keys.index(k)]
+ assert l.eval('ns.options("shared")')
+
  for key,val in zip(keys,values.split('|')):
   assert tr("test|"+key)==val,(code,key)

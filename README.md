@@ -2,10 +2,10 @@
 
 # DunningUI · Season 4
 
-**v4.1.0 · 사전 릴리즈 / Pre-release · Core 5.0 · 12 languages**  
+**v4.3.0 · 정식판 / Stable · Core 5.5 · 12 languages**  
 WoW Retail · 한밤 / Midnight · 12.1.7.71586 · Interface 120107
 
-[**설치 ZIP 다운로드 · Download v4.1.0**](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.1.0/DunningUI_Season4_4.1.0.zip) · [Release notes](RELEASE410.md) · [Wiki](https://github.com/hosungsss/DunningUI-Season4/wiki) · [SHA-256](dist/SHA256SUMS)
+[**설치 ZIP 다운로드 · Download v4.3.0**](https://github.com/hosungsss/DunningUI-Season4/releases/download/v4.3.0/DunningUI_Season4_4.3.0.zip) · [Release notes](RELEASE430.md) · [Wiki](https://github.com/hosungsss/DunningUI-Season4/wiki) · [SHA-256](dist/SHA256SUMS)
 
 블리자드 기본 화면을 유지하면서 HUD와 좌표를 배치하고 전문화별 프로필을 연결하세요.  
 Keep the Blizzard interface, customize your HUD and link profiles to specializations.
@@ -13,7 +13,7 @@ Keep the Blizzard interface, customize your HUD and link profiles to specializat
 미니맵 아이콘 · Minimap menu `/dmin` · Studio `/dmin studio` · GitHub `/dmin github`  
 전투 전 · Before combat `/dmin combat` → 전투 후 · After combat `/dmin combat report`
 
-[한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [폴더 · Folders](#modules) · [코어 · Core 5.0](#core) · [Troubleshooting](#help) · [Verification](#verify)
+[한국어](#ko) · [English](#en) · [Languages](#languages) · [Controls](#controls) · [폴더 · Folders](#modules) · [코어 · Core 5.5](#core) · [Troubleshooting](#help) · [Verification](#verify)
 
 **제작자** 아즈샤라 호드 더닝 · **Author** Dunning, Azshara Horde · [Google에서 더닝UI 검색](https://www.google.com/search?q=더닝UI)
 
@@ -24,7 +24,7 @@ Keep the Blizzard interface, customize your HUD and link profiles to specializat
 ### 설치 및 업데이트
 
 1. WoW를 종료하고 `WTF`와 기존 `DunningMinimalT1` 계열 폴더를 `AddOns` 밖에 백업하세요.
-2. [설치용 ZIP](dist/DunningUI_Season4_4.1.0.zip)을 풀어 **폴더 8개**를 `World of Warcraft\_retail_\Interface\AddOns\` 바로 아래에 넣으세요. 업데이트할 때는 기존 8개 폴더를 교체하세요.
+2. [설치용 ZIP](dist/DunningUI_Season4_4.3.0.zip)을 풀어 **폴더 8개**를 `World of Warcraft\_retail_\Interface\AddOns\` 바로 아래에 넣으세요. 업데이트할 때는 기존 8개 폴더를 교체하세요.
 3. 아래 경로처럼 폴더가 한 번만 중첩되는지 확인하세요. 캐릭터 선택 화면에서 구버전 더닝UI를 끄고 시즌 4를 활성화하세요.
 
 ```text
@@ -46,7 +46,7 @@ _retail_\Interface\AddOns\DunningMinimalT1\DunningMinimalT1.toc
 ### Install or update
 
 1. Exit WoW. Back up `WTF` and any existing `DunningMinimalT1` folders outside `AddOns`.
-2. Extract the [installer ZIP](dist/DunningUI_Season4_4.1.0.zip) directly into `World of Warcraft/_retail_/Interface/AddOns/`. Replace all **eight folders** when updating. The GitHub source archives are for developers.
+2. Extract the [installer ZIP](dist/DunningUI_Season4_4.3.0.zip) directly into `World of Warcraft/_retail_/Interface/AddOns/`. Replace all **eight folders** when updating. The GitHub source archives are for developers.
 3. Check for `AddOns/DunningMinimalT1/DunningMinimalT1.toc`. Disable earlier DunningUI versions and enable Season 4 at character selection.
 
 ### First session
@@ -137,18 +137,18 @@ https://github.com/hosungsss/DunningUI-Season4
 |---|---|
 | [dist/](dist/) | 버전별 설치 ZIP과 SHA-256 · Versioned installers and checksums |
 | [registry/](registry/) | API 기준 자료와 모듈 의존성 · API snapshots and module dependencies |
-| [reports/](reports/) | [v4.1.0 검증 결과 · Verification results](reports/validated410.txt) |
+| [reports/](reports/) | [v4.3.0 검증 결과 · Verification results](reports/validated430.txt) |
 | [.github/workflows/](.github/workflows/) | 검증·배포 자동화 · Verification and release workflows |
 
 <a id="core"></a>
 
-**Core 5.0** · `Capabilities.lua` → `/dmin caps` · **Vendor Engine 3.0** · `Vendor.lua` → `/dmin vendor`
+**Core 5.5** · `Capabilities.lua` → `/dmin caps` · **Vendor Engine 3.2** · `Vendor.lua` → `/dmin vendor`
 
-## 코어 구조 · Core 5.0 architecture
+## 코어 구조 · Core 5.5 architecture
 
-**v4.1.0**은 애드온 배포 버전이고 **5.0**는 내부 코어 버전입니다. 아래 화살표는 실행 흐름과 의존 관계를 나타냅니다. 파일 로딩 순서는 [코어 TOC](DunningMinimalT1/DunningMinimalT1.toc)에서 확인할 수 있습니다.
+**v4.3.0**은 애드온 배포 버전이고 **5.5**는 내부 코어 버전입니다. 아래 화살표는 실행 흐름과 의존 관계를 나타냅니다. 파일 로딩 순서는 [코어 TOC](DunningMinimalT1/DunningMinimalT1.toc)에서 확인할 수 있습니다.
 
-**v4.1.0** is the addon release. **5.0** identifies its runtime core. The diagram shows runtime paths. The core TOC lists the exact file order.
+**v4.3.0** is the addon release. **5.5** identifies its runtime core. The diagram shows runtime paths. The core TOC lists the exact file order.
 
 ```mermaid
 flowchart TD
@@ -198,24 +198,29 @@ Exit WoW and restore both your saved AddOn folders and WTF backup.
 
 <a id="verify"></a>
 
+## 성능 측정 · Performance
+
+`/dmin export`로 모듈별 메모리를 확인합니다. HUD를 켜고 비전투 상태에서 65초 후 다시 실행하세요. `/dmin bench`는 8개 모듈을 모두 불러옵니다. 전투 전 `/dmin combat`을 실행하고 끝나면 `/dmin combat report`를 사용하세요.
+
+Use `/dmin export` twice, 65 seconds apart with the HUD on outside combat. `/dmin bench` loads all eight packages. Arm one encounter with `/dmin combat`, then use `/dmin combat report`.
+
 ## 개발 및 검증 · Verification
 
-[![Season 4 verification](https://github.com/hosungsss/DunningUI-Season4/actions/workflows/verify.yml/badge.svg)](https://github.com/hosungsss/DunningUI-Season4/actions/workflows/verify.yml)
+Python 3.12 · lupa 2.8 · Lua 5.1
 
-Python 3.12 · Lua 5.1 via lupa 2.8
-
-```sh
+~~~sh
 python -m pip install lupa==2.8
-python -B offline.py verify.py
-```
+python -B offline.py shortcheck.py
+~~~
 
-`out/`에 ZIP을 다시 빌드하고 24개 오프라인 시험을 실행합니다. 실게임에서 언어별 글꼴, 줄바꿈, 전투 전환은 추가 확인이 필요합니다.
-The verifier rebuilds the ZIP in `out/` and runs 24 offline suites. Check font rendering, wrapping and combat transitions in the live client.
+[검증 로그 · Test results](reports/validated430.txt) · 단축 회귀 시험 38개 통과. 기존 메모리 기준 초과. 실전 CPU와 12.2.0은 추가 검증이 필요합니다.  
+All 38 shortened regression suites passed. Memory exceeds the existing budgets. Live CPU and 12.2.0 compatibility remain unverified.
 
 ## 버전 이력 · Release history
 
 | 버전 · Version | 변경 사항 · Changes |
 |---|---|
+| [v4.3.0](RELEASE430.md) | Core 5.5 · 모듈별 메모리 측정 및 전투 보고서 / RAM by package and combat reports |
 | [v4.1.0](RELEASE410.md) | 사전 릴리즈 · Core 5.0, Vendor Engine 3.0 |
 | [v4.0.0](RELEASE400.md) | 첫 정식판 · First stable release, Core 4.4 |
 | [Alpha 4.1](RELEASE41.md) | Core 4.4 · Recovery and triage |

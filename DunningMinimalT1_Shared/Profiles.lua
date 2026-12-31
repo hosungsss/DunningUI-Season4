@@ -1,5 +1,6 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
+local U=C.ui
 local A,P,L=C.api,C.profiles,{}
 local function valid(s)
 	return type(s)=="string" and #s>0 and #s<=48 and not s:find("[%c|]") and s:find("%S")~=nil
@@ -117,9 +118,21 @@ function L.action(op,name,shared,value)
 end
 
 C.profileLib=L
-C.sharedReady=C.layout and type(C.mount)=="function" and type(L.action)=="function"
+C.sharedReady=C.layout and type(U.mount)=="function" and type(L.action)=="function"
 
 
+function C.benchmark(start,count)
+ if A.combat() then return end
+ if not C.bench then
+  if not start then start,count=A.measure("mem") end
+  if not start then print("RAM N/A");return end
+  C.bench={start=start,count=count}
+ end
+ for i=2,8 do
+  if not C.options(A.ids[i]:lower()) then print("Incomplete",A.ids[i]);return end
+ end
+ C.tools("export")
+end
 function C.route(msg)
 	if msg=="profile older" then return P.action("older") end
 	local op,arg=msg:match("^(%w+) (.*)$")
@@ -140,3 +153,16 @@ function C.route(msg)
 	elseif op=="report" then A.impact();A.report();print(A.perf());C.counts(true);C.command("health")
 	else C.tools(op) end
 end
+
+do
+local codes=" enUS koKR deDE frFR esES itIT ptBR ruRU zhCN zhTW jaJP trTR "
+function C.chooseLanguage(code)
+ if C.api.combat() then return end
+ if #code==4 and code~="auto" then code=code:sub(1,2)..code:sub(3):upper() end
+ if code=="auto" then DunningUILanguage=nil
+ elseif #code==4 and codes:find(" "..code.." ",1,true) then DunningUILanguage=code
+ else print("/dmin lang auto"..codes);return end
+ print("DunningUI",code,C.t("저장했습니다. /reload 입력 후 적용됩니다.|Saved. Use /reload to apply."))
+end
+end
+

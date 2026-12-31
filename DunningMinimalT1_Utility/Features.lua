@@ -35,7 +35,9 @@ local function showCaps()
 	for o,s in pairs(caps) do
 		if s.old then
 			local ok,usable=pcall(valid,o)
-			if ok and usable and pcall(o.SetAlpha,o,s.old) then s.old=nil
+			local read,current=false,nil
+   if ok and usable then read,current=pcall(o.GetAlpha,o) end
+   if read and numeric(current) and (current~=0 or pcall(o.SetAlpha,o,s.old)) then s.old=nil
 			else pending=true end
 		end
 	end
@@ -44,17 +46,18 @@ local wanted=false
 local function syncCaps()
 	if A.combat() then return end
 	if not wanted then if pending then showCaps() end;return end
-	if C.conflict("gryphon") then showCaps();return end
+	if (C.hybrid and (C.overlap("gryphon") or A.mode(nil,true)=="READ_ONLY")) or C.conflict("gryphon") then showCaps();return end
 	enabled=true;pending=false
-	local function pair(o)
-		if valid(o) then hide(o.LeftEndCap);hide(o.RightEndCap) end
-	end
-	for _,name in ipairs({"MainActionBar","MainMenuBar","MainMenuBarArtFrame"}) do
-		local o=_G[name]
-		if valid(o) then pair(o);pair(o.EndCaps) end
-	end
+	for name in ("MainActionBar MainMenuBar MainMenuBarArtFrame"):gmatch("%S+") do
+  local o=_G[name]
+  if valid(o) then
+   hide(o.LeftEndCap);hide(o.RightEndCap)
+   o=o.EndCaps
+   if valid(o) then hide(o.LeftEndCap);hide(o.RightEndCap) end
+  end
+ end
 end
-local function setCaps(cfg) wanted=cfg and cfg.gryphon;if wanted then syncCaps() else showCaps() end end
+local function setCaps(cfg) wanted=cfg and ((C.hybrid and C.hybrid.caps==true) or (not C.hybrid and cfg.gryphon));if wanted then syncCaps() else showCaps() end end
 C.register("Gryphons",setCaps,setCaps)
 for _,e in ipairs({"ADDON_LOADED","PLAYER_REGEN_ENABLED","PLAYER_ENTERING_WORLD","EDIT_MODE_LAYOUTS_UPDATED"}) do C.listen("Gryphons",e,syncCaps) end
 

@@ -11,6 +11,7 @@ local snap=true
 local spacing,spacingButton=8
 local lockButton,details,compareButton,gridButton
 local buttons={}
+local right
 local locked,comparing,baseline
 local starts=0
 local links,finite,limit,dim,resolution,copy,profiles,current,bounds,apply=unpack(C.layout)
@@ -44,13 +45,11 @@ end
 local function branch()
  local slot=#undo>=20 and table.remove(undo,1) or table.remove(redo) or {false,false,false,false,false,false,false,false,false,false,false,false}
  undo[#undo+1]=snapshot(slot)
- if #redo>0 then redo={} end
+ for i=#redo,1,-1 do redo[i]=nil end
 end
 local defaultPreview={y=0,size=100,alpha=100}
 local function selected()
-	local v=draft[targets[index]]
-	if v then return {x=v.x,y=v.y,size=v.size,alpha=v.alpha} end
-	return {x=index==1 and (C.state().right and 1 or 0) or .5,y=0,size=100,alpha=100}
+ return draft[targets[index]] or {x=index==1 and (right and 1 or 0) or .5,y=0,size=100,alpha=100}
 end
 local function viewSize()
 	if index==1 then return dim(UIParent) end
@@ -66,7 +65,7 @@ local function preview(changed)
 	local src=comparing and baseline or draft
 	local v=src[name]
 	if not v then
-		defaultPreview.x=index==1 and (C.state().right and 1 or 0) or .5
+		defaultPreview.x=index==1 and (right and 1 or 0) or .5
 		v=defaultPreview
 	end
 	local w,h=viewSize()
@@ -98,12 +97,20 @@ local function preview(changed)
 	end
 	C.previewLayout=src;apply(src,changed and name)
 end
-local function change(v)
-	local old=draft[targets[index]]
-	if old==v or (old and v and old.x==v.x and old.y==v.y and old.alpha==v.alpha and old.size==v.size) then return end
-	branch()
-	draft[targets[index]]=v
-	preview(true)
+local function change(x,y,size)
+ local name=targets[index]
+ local v=draft[name]
+ if not x then
+  if not v then return end
+  branch();draft[name]=nil
+ else
+  if v and x==v.x and y==v.y and (not size or size==v.size) then return end
+  branch()
+  v=v or selected()
+  v.x,v.y,v.size=x,y,size or v.size
+  draft[name]=v
+ end
+ preview(true)
 end
 local function align(a,b)
 	if math.abs(a-.5)*b<=spacing then return .5 end
@@ -111,7 +118,7 @@ local function align(a,b)
 end
 local function update(x,y,dx,dy)
 	local name=targets[index]
-	local v=draft[name] or selected()
+	local v=selected()
 	local w,h=viewSize()
 	if x then
 		if snap then
@@ -160,7 +167,7 @@ function C.layoutManage(action)
 		end
 		if next(archive) then d.archive=archive end
 	else print("/dmin layout pin / unpin / prune / recover");return end
-	print("Studio 4.3.0",id,action)
+	print("Studio 4.4.2",id,action)
 end
 local function save()
 	if not draft or A.combat() or key~=resolution() then C.cancelStudio();return end
@@ -213,9 +220,7 @@ function C.edit(action)
 	if action=="fit" then
 		local v=selected()
 		local w,h=viewSize()
-		v.x=limit(v.x,.10,.90);v.y=limit(v.y,.08,.92)
-		v.size=limit(math.floor(w/(index==1 and 2.68 or .96)),75,v.size)
-		change(v);return
+		change(limit(v.x,.10,.90),limit(v.y,.08,.92),limit(math.floor(w/(index==1 and 2.68 or .96)),75,v.size));return
 	end
 	if action=="reset" then change(nil);return end
 	if action=="previous" then
@@ -230,14 +235,13 @@ function C.edit(action)
 	elseif action=="grid" then grid:SetShown(not grid:IsShown());if panel.xGuide then panel.xGuide:SetShown(grid:IsShown());panel.yGuide:SetShown(grid:IsShown()) end
 	elseif action=="snap" then snap=not snap
 	elseif action=="center" or action=="lower" then
-		local v=selected()
-		v.x=.5;v.y=action=="center" and .5 or .12;change(v);return
+		change(.5,action=="center" and .5 or .12);return
 	else
 		local d=action:sub(-1)=="+" and 1 or -1
 		local k=action=="s+" or action=="s-"
 		if k or action=="a+" or action=="a-" then
 			local name=targets[index]
-			local v=draft[name] or selected()
+			local v=selected()
 			local field=k and "size" or "alpha"
 			local nextValue=limit(v[field]+5*d,k and 75 or 30,k and 150 or 100)
 			if nextValue~=v[field] then
@@ -262,9 +266,7 @@ function C.inputPosition(msg)
 		return
 	end
 	endDrag()
-	local v=selected()
-	v.x,v.y=tonumber(x)/w,tonumber(y)/h
-	change(v)
+	change(tonumber(x)/w,tonumber(y)/h)
 end
 local function step()
 	if not draft or not drag or A.combat() then endDrag();return end
@@ -276,6 +278,7 @@ local function step()
 		preview(true)
 	end
 end
+local function dragUpdate() if not pcall(step) then C.cancelStudio() end end
 local function startDrag()
 	if comparing or locked[index] then return end
 	if not draft or A.combat() then return end
@@ -283,26 +286,20 @@ local function startDrag()
 	local sc=UIParent:GetEffectiveScale()
 	if not ok or not finite(x) or not finite(y) or not finite(sc) or sc<=0 then return end
 	local w,h=dim(UIParent)
-	local v=draft[targets[index]] or selected()
+	local v=selected()
 	local vw,vh=viewSize()
 	local left,bottom=bounds(targets[index],vw,vh,v)
 	branch()
 	drag={x=left/vw,y=bottom/vh,mx=x,my=y,w=w*sc,h=h*sc}
-	handle:SetScript("OnUpdate",function() if not pcall(step) then C.cancelStudio() end end)
+	handle:SetScript("OnUpdate",dragUpdate)
 end
 
-function C.studio()
-	if draft then C.cancelStudio();return end
-	local cfg=C.state()
-	if cfg.stock or cfg.safe or A.combat() then print("DunningUI: stock / safe");return end
-	C.close();C.closeDashboard();C.closeExport()
-	if not panel or C.host~=panel then do
-	local f=panel
-	if not f then
-	if starts>=3 then error("studio reload required") end
+-- The heavyweight creation path can be collected after a successful mount.
+local function makePanel()
+ if starts>=3 then error("studio reload required") end
 	starts=starts+1
 	local id=starts==1 and "DunningStudio2" or "DunningStudio2_"..starts
-	f=A.frame("Frame",id,UIParent)
+	local f=A.frame("Frame",id,UIParent)
 	f:Hide();f:SetAllPoints(UIParent);f:SetFrameStrata("DIALOG")
 	f:EnableMouse(true)
 	grid=f:CreateTexture(nil,"ARTWORK")
@@ -341,17 +338,36 @@ function C.studio()
 			if pcall(self.SetPropagateKeyboardInput,self,not action) and action then edit(action) end
 		end)
 	end
-	U.escape(id);panel=f
+	U.escape(id)
 	f:SetScript("OnHide",function(self) C.cancelStudio();U.release(self) end)
-	end
-	U.mount(f,true)
-	U.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r"..C.color().."UI|r   /   STUDIO   |cff95a7b74.3.0|r","GameFontNormal")
-	readout=U.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
-	local function invoke(b,key)
+	return f
+end
+local function invoke(b,key)
 		local op=b.duKey
+  if op=="native" then
+   if A.combat() then return end
+   C.cancelStudio()
+   if not A.restricted(EditModeManagerFrame) and EditModeManagerFrame then A.call("showPanel",EditModeManagerFrame) end
+   return
+  end
 		if key=="RightButton" then op=op=="s-" and "s+" or op=="a-" and "a+" or op end
 		if not pcall(C.edit,op) then C.cancelStudio() end
 	end
+function C.studio()
+	if draft then C.cancelStudio();return end
+	local inactive,_,side=C.state(true)
+ right=side
+	if inactive or A.combat() then print("DunningUI: stock / safe");return end
+	C.close();C.closeDashboard();C.closeExport()
+	if not panel or C.host~=panel then do
+	if not panel then
+  panel=makePanel()
+  makePanel=nil
+ end
+ local f=panel
+ U.mount(f,true)
+	U.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r"..C.color().."UI|r   /   STUDIO   |cff95a7b74.4.2|r","GameFontNormal")
+	readout=U.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
 	local function button(x,y,w,text,action)
 		local b=U.button(x,-y-(y>=37 and 32 or 0),w,text,invoke)
 		b.duKey=action
@@ -359,8 +375,7 @@ function C.studio()
 		return b
 	end
 	for i,name in ipairs(names) do buttons[i]=button(12+(i-1)*106,37,103,name,i) end
-	local native
-	for x,y,w,op,label in ([=[
+		for x,y,w,op,label in ([=[
 450,4,70,dock,이동|Dock
 524,4,98,previous,이전 배치|Previous
 330,37,96,grid,모눈|Grid
@@ -389,14 +404,10 @@ function C.studio()
 		local b=button(tonumber(x),tonumber(y),tonumber(w),t(label),op)
 		if op=="grid" then gridButton=b elseif op=="apply" then U.accent(b,true) elseif op=="snap" then snapButton=b elseif op=="compare" then compareButton=b
 		elseif op=="lock" then lockButton=b elseif op=="spacing" then spacingButton=b
-		elseif op=="native" then native=b end
+		end
 	end
-	native.duAction=function()
-		if A.combat() then return end
-		C.cancelStudio()
-		if not A.restricted(EditModeManagerFrame) and EditModeManagerFrame then A.call("showPanel",EditModeManagerFrame) end
-	end
-	U.label(0,12,t("제작자  아즈샤라 호드 더닝|Created by Dunning (Azshara Horde)"),"GameFontHighlightSmall","BOTTOM")
+	
+ U.label(0,12,t("제작자  아즈샤라 호드 더닝|Created by Dunning (Azshara Horde)"),"GameFontHighlightSmall","BOTTOM")
 	details=U.label(0,35,"","GameFontHighlightSmall","BOTTOM")
 end end
 	local w,h=dim(UIParent)

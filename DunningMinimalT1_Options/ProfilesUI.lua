@@ -2,18 +2,28 @@ local C=DunningMinimalT133Bridge
 if not C then return end
 local U=C.ui
 local A,t,P=C.api,C.t,C.profiles
-local panel,name,data,scope,note,listing,shared,compat
-local rows
-local function frame(id,title,h,old)
-	local f=old or U.dialog(id,570,h)
-	if not old then f:SetScript("OnHide",function(self) if C.host==self then U.release(self);rows=nil end end) end
-	U.mount(f);rows={}
+local panel,name,data,scope,note,listing,shared
+local rows,status
+-- One host with mutually exclusive content and no retained input references.
+local function release(f)
+ U.release(f)
+ f.duView,rows,name,data,scope,note,listing,status=nil
+end
+local function frame(view,title,h)
+ if not panel then
+  panel=U.dialog("DunningProfilePanel",570,h)
+  panel:SetScript("OnHide",release)
+ end
+ local f=panel
+ f:SetSize(570,h)
+ f.duView=view
+ U.mount(f);rows={}
 	U.label(18,-(18),title)
 	U.button(513,-(10),38,"X",C.closeProfiles)
 	U.button(19,-(h-44),115,t("메뉴|Menu"),function() C.command("") end)
 	return f
 end
-local page,status=1
+local page=1
 local function draw()
 	local names={}
 	for n in pairs(P.store(shared) or {}) do
@@ -78,7 +88,7 @@ local function perform(button)
 end
 
 C.listen("ProfilesUI","PLAYER_SPECIALIZATION_CHANGED",function(_,unit)
- if panel and C.host==panel and not A.restricted(unit) and unit=="player" and not A.combat() then draw() end
+ if panel and panel.duView=="profiles" and C.host==panel and not A.restricted(unit) and unit=="player" and not A.combat() then draw() end
 end)
 local function paintCompat()
 	for _,r in ipairs(rows) do
@@ -92,21 +102,18 @@ local function paintCompat()
 end
 
 function C.closeProfiles()
-	if panel then panel:Hide() end
-	if compat then compat:Hide() end
+	if panel and panel.duView then panel:Hide();if panel.duView then release(panel) end end
 end
 function C.profileUI(msg)
 	U.leaveEditors();C.game.close();C.closeProfiles()
 	local f
 	if msg=="profiles" then
-		if not panel or C.host~=panel then do
-	panel=frame("DunningProfilePanel",t("개인 프로필    /    이름 · 새 이름 또는 코드|Personal profiles    /    Name · New name or code"),420,panel)
+		do
+	f=frame("profiles",t("개인 프로필    /    이름 · 새 이름 또는 코드|Personal profiles    /    Name · New name or code"),420)
 	scope=U.button(18,-(53),148,"",perform)
 	name=U.input(186,-53,355);data=U.input(186,-91,355)
  name:SetScript("OnEscapePressed",U.blur);name:SetScript("OnEnterPressed",U.blur)
-	
-	
-	
+
 	local i=0
 	for op,label in ("save,새로 저장|Save new;apply,적용|Apply;copy,복사|Copy;rename,이름 변경|Rename;backup,직전 복구|Restore last;export,내보내기|Export;import,가져오기|Import;link,연결+적용|Link + apply;unbind,연결 해제|Unbind;delete,삭제|Delete;"):gmatch("(%w+),([^;]+);") do
 		U.button(18+i%5*107,-(134+math.floor(i/5)*34),104,t(label),perform).duKey=op
@@ -120,11 +127,11 @@ function C.profileUI(msg)
  listing=U.button(466,-324,84,">",perform);listing.duKey=1
  note=U.label(154,-380,"")
  if note.SetWidth then note:SetWidth(396);note:SetHeight(32) end
-end end
-		f=panel;draw()
+end
+  draw()
 	else
-		if not compat or C.host~=compat then do
-	compat=frame("DunningCompatPanel",t("애드온 호환성|Compatibility"),400,compat)
+		do
+	f=frame("compat",t("애드온 호환성|Compatibility"),400)
 	local function toggle(b)
    local k=b.action
    if (k=="repair" or k=="sell") and P.db then
@@ -150,8 +157,8 @@ end end
 		report[i]=(i==3 and "\n\n" or "")..id.."  "..(A.loaded(id)==true and "ON" or "-")
 	end
 	U.label(20,-313,table.concat(report,"    "))
-end end
-		f=compat;paintCompat()
+end
+  paintCompat()
 	end
 	U.fit(f,590,440)
 	f:Show()

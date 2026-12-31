@@ -4,7 +4,7 @@ from pathlib import Path
 
 root=Path("DunningMinimalT1")
 out=Path("out")
-package="DunningUI_Season4_4.3.0.zip"
+package="DunningUI_Season4_4.4.2.zip"
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 def tables():
@@ -121,6 +121,9 @@ def packed():
     b=source.index("-- END UNPACKED STAGING")
     staging=source[a:b].split("local function stageModule()\n",1)[1].removesuffix("end\n")
     ui[loader]=source[:a]+source[b:].replace(" stageModule()","")
+    core=(root/"Core.lua").read_text("utf8")
+    listener=core[core.index("function C.listen("):core.index("local function dispatch(")]
+    require(listener.replace("function C.listen(","local function listen(") in staging,"listener implementations diverged")
     result={}
     for rootdir in sorted(Path(".").glob("DunningMinimalT1*")):
         if not rootdir.is_dir(): continue
@@ -155,12 +158,33 @@ def packed():
             chunks.extend([b"do\n",part,b"\nend\n"])
             if f==root/"API.lua":chunks.append(b"local A=C.api\n")
         result[target]=b"".join(chunks)
-        if rootdir!=root:result[target]=payload(loader,staging)+result[target]
+        if rootdir!=root:
+            stage=staging
+            sources="\n".join(f.read_text("utf8") for f in files)
+            if not re.search(r"\b(?:listen|register)\b",sources):
+                i=stage.index(" local callbacks,")
+                j=stage.index(" if not C.vendorBlock",i)
+                stage=stage[:i]+stage[j:]
+                i=stage.index("C.installing=true")
+                j=stage.index("C.installing=nil",i)+len("C.installing=nil")
+                stage=stage[:i]+stage[j:]
+            if rootdir.name.split("_")[-1] not in ("Utility","Shared","Bags"):
+                stage=stage[:stage.index(" if not C.vendorBlock")]+stage[stage.index(" staged.finishLoad="):]
+            result[target]=payload(loader,stage)+result[target]
         if rootdir.name=="DunningMinimalT1_Shared":result[target]=ui[None].encode()+result[target]
     for f in [root/"Icon.tga",root/"README.txt",Path("DunningMinimalT1_Studio/Grid.tga")]:
         result[f]=f.read_bytes()
     return result
 def buildzip(path):
+    path=Path(path)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        candidate=Path(tmp)/path.name
+        _writezip(candidate)
+        with zipfile.ZipFile(candidate) as z:
+            require(z.testzip() is None,"archive CRC error")
+        candidate.replace(path)
+
+def _writezip(path):
     with zipfile.ZipFile(path,"w") as z:
         for f,data in sorted(packed().items()):
             info=zipfile.ZipInfo(f.as_posix(),(2026,1,1,0,0,0))

@@ -1,7 +1,7 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
 local A=C.api
-local U={poolVersion=5}
+local U={poolVersion=8}
 C.ui=U
 -- One movable content layer. Only our non-protected dialogs borrow these widgets.
 local stage,bg,edge
@@ -37,11 +37,11 @@ function U.release(f)
   if b.caption then b.caption=nil end
   if b.lang then b.lang=nil end
   if b.duKey then b.duKey=nil end
-  if b.duOn then b.duOn=false end
-  
+  if b.duFace then b.duOn,b.duPaint=nil,nil end
+
   b.duAction=nil;b:Hide();b:ClearAllPoints()
 		if b.duTip then if GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(b) then GameTooltip:Hide() end;b.duTip=nil;if not b.duFace then b:SetScript("OnEnter",nil);b:SetScript("OnLeave",nil) end end
-		
+
   b:SetText("")
 	end
 	for i=1,nl do
@@ -55,6 +55,13 @@ function U.release(f)
 	nb,nl,ni=0,0,0
 end
 -- One owner for transient control references. Never retain the last screen's map.
+local function createStage(parent)
+ local f=assert(A.frame("Frame",nil,parent))
+ f:Hide()
+ bg=f:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints()
+ edge=f:CreateTexture(nil,"BORDER");edge:SetPoint("TOPLEFT");edge:SetPoint("TOPRIGHT");edge:SetHeight(2)
+ stage=f
+end
 function U.mount(f,bar)
 	if C.host then
 		local old=C.host
@@ -62,13 +69,8 @@ function U.mount(f,bar)
 		U.release(old)
 	end
 	local parent=f
-	if not stage then
-		stage=A.frame("Frame",nil,parent);stage:Hide()
-		bg=stage:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints()
-  edge=stage:CreateTexture(nil,"BORDER");edge:SetPoint("TOPLEFT");edge:SetPoint("TOPRIGHT");edge:SetHeight(2)
-
-	end
-	stage:ClearAllPoints()
+	if not stage then createStage(parent);createStage=nil end
+ stage:ClearAllPoints()
 	if stage.SetParent then stage:SetParent(parent) end
 	if stage.SetFrameLevel and parent.GetFrameLevel then stage:SetFrameLevel(parent:GetFrameLevel()+1) end
 	stage:EnableMouse(not not bar)
@@ -86,7 +88,8 @@ end
 function U.accent(b,on,over)
 	if not b.duFace then return end
 	local p=U.palette[U.swatch or C.themeName():lower()]
- b.duOn=on
+ if not over and b.duOn==on and b.duPaint==p then return end
+ b.duPaint,b.duOn=not over and p or nil,on
  if on then
 		b.duFace:SetColorTexture(p[5],p[6],p[7],over and .82 or 1)
 		b.duText:SetTextColor(.04,.06,.07)
@@ -160,7 +163,7 @@ local palette={
 U.palette=palette
 function U.repaint()
 	if not bg then return end
- 
+
 	local p=palette[U.swatch or C.themeName():lower()]
 	edge:SetColorTexture(p[5],p[6],p[7],1)
  bg:SetColorTexture(p[1],p[2],p[3],p[4])
@@ -231,6 +234,5 @@ function C.setTheme(id)
 	pcall(C.hudView,true)
 	if C.menuTheme then C.menuTheme() end
 end
-
 
 function U.poolStats() return string.format("pool buttons=%d labels=%d inputs=%d",#buttons,#labels,#inputs) end

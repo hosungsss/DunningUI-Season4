@@ -47,7 +47,7 @@ for i=1,30 do
  cmd("game");assert(ns.host==DunningGamePanel1)
  ns.game.search("auto");ns.game.close();assert(not ns.host)
  for _,o in ipairs(items) do assert(not o.duAction and not o.OnTextChanged) end
- cmd("profiles");assert(ns.host==DunningProfilePanel);cmd("compat");assert(ns.host==DunningCompatPanel)
+ cmd("profiles");assert(ns.host==DunningProfilePanel);cmd("compat");assert(ns.host==DunningProfilePanel and ns.host.duView=='compat')
  cmd("studio");assert(ns.host==DunningStudio2);ns.edit("cancel");assert(not ns.host)
  cmd("diag");assert(ns.liveHealth);tick();ns.closeDashboard();assert(not ns.liveHealth and not ns.host)
 end

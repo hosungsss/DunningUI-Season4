@@ -7,7 +7,7 @@ local cancelFailed=false
 local function stop()
 	C.resetLoad()
 	if C.game.armed() then C.game.stop() end
-	
+
 	rendered,lastFPS,lastMS,lastBags,lastColor=nil,nil,nil,nil,nil
 	if label then pcall(label.Hide,label) end
 	if timer then
@@ -71,7 +71,7 @@ C.register("Display",function(cfg,m)
 	local anchor=cfg.right and "BOTTOMRIGHT" or "BOTTOMLEFT"
 	C.bind("hud",label,UIParent,anchor,options.right and -18 or 18,12)
 	if draw(false) and not timer then
-		
+
 		timer=C.shared("Display",tick)
 	end
 end,stop)

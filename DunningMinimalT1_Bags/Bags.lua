@@ -17,5 +17,4 @@ function C.bags()
 	return freeText
 end
 
-
 C.bagsReady=true

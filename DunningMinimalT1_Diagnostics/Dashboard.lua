@@ -6,12 +6,12 @@ local box,lines,safe,ready,summary,fpsLabel
 local first,last,mean,count,lastPerf,pulse,trend,peak
 local num=C.metrics.num
 local breakdown,impact,previousCount
-local parts,modules,overlap,samples
+local parts,modules,overlap,samples,view
 local function resetDashboard()
- C.pauseRAM=true
+
  C.liveHealth,C.memoryAlert=nil,nil
  breakdown,impact,previousCount,first,last,mean,count,lastPerf,peak,trend,pulse=nil
- parts,modules,overlap,samples=nil
+ parts,modules,overlap,samples,view=nil
  U.release(box)
 end
 function C.closeDashboard()
@@ -19,8 +19,8 @@ function C.closeDashboard()
  if box and pcall(box.Hide,box) and C.host==box then resetDashboard() end
 end
 local function paint(live)
- if not parts then parts,modules,overlap,samples={},{},{},{} end
-	local cfg,faults=C.state()
+ if not parts then parts,modules,overlap,samples,view={},{},{},{},{} end
+	local cfg,faults=C.state(view)
 	local state=cfg.stock and "STOCK" or cfg.safe and "SAFE" or (faults.Display and "ERROR" or "OK")
 	if state=="OK" and cfg.hud then
 		for k in ("fps latency bags"):gmatch("%S+") do
@@ -69,7 +69,7 @@ local function paint(live)
 		impact=A.impact(true,true)
 	end
 	local tint=state=="OK" and C.color() or state=="ERROR" and "|cffff647c" or "|cffffbf69"
-	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 5.5")
+	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 6.1")
 	fpsLabel:SetText((f and math.floor(f) or "-").." FPS                     "..(num(world) or "-").." ms                     "..C.color()..C.autoStatus().."|r")
 	local i,count=0,0
 	for k,flag in ("Display hud Coordinates coords Gryphons gryphon Windows move Vendor vendor Links url"):gmatch("(%a+) (%a+)") do
@@ -85,7 +85,7 @@ local function paint(live)
 		table.concat(modules,"   ",1,3),
 		table.concat(modules,"   ",4,6),
 		C.runtimeStatus(),
-		"Core 5.5   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
+		"Core 6.1   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
 		"Overlap   "..(count>0 and table.concat(overlap," / ",1,count) or "-"),
 		t("정상 설정 사본    |Snapshot    ")..(C.snapshot() and "OK" or "–").."    "..C.latest()
 	},"\n\n"))
@@ -100,7 +100,7 @@ function C.dashboard()
 		box:SetScript("OnHide",resetDashboard)
 	end
 	U.mount(box)
-	U.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.3.0|Health 4.3.0"),"GameFontNormalLarge")
+	U.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.4.2|Health 4.4.2"),"GameFontNormalLarge")
 	summary=U.label(22,-51)
 	fpsLabel=U.label(22,-81,"","GameFontNormalLarge")
 	lines=U.label(22,-127,"","GameFontHighlightSmall")

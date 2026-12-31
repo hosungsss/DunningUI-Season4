@@ -2,14 +2,20 @@ local C=DunningMinimalT133Bridge
 if not C then return end
 local U=C.ui
 local A=C.api
+-- Five valid full-load samples. Only allocate the sorted copy on report.
+function C.trackRAM(r,n)
+ local w=r.window or {}
+ if #w==5 then table.remove(w,1) end
+ w[#w+1]=n;r.window=w
+end
 local enabled=false
 local samples={}
 local field
 function C.run(key,fn,...)
 	if not enabled then return pcall(fn,...) end
-	local start=C.api.now()
+	local start=A.now()
 	local ok,result=pcall(fn,...)
-	local finish=C.api.now()
+	local finish=A.now()
 	if start and finish and finish>=start then
 		local s=samples[key] or {0,0,0}
 		local dt=finish-start
@@ -28,15 +34,15 @@ local function timings()
 end
 function C.summary()
 	local cfg,faults=C.state()
-	C.pauseRAM=nil
- local rows={"DunningUI Season 4 4.3.0",C.api.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+
+ local rows={"DunningUI Season 4 4.4.2",A.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for k in ("Display Menu Vendor Gryphons Windows Coordinates Links DeleteText"):gmatch("%S+") do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
 	for k in ("fps latency"):gmatch("%S+") do rows[#rows+1]=k.."="..C.metric(k,cfg) end
 	rows[#rows+1]=C.counts()
 	rows[#rows+1]=C.runtimeStatus()
-	rows[#rows+1]=C.api.perf()
+	rows[#rows+1]=A.perf()
  rows[#rows+1]=A.policy(rows[2])
  rows[#rows+1]=A.summary()
  if C.vendorStatus then rows[#rows+1]=C.vendorStatus().." DELETE_TEXT="..C.deleteStatus() end
@@ -44,27 +50,40 @@ local L=C.metrics
  local b=C.bench
  if b and L.total and L.loaded==8 then
  local n=L.total
- 
+
  b.full=b.full or n
  rows[#rows+1]=string.format("base %d/8 %.2f KB load %s repeat %+.2f KB peak(sampled) %.2f KB",b.count,b.start,b.count<8 and string.format("%+.2f KB",b.full-b.start) or "N/A",n-b.full,b.peak)
 end
  if L.total then
   local r=C.watch
-  if r and r.count==L.loaded and not C.stale then
-   rows[#rows+1]=string.format("AUTO n=%d first=%.1f last=%.1f peak=%.1f KB",r.samples,r.first,r.last,r.peak)
-  else r=nil;rows[#rows+1]=C.stale and "AUTO unavailable" or "AUTO pending" end
+  if r and r.mask==L.mask and not C.stale then
+   rows[#rows+1]=string.format("AUTO n=%d first=%.1f last=%.1f peak=%.1f KB min=%.1f KB",r.samples,r.first,r.last,r.peak,r.low or r.first)
+   local w=r.window
+   if w and #w==5 then
+    local a={w[1],w[2],w[3],w[4],w[5]}
+    table.sort(a)
+    rows[#rows+1]=string.format("last5 median=%.1f spread=%.1f KB %s",a[3],a[5]-a[1],a[5]<=750 and "5/5 <=750" or "over")
+   end
+  else
+   rows[#rows+1]=C.stale and "AUTO unavailable (retry)" or "AUTO pending "..(r and "modules changed" or "first sample")..(C.nativeRAM and " / 60s" or C.clockStopped() and " / no timer" or " / HUD timer")
+   r=nil
+  end
+  rows[#rows+1]=string.format("RAM mask=%d %s",L.mask,L.loaded==8 and (L.total<=750 and "within 750 KB" or "over 750 KB") or "partial")
   for i,id in ipairs(A.ids) do
    local v=L.ram[i]
    rows[#rows+1]=id.." "..(v and string.format("%.2f KB",v) or "OFF")..(v and r and r[i+8] and string.format(" (%+.2f)",v-r[i+8]) or "")
   end
-  if C.beforeCount==L.loaded then rows[#rows+1]=string.format("vs last pre-restart sample %+.1f KB",L.total-C.beforeRestart) end
+  if C.beforeMask and not C.stale and C.beforeMask==L.mask then rows[#rows+1]=string.format("vs last pre-restart sample %+.1f KB",L.total-C.beforeRestart) end
  end
  if C.minFPS then rows[#rows+1]="combat HUD min FPS (session) "..C.minFPS end
+ local h=DunningMinimalT1History.ram431
+ if h and #h>0 then rows[#rows+1]="sessions n/avgKB/maxKB/fights/minFPS(0=NA)/errors(total) "..table.concat(h,",") end
+ if C.lastVendor then rows[#rows+1]=C.lastVendor end
  if U.poolStats then rows[#rows+1]=U.poolStats() end
 
 	rows[#rows+1]=timings()
  if C.loginMs then rows[#rows+1]=string.format("PLAYER_LOGIN %.3f ms",C.loginMs) end
-	for _,v in ipairs(C.api.impact(true)) do rows[#rows+1]=v end
+	for _,v in ipairs(A.impact(true)) do rows[#rows+1]=v end
 	return table.concat(rows," ; ")
 end
 function C.closeExport()
@@ -77,7 +96,7 @@ function C.tools(msg)
  if msg=="combat report" and not C.lastCombat then print("DunningUI: /dmin combat");return end
 	if msg=="profile" then
 		if not enabled then
-			if not C.api.now() then print("Minimal: timing N/A");return end
+			if not A.now() then print("Minimal: timing N/A");return end
 			samples={}
 		end
 		enabled=not enabled
@@ -104,7 +123,7 @@ function C.tools(msg)
   print(C.disclosure)
   ticket="https://github.com/hosungsss/DunningUI-Season4/issues/new?title="..ticket.."&body="..ticket
  end
- local text=msg=="combat report" and C.lastCombat or ticket or msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and C.api.snapshot() or C.summary()
+ local text=msg=="combat report" and C.lastCombat or ticket or msg=="github" and "https://github.com/hosungsss/DunningUI-Season4" or msg=="links" and C.lastURL() or msg=="snapshot" and A.snapshot() or C.summary()
 	if field.SetWidth then field:SetWidth(msg=="github" and 530 or 360) end
  field:SetText(text);field:Show();field:SetFocus();field:HighlightText()
 	print(msg=="github" and C.t("GitHub 주소 복사 Ctrl+C · 닫기 Esc|Copy GitHub URL with Ctrl+C · Esc to close") or "DunningUI: Ctrl+C / Esc")
@@ -112,7 +131,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 4.3.0",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 4.4.2",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for k in ("fps latency"):gmatch("%S+") do
 		local v,e=A.read(k)
@@ -123,9 +142,6 @@ function C.checkClient()
 	if C.utilityReady then C.featureCommand("conflicts") end
 	print(C.t("상점 작업과 보호 프레임은 검사하지 않습니다.|Vendor actions and protected frames are untested."))
 end
-
-
-
 
 -- One opt-in encounter. Only the final aggregate survives.
 local sampler
@@ -170,20 +186,21 @@ function C.capture(action)
  elseif action=="start" then
   if p.active then return end
   p.active=true;p.events=0;p.ticks=0
-  p.cpu,p.count=cpu()
+  p.cpu,p.count,p.mask=cpu()
   if not pcall(sampler.SetScript,sampler,"OnUpdate",sample) then C.probe=nil end
  elseif action=="cancel" or p.active then
   C.probe=nil
   sampler:SetScript("OnUpdate",nil)
-  if action=="cancel" or p.frames==0 then return end
+  if action=="cancel" or p.frames==0 or not (p.seconds>0) then return end
   local cost="N/A"
   if p.cpu and not A.combat() then
-   local n,count=cpu()
-   if n and count==p.count and n>=p.cpu then
+   local n,count,mask=cpu()
+   if n and mask==p.mask and count==p.count and n>=p.cpu then
     cost=string.format("%.3f ms/s (%d/8)",(n-p.cpu)/p.seconds,count)
    end
   end
-  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d avgFPS=%.1f",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100,p.frames/p.seconds).." v4.3.0"
+  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d avgFPS=%.1f",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100,p.frames/p.seconds).." v4.4.2"
+  C.lastCombat=C.lastCombat..string.format(" events/s=%.1f ticks/s=%.2f",p.events/p.seconds,p.ticks/p.seconds)
   print(C.lastCombat)
  end
 end

@@ -48,8 +48,7 @@ end
 function C.protect()
 	if not protect or A.combat() then return end
 	protect=false
-	local cfg=C.state()
-	if not cfg.safe and not cfg.stock then
+	if not C.state(true) then
 		C.note("SAFETY");C.change("safe")
 		print(C.t("두 표시 모듈 격리. 안전 모드 /dmin diag|Both displays isolated. Safe mode /dmin diag"))
 	end

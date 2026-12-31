@@ -1,4 +1,5 @@
 local _,C=...
+local A=C.api
 -- One shared 3 s clock. No new timers per failure.
 local pending
 function C.incident(k,why)
@@ -8,11 +9,10 @@ function C.incident(k,why)
   if C.problem==id then return end
   C.problem=id;pending=true
  end
- if pending and not C.api.combat() then
+ if pending and not A.combat() then
   pending=nil;print("DunningUI",C.bugLabel,"/dmin bug")
  end
 end
-
 
 local function reset(s)
 	s[2],s[3],s[4],s[5],s[6],s[7]=0,0,0,"READY",nil,nil
@@ -22,7 +22,7 @@ local states={fps={0,0,0,0,"READY"},latency={0,0,0,0,"READY"}}
 local function read(key,s,tick,reader)
 	if s[5]~="OK" then
  if s[5]=="OPEN" then return end
-	if (s[8] or s[2]>0) and (C.fighting or C.api.combat()) then return end
+	if (s[8] or s[2]>0) and (C.fighting or A.combat()) then return end
  if s[2]>0 then
 		if not tick then return end
 		s[2]=s[2]-1
@@ -33,7 +33,7 @@ local function read(key,s,tick,reader)
 	if reader then
 		local ok,result,why=pcall(reader)
 		if ok and result then value=result else reason=ok and why or "ERROR" end
-	else value,reason=C.api.read(key) end
+	else value,reason=A.read(key) end
 	if value then
 		if s[5]=="OK" then return value end
   if s[6] then C.trace(key,"RESUMED") end
@@ -53,7 +53,7 @@ local function read(key,s,tick,reader)
 	s[3]=s[3]+1
 	if s[3]==2 then C.trace(key,"UNSTABLE") end
 	if s[3]>=4 then
-  s[7]=C.api.resolve(key);s[8]=true
+  s[7]=A.resolve(key);s[8]=true
  end
 	if s[3]~=2 and s[6]~=reason then C.trace(key,reason) end
 	s[6]=reason
@@ -83,11 +83,11 @@ local function reviewAPI()
  for k,s in pairs(states) do
   if s[5]=="OPEN" then
    if not cfg then
-    if not C.api.bootstrap() or C.api.combat() then return end
+    if not A.bootstrap() or A.combat() then return end
     cfg,faults=C.state()
     if cfg.safe or cfg.stock or not cfg.hud or faults.Display then return end
    end
-   local fn=C.api.resolve(k)
+   local fn=A.resolve(k)
    if cfg[k] and fn and fn~=s[7] and (s[9] or 0)<3 then
     reset(s);s[9]=(s[9] or 0)+1;found=true
    end

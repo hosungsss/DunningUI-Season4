@@ -25,7 +25,7 @@ for key,v in pairs(registry) do
 end
 cold=table.concat(cold).."|"
 local function binding(key)
- 
+
  if type(key)~="string" or not key:match("^%a+$") then return end
  local _,i=cold:find("|"..key..":",1,true)
  if i then
@@ -42,7 +42,7 @@ end
 local function resolve(key)
 	local paths,alt=binding(key)
 	if not paths then return nil,"MISSING" end
-	
+
 	for i=1,alt and 2 or 1 do
 		local path=i==1 and paths or alt
 		local ok,fn=pcall(lookup,path)
@@ -138,7 +138,7 @@ end
 function A.baseline(old,store)
 	local keys,codes,prior={},{},{}
 	for k in cold:gmatch("|(%a+):") do keys[#keys+1]=k end
-	
+
  table.sort(keys)
  -- Preserve the previous compact inventory when inserting junkCount.
  if type(old)=="string" and old:sub(1,4)=="A29:" and #old==3+#keys then

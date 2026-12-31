@@ -22,7 +22,7 @@ do
  local function register(name,a,b) modules[#modules+1]={name,a,b} end
  local function listen(name,event,fn)
 	local list=callbacks[event]
-	if not callbacks[event] and not pcall(events.RegisterEvent,events,event) then
+	if not list and not pcall(events.RegisterEvent,events,event) then
 		if name=="Vendor" then faults[name]=true;blocked[name]=true end
 		print("Minimal: unavailable event",name,event)
 		return
@@ -50,7 +50,7 @@ end
 		end
 	end
 	staged.register=queue(register);staged.listen=queue(listen)
-	
+
  if not C.vendorBlock then
   local C=bridge
 -- Overrides apply only to the exact set acknowledged by the player.
@@ -108,8 +108,8 @@ end
 function A.measure(key,values)
  local read=A.resolve(key);if not read then return end
  local ok,v=A.call(key.."Update")
- if not ok or A.restricted(v) or v==false then return end
- local sum,count=0,0
+ if not ok or A.restricted(v) or (v~=nil and v~=true) then return end
+ local sum,count,mask=0,0,0
  for i,id in ipairs(A.ids) do
   local kind=id:lower()
   local pkg=packages[kind] or "DunningMinimalT1"
@@ -122,11 +122,11 @@ function A.measure(key,values)
   if active then
    ok,n=pcall(read,pkg)
    if not ok or A.restricted(n) or type(n)~="number" or not (n>=0 and n<10000000) then return end
-   sum=sum+n;count=count+1
+   sum=sum+n;count=count+1;mask=mask+2^(i-1)
   end
   if values then values[i]=n end
  end
- return sum,count
+ return sum,count,mask
 end
 function C.options(kind)
 	kind=kind or "options"

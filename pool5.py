@@ -26,7 +26,7 @@ end
 over=true
 function turn()
  cmd('game')
- assert(ns.ui.poolVersion==5)
+ assert(ns.ui.poolVersion==8)
  local row
  for _,b in ipairs(items) do if b.duTip then row=b end end
  assert(row)

@@ -68,9 +68,9 @@ combat=true;fire('PLAYER_SPECIALIZATION_CHANGED','player');assert(DunningMinimal
 combat=false;fire('PLAYER_REGEN_ENABLED');assert(not DunningMinimalT1DB.right and ns.themeName()=='Modern')
 assert(p.action('backup','',false) and DunningMinimalT1DB.right)
 assert(not DunningMinimalT1DB.sell and not DunningMinimalT1DB.repair and not DunningMinimalT1DB.url)
-cmd('profiles');assert(DunningProfilePanel.shown)
-cmd('compat');assert(DunningCompatPanel.shown and not DunningProfilePanel.shown)
-combat=true;fire('PLAYER_REGEN_DISABLED');assert(not DunningCompatPanel.shown)
+cmd('profiles');assert(DunningProfilePanel.shown and DunningProfilePanel.duView=='profiles')
+cmd('compat');assert(DunningProfilePanel.shown and DunningProfilePanel.duView=="compat")
+combat=true;fire('PLAYER_REGEN_DISABLED');assert(not DunningProfilePanel.shown and not DunningProfilePanel.duView)
 """)
 test("assert(not p.action('save','test',false) and DunningLocal24T1.version==99)","DunningLocal24T1={version=99}")
 test("""
@@ -82,7 +82,7 @@ assert(#p.db.recent==1 and vals.Sound_MasterVolume=='0.1')
 press('Recent');cmd('diag');assert(DunningMinimalT1Health.shown)
 UpdateAddOnMemoryUsage=function() end;local n=0;GetAddOnMemoryUsage=function() n=n+1;return 42 end
 for i=1,30 do tick() end;assert(n>0)
-DunningMinimalT1Health:Hide();local last=n;for i=1,30 do tick() end;assert(n==last and timers==1)
+DunningMinimalT1Health:Hide();local last=n;for i=1,30 do tick() end;assert(n>last and n-last<=16 and timers==1)
 cmd('studio');ns.edit('spacing');ns.edit('spread');ns.edit('fit');ns.edit('apply')
 local view=DunningMinimalT1Layouts.views['1920x1080']
 assert(view.hud.x==.25 and view.mini.x==.5 and view.world.x==.75)

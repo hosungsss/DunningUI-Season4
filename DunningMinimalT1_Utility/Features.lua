@@ -1,9 +1,11 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
 local A,groups=C.api,C.api.groups
-local function numeric(v)
-	return not A.restricted(v) and type(v)=="number" and v==v and v>=0 and v<math.huge
+local function finite(v)
+ return not A.restricted(v) and type(v)=="number" and math.abs(v)<math.huge
 end
+C.windowNumber=finite
+
 local caps,enabled,pending={},false,false
 local function valid(o)
 	return not A.restricted(o) and o and not (o.IsForbidden and o:IsForbidden())
@@ -21,7 +23,7 @@ local function hide(o)
 	end
 	if s.busy then return end
 	local a=o:GetAlpha()
-	if not numeric(a) or a==0 then return end
+	if not finite(a) or a<=0 then return end
 	if not s.old then s.old=a end
 	s.busy=true
 	local ok=pcall(o.SetAlpha,o,0)
@@ -37,7 +39,7 @@ local function showCaps()
 			local ok,usable=pcall(valid,o)
 			local read,current=false,nil
    if ok and usable then read,current=pcall(o.GetAlpha,o) end
-   if read and numeric(current) and (current~=0 or pcall(o.SetAlpha,o,s.old)) then s.old=nil
+   if read and finite(current) and current>=0 and (current~=0 or pcall(o.SetAlpha,o,s.old)) then s.old=nil
 			else pending=true end
 		end
 	end
@@ -99,7 +101,7 @@ local function clear()
 	if mini then pcall(mini.Hide,mini) end
 end
 local function stop()
-	
+
 	clear()
 	if clock then
 		local old=clock;clock=nil
@@ -110,7 +112,7 @@ local function xy(pos) return pos:GetXY() end
 local function drawMap(tick)
 	if A.combat() then clear();return end
 	local ok,id=A.call("map","player")
-	if not ok or not numeric(id) then clear();return false end
+	if not ok or not finite(id) or id<0 then clear();return false end
 	if tick and C.deferMap() and id==lastMap and mini and valid(Minimap) then
 		local m=WorldMapFrame
 		if not valid(m) or not m:IsShown() then
@@ -122,7 +124,7 @@ local function drawMap(tick)
 	if not found or A.restricted(pos) or (type(pos)~="table" and type(pos)~="userdata") then clear();return false end
 	local read,x,y=pcall(xy,pos)
 	if not read then clear();return false end
-	if not numeric(x) or not numeric(y) or x>1 or y>1 then clear();return false end
+	if not finite(x) or not finite(y) or x<0 or y<0 or x>1 or y>1 then clear();return false end
 	lastMap=id
 	if x~=lastX or y~=lastY then
 		label=string.format("%.1f, %.1f",x*100,y*100)
@@ -162,7 +164,7 @@ local function mapApply(cfg,m)
 	if broken then error("clock") end
 	drawMap()
 	if not clock then
-		
+
 		clock=C.shared("Coordinates",function()
 			if clock then
 				local ok,valid=C.run("Coordinates",drawMap,true)
@@ -186,5 +188,4 @@ function C.restoreCaps()
 	if not wanted and pending then showCaps() end
 	return not pending
 end
-
 

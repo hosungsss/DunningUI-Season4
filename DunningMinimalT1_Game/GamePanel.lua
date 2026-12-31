@@ -70,7 +70,7 @@ local function draw(msg)
 	end
 	local pages=math.max(1,math.ceil(#filter/size))
 	page=math.min(math.max(1,page),pages)
-	pageText:SetText("DUNNING   /   "..t("게임 설정|Game settings").."   4.3.0     "..page.." / "..pages)
+	pageText:SetText("DUNNING   /   "..t("게임 설정|Game settings").."   4.4.2     "..page.." / "..pages)
 	mode:SetText(advanced and t("고급|Advanced") or t("기본|Basic"))
 	auto:SetText(t("던전 그림자 자동 |Instance shadows ")..(G.armed() and "ON" or "OFF"))
 	review:SetText(preview and t("전체 보기|Show all") or t("변경 보기|Review"))
@@ -82,7 +82,7 @@ local function draw(msg)
 		local entry=history and d
 		if entry then d=G.by[entry.key] end
 		row[3],row[4],row[5]=d,nil,nil;row[2]:SetShown(d~=nil)
-		
+
 		if d then
 			local k=d.key
 			local now,why,db,r=G.read(k)
@@ -121,7 +121,7 @@ end
 function G.close()
 	G.clear()
 	reset()
-	if panel and panel:IsShown() then panel:Hide();U.release(panel);G.trim() end
+	if panel and panel:IsShown() then panel:Hide();U.release(panel);if rows then G.trim() end end
 end
 local function native(button)
 	local edit=button.duKey
@@ -142,8 +142,8 @@ end
 function G.open()
 	if A.combat() then return end
 	if panel and panel:IsShown() then draw();return end
-	local cfg=C.state()
-	if cfg.safe or cfg.stock then print("DunningUI: stock / safe");return end
+	local inactive,_,side,advancedSetting=C.state(true)
+	if inactive then print("DunningUI: stock / safe");return end
 	U.leaveEditors()
 	if not panel or C.host~=panel then do
 	local f=panel
@@ -232,7 +232,7 @@ function G.open()
   presets[i].duKey="preset"
 	end
 	U.button(530,-87,154,"1 / 4   >",switch).duKey="next"
-	
+
 	minus=U.button(483,-126,36,"-",switch)
 	plus=U.button(522,-126,36,"+",switch)
 	restore=U.button(564,-126,119,"",switch)
@@ -258,9 +258,9 @@ function G.open()
 		line:EnableMouse(true);U.showTip=hover
   if not line.duFace then line:SetScript("OnEnter",hover);line:SetScript("OnLeave",leave) end
 	end
-	
+
 	U.button(18,-396,74,"<",switch).duKey=-1
-	
+
 	U.button(99,-396,74,">",switch).duKey=1
 	review=U.button(185,-396,123,"",switch)
 	U.button(315,-396,142,t("전체 원복 검토|Review restore"),switch).duKey="preset"
@@ -276,8 +276,10 @@ function G.open()
 	panel=f
 end end
 	U.fit(panel,722,605)
-	history=false;favOnly=false;advanced=cfg.advanced;preview=false;page=1;query="";reset();G.clear()
+	history=false;favOnly=false;advanced=advancedSetting;preview=false;page=1;query="";reset();G.clear()
 	search:SetText("");draw();panel:Show()
 end
 
 C.gameReady=not not (C.game.open and C.game.close and C.game.armed and C.game.stop and C.game.sync)
+
+C.listen("Game","PLAYER_REGEN_DISABLED",G.close)

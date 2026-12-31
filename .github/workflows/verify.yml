@@ -16,18 +16,35 @@ jobs:
       - run: 'python -m pip install --only-binary=:all: lupa==2.8'
       - run: python -B offline.py verify.py
       - run: python -B offline.py test_triage38.py
-      - run: python -B offline.py ci37.py
+      - run: python -B offline.py ci37.py --api-only
+      - run: python -B offline.py checks431.py out/DunningUI_Season4_4.4.2.zip
+      - run: python -B offline.py checks440.py out/DunningUI_Season4_4.4.2.zip
+      - run: python -B offline.py checks441.py out/DunningUI_Season4_4.4.2.zip
       - name: Compare simulated combat cost with Alpha 4.0
-        run: python -B offline.py perf41.py dist/DunningUI_Season4_Alpha4_0.zip out/DunningUI_Season4_4.3.0.zip
+        run: python -B offline.py perf41.py dist/DunningUI_Season4_Alpha4_0.zip out/DunningUI_Season4_4.4.2.zip
       - run: cd dist && sha256sum -c SHA256SUMS
       - name: Compare packaged contents
         run: |
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          p = Path("dist/DunningUI_Season4_4.3.0.zip")
+          p = Path("dist/DunningUI_Season4_4.4.2.zip")
           with ZipFile(p) as a, ZipFile(Path("out") / p.name) as b:
               assert not a.testzip() and sorted(a.namelist()) == sorted(b.namelist())
               for n in a.namelist():
                   assert a.read(n) == b.read(n), n
           PY
+
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: lupa==2.8'
+      - run: python -B offline.py build432.py
+      - run: python -B offline.py ci37.py --memory-only

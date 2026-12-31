@@ -1,5 +1,6 @@
 local C=DunningMinimalT133Bridge
 if not C then return end
+local A=C.api
 local U=C.ui
 local panel,options,status
 local controls
@@ -37,7 +38,6 @@ function C.menuTheme()
 end
 local L=C.labels
 
-
 local credits="\n\n"..t("아즈샤라 호드 더닝   ·   Google 검색  더닝UI   ·   /dmin report|Dunning, Azshara Horde   ·   Google  더닝UI   ·   /dmin report")
 function C.close() if panel then pcall(panel.Hide,panel);C.previewHUD=nil end end
 function C.loadButton()
@@ -74,7 +74,7 @@ local function render()
 	end
 	C.menuTheme()
  local tone=C.color()
- status:SetText("|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:22:22|t  DUNNING"..tone.."UI|r   |cff95a7b7 4.3.0|r   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or C.autoStatus()))
+ status:SetText("|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:22:22|t  DUNNING"..tone.."UI|r   |cff95a7b7 4.4.2|r   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or C.autoStatus()))
  controls.reset:SetText(L.reset)
  if page==5 then do
  if not draftLook then editLook() end
@@ -149,8 +149,8 @@ local function invokeControl(b,mouse)
 			local key=b.duKey
    if key=="gryphon" and C.hybrid then C.openStyles();return end
    if key=="native" then
-    if not C.api.restricted(EditModeManagerFrame) and EditModeManagerFrame then
-     C.close();C.api.call("showPanel",EditModeManagerFrame)
+    if not A.restricted(EditModeManagerFrame) and EditModeManagerFrame then
+     C.close();A.call("showPanel",EditModeManagerFrame)
     else controls.hint:SetText(t("편집 모드 사용 불가|Edit Mode unavailable")) end
     return
    end
@@ -196,8 +196,8 @@ local function invokeControl(b,mouse)
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.3.0 / Azshara Horde / 더닝")
-		print("4.3.0 Game Center / Core 5.5 / Profiles / Studio 4.3.0")
+		print("DunningUI 4.4.2 / Azshara Horde / 더닝")
+		print("4.4.2 Game Center / Core 6.1 / Profiles / Studio 4.4.2")
 		print("Google: 더닝UI   /dmin github")
 		if C.options("diagnostics") then C.tools("github") end
 				return
@@ -211,19 +211,15 @@ local function invokeControl(b,mouse)
 			if key=="advanced" then finder:SetText("");offset=0;filter="";page=1 end
 			C.command(key)
 		end
-	
+
  local function button(x,y,w,key,anchor)
   local b=U.button(x,y,w,L[key] or "X",invokeControl,anchor,29)
   b.duKey=key;if key then controls[key]=b end
  end
-function C.open()
-	if not panel or C.host~=panel then
-		if panel then pcall(panel.Hide,panel) end
-		do
-	if not panel then
+local function buildMenu()
   panel=U.dialog("DunningMinimalT1Menu",800,554)
  if panel.SetMovable and panel.GetCenter then
-  
+
 		panel:SetMovable(true);panel:RegisterForDrag("LeftButton")
 		if panel.SetClampedToScreen then panel:SetClampedToScreen(true) end
 		local root=UIParent
@@ -231,25 +227,30 @@ function C.open()
 		local function save()
 			panel:StopMovingOrSizing()
 			local x,y=panel:GetCenter()
-			if db and type(x)=="number" and type(y)=="number" and not C.api.restricted(x) and not C.api.restricted(y) then
+			if db and type(x)=="number" and type(y)=="number" and not A.restricted(x) and not A.restricted(y) then
 				local s=panel:GetScale()
 				db.x=x*s/root:GetWidth();db.y=y*s/root:GetHeight()
 			end
 		end
-		panel:SetScript("OnDragStart",function() if not C.api.combat() then panel:StartMoving() end end)
+		panel:SetScript("OnDragStart",function() if not A.combat() then panel:StartMoving() end end)
 		panel:SetScript("OnDragStop",function() pcall(save) end)
-		
+
 	end
 
-	panel:SetScript("OnHide",function() if panel.StopMovingOrSizing then pcall(panel.StopMovingOrSizing,panel) end;U.release(panel);controls=nil;C.previewHUD=nil end)
+	panel:SetScript("OnHide",function() if panel.StopMovingOrSizing then pcall(panel.StopMovingOrSizing,panel) end;U.release(panel);controls,finder,status,draftLook,C.previewHUD=nil;filter="" end)
 
-L.studio="UI Studio 4.3.0";L.check=L.client;L.game=t("게임 설정|Game settings")
+L.studio="UI Studio 4.4.2";L.check=L.client;L.game=t("게임 설정|Game settings")
 		L.setup=t("시작 안내|Setup")
  L.native=t("블리자드 편집 모드|Blizzard Edit Mode")
  L.profiles=t("개인 프로필|Profiles")
  L.compat=t("애드온 호환성|Compatibility")
 
-	end
+end
+function C.open()
+	if not panel or C.host~=panel then
+		if panel then pcall(panel.Hide,panel) end
+		do
+ if not panel then buildMenu();buildMenu=nil end
 	U.mount(panel)
  controls={}
 
@@ -261,33 +262,31 @@ L.studio="UI Studio 4.3.0";L.check=L.client;L.game=t("게임 설정|Game setting
  controls.hint=U.label(220,-74,"","GameFontHighlightSmall")
 	finder=U.input(500,-65,275,45)
 	finder:SetScript("OnTextChanged",function(self)
-		if not self.GetText or C.api.combat() then return end
+		if not self.GetText or A.combat() then return end
 		local s=self:GetText()
-		if not C.api.restricted(s) and type(s)=="string" then offset=0;filter=s:lower();page=1;pcall(render) end
+		if not A.restricted(s) and type(s)=="string" then offset=0;filter=s:lower();page=1;pcall(render) end
 	end)
 	finder:SetScript("OnEnterPressed",function(self)
 		self:ClearFocus()
-		if filter~="" and not C.api.combat() then C.command("find "..filter) end
+		if filter~="" and not A.combat() then C.command("find "..filter) end
 	end)
 	finder:SetScript("OnEscapePressed",function(self) self:SetText("");self:ClearFocus() end)
-	
+
 for i=1,5 do button(20,-65-(i-1)*40,164,"tab"..i) end
 	for i=1,9 do controls[i]=U.button(220+((i-1)%2)*284,-121-math.floor((i-1)/2)*38,276,"",invokeControl,nil,32) end
 
 	button(504,-273,276,"more")
  controls.help=U.label(220,80,"","GameFontHighlightSmall","BOTTOMLEFT")
-	
+
  button(568,-14,84,"zoom");button(660,-14,78,"about")
  local z=controls.zoom
  z:SetText(t("좌− 우+|L− R+"))
  if z.RegisterForClicks then z:RegisterForClicks("LeftButtonUp","RightButtonUp");z.duDual=true end
-	
+
 	controls.about:SetText(t("정보|About"))
 
-	
 	local x=220;for k in ("stock undo reset"):gmatch("%a+") do button(x,22,180,k,"BOTTOMLEFT");x=x+190 end
-	
-	
+
 end
 	end
 	if panel:IsShown() then C.close() else

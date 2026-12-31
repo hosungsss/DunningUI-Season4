@@ -31,8 +31,8 @@ with tempfile.TemporaryDirectory() as temp:
   function run(n)
    for i=1,n do
     cmd('');assert(DunningMinimalT1Menu.shown)
-    cmd('compat');assert(DunningCompatPanel.shown)
-    cmd('profiles');assert(DunningProfilePanel.shown)
+    cmd('compat');assert(DunningProfilePanel.shown and DunningProfilePanel.duView=="compat")
+    cmd('profiles');assert(DunningProfilePanel.shown and DunningProfilePanel.duView=='profiles')
     cmd('game');assert(DunningGamePanel1.shown)
     cmd('studio');assert(DunningStudio2.shown)
     cmd('diag');assert(DunningMinimalT1Health.shown)

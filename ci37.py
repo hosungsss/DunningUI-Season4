@@ -51,8 +51,9 @@ def checks():
   finally:os.chdir(before)
  print('PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error')
 if __name__=='__main__':
- checks()
- f=Path('out/DunningUI_Season4_4.3.0.zip')
+ if "--memory-only" not in sys.argv:checks()
+ if "--api-only" in sys.argv:sys.exit(0)
+ f=Path('out/DunningUI_Season4_4.4.2.zip')
  with zipfile.ZipFile(f) as z:
   for name in z.namelist():
    if name.endswith('.toc'):assert b'## Interface: 120107, 120200' in z.read(name)

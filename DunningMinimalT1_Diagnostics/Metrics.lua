@@ -6,7 +6,7 @@ local groups
 local call,resolve,restricted=A.call,A.resolve,A.restricted
 function L.report()
 	local tag=A.buildTag()
-	print("Season 4 4.3.0",tag,A.policy(tag))
+	print("Season 4 4.4.2",tag,A.policy(tag))
 	for key in ("addons fps latency clock combat secret frame locale build"):gmatch("%S+") do
 		local _,path=resolve(key)
 		print(key,path)
@@ -23,7 +23,7 @@ local owners={
 do
 	local keys={}
 	for _,list in pairs(owners) do for _,key in ipairs(list) do keys[#keys+1]=key end end
-	
+
  table.sort(keys)
 	local ids={}
  for owner,list in pairs(owners) do
@@ -61,8 +61,9 @@ function L.cpuSample(values)
 end
 function L.perf()
  local cpu,c=L.cpuSample(L.cpu)
- local n,m=A.measure("mem",L.ram)
+ local n,m,mask=A.measure("mem",L.ram);L.mask=mask
  L.total,L.loaded=n,m
+ if not n then C.stale=true;C.beforeMask=nil;C.beforeRestart=nil end
  local b=C.bench;if b and n and m==8 and (not b.peak or n>b.peak) then b.peak=n end
  return "RAM  "..(n and string.format("%.1f KB (%d/8)",n,m) or "N/A").."     CPU  "..(cpu and string.format("%.1f ms (%d/8)",cpu,c) or "N/A")
 end

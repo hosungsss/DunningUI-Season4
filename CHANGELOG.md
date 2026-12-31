@@ -1,3 +1,7 @@
+## v4.4.2 · 2027-01-01
+
+[공유 창과 자동 계측 개선 · Shared UI and memory sampling](RELEASE442.md)
+
 # [v4.3.0](RELEASE430.md) · 2026-12-31
 
 Core 5.5 · 모듈별 메모리 측정, 공용 UI 객체 추적 및 전투 보고서 개선.  

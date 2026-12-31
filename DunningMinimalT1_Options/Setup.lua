@@ -16,10 +16,10 @@ function C.showSetup()
 
 	end
 	U.mount(f)
-	
-	U.label(0,-21,"DUNNING UI   /   SEASON 4     4.3.0",nil,"TOP")
+
+	U.label(0,-21,"DUNNING UI   /   SEASON 4     4.4.2",nil,"TOP")
 	U.label(0,-53,t("테마를 선택하세요. 기존 기능 설정은 유지됩니다.|Choose a theme. Feature settings stay unchanged."),nil,"TOP")
-	
+
 	local selected=U.label(0,-120,"",nil,"TOP")
 	local function selectTheme(id)
   if type(id)=="table" or type(id)=="userdata" then

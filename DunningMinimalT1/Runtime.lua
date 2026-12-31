@@ -3,20 +3,46 @@ local A=C.api
 local ticker,invalid
 
 local active={}
--- Ten peace ticks to settle after load. One sample per minute thereafter.
-local wait=10
+-- One low-frequency timer independent of HUD. No per-frame polling.
+local wait,native,ended=10
 local function monitor()
- if C.pauseRAM or C.liveHealth or A.combat() then return end
+ if A.combat() then return end
  local r=C.watch or {}
- local n,m=A.measure("mem",r)
- if not n then C.stale=true;return end
+ local n,m,mask=A.measure("mem",r)
+ if not n then return false end
  C.stale=nil
- if r.count~=m then
-  r.count,r.first,r.peak,r.samples=m,n,n,0
+ if r.mask~=mask then
+  r.window=nil
+  r.mask,r.count,r.first,r.peak,r.samples,r.low=mask,m,n,n,0,n
   for i=1,8 do r[i+8]=r[i] end
  end
  r.samples=r.samples+1;r.last=n;r.peak=math.max(r.peak,n)
+ r.low=math.min(r.low,n)
+ r.sum=(r.sum or 0)+n;r.all=(r.all or 0)+1;r.top=math.max(r.top or 0,n)
+ if m==8 and C.trackRAM then C.trackRAM(r,n) end
  C.watch=r
+ return true
+end
+local function pulse()
+ if ended or C.fighting then return end
+ local ok,valid=pcall(monitor)
+ if not ok or valid==false then if C.watch then C.watch.window=nil end;C.stale,C.beforeMask,C.beforeRestart=true,nil,nil end
+end
+function C.startWatch()
+ if native or ended or not C_Timer or type(C_Timer.NewTicker)~="function" or type(C_Timer.NewTimer)~="function" then return end
+ local ok,t=pcall(C_Timer.NewTicker,60,function() if native then pulse() end end)
+ if ok and not A.restricted(t) and (type(t)=="table" or type(t)=="userdata") and type(t.Cancel)=="function" then native=t;C.nativeRAM=true end
+end
+function C.endWatch()
+ if ended then return end;ended=true
+ if native then pcall(native.Cancel,native);native=nil end
+ local r=C.watch
+ if not r or C.futureDB then return end
+ local h=DunningMinimalT1History
+ local a=h.ram431 or {}
+ if #a>=10 then table.remove(a,1) end
+ a[#a+1]=string.format("%d/%.1f/%.1f/%d/%d/%d",r.all,r.sum/r.all,r.top,C.encounters or 0,C.minFPS or 0,h.ERROR or 0)
+ h.ram431=a
 end
 local function step()
  if C.probe then C.probe.ticks=C.probe.ticks+1 end
@@ -24,10 +50,9 @@ local function step()
 	if hud then hud() end
 	-- Map labels were cleared on combat entry. All remaining jobs require peace.
  if C.fighting then return end
- wait=wait-1
- if wait==0 then
-  wait=20
-  if not pcall(monitor) then C.stale=true end
+ if not native then
+  wait=wait-1
+  if wait==0 then wait=20;pulse() end
  end
  if C.game.armed() and not pcall(C.game.sync) then
 		C.trace("Game","SYNC");pcall(C.game.stop)
@@ -56,7 +81,7 @@ local pending={}
 function C.cancelRecovery(faults)
 	if C.cancelVerify then C.cancelVerify() end
 	-- Clear interrupted read-only retries so leaving stock/safe can reapply.
-	
+
 	for m in pairs(pending) do
 		if faults then faults[m[1]]=nil end
 		m.attempt,m.good,m.waiting,pending[m]=nil,nil,nil,nil

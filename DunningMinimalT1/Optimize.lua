@@ -29,7 +29,7 @@ function C.sampleLoad(v,cfg)
  if (cfg.fps and not fps) or (cfg.latency and not ms) or not (fps or ms) then
 		C.resetLoad();return false
 	end
-	
+
 	if (fps and fps<35) or (ms and ms>=150) then
 		low=0;if high<2 then high=high+1 end
 		if high==2 and not slow then slow=true;C.trace("HUD","LIGHT") end

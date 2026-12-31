@@ -2,7 +2,6 @@ local _,C=...
 local A,t=C.api,C.t
 local colors={modern="|cff58f2cf",heritage="|cffffb847",minimal="|cffdddddf"}
 
-
 local theme,prefs,offer="modern"
 function C.color() return colors[theme] end
 function C.themeName() return theme=="modern" and "Modern" or theme=="heritage" and "Heritage" or "Minimal" end

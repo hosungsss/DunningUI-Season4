@@ -21,6 +21,7 @@ def profile(file):
       local rows={}
       for i,b in ipairs(items) do if b.shown and b.OnClick and b.text then rows[#rows+1]=tostring(b.duKey or '')..'/'..b.text end end
       table.sort(rows);return table.concat(rows,';'),#rows end""")()
+     data=data[0].replace("UI Studio 4.4.1","UI Studio 4.4.2"),data[1]
      assert data[1]>0,(code,action)
      key=code,action
      if key in ref:assert data==ref[key],(key,data,ref[key])

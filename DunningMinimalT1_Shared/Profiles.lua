@@ -40,9 +40,9 @@ local fields={"hud","fps","latency","bags","right","coords","move","gryphon","ad
 
 function L.capture()
 	local cfg=C.state()
-	local data="DU24:"
-	for _,k in ipairs(fields) do data=data..(cfg[k] and "1" or "0") end
-	return data..":"..C.themeName()
+	local bits={}
+ for i,k in ipairs(fields) do bits[i]=cfg[k] and "1" or "0" end
+ return "DU24:"..table.concat(bits)..":"..C.themeName()
 end
 local function decode(data)
 	if type(data)~="string" or #data>40 then return end
@@ -119,7 +119,6 @@ end
 
 C.profileLib=L
 C.sharedReady=C.layout and type(U.mount)=="function" and type(L.action)=="function"
-
 
 function C.benchmark(start,count)
  if A.combat() then return end

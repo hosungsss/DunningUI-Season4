@@ -11,7 +11,15 @@ function C.historyInit()
 	if type(old)~="table" then old={} end
 	if old.version~=nil and old.version~=1 then return false end
 	store={version=1,good=old.good,older=old.older}
-	C.api.baseline(old.paths,store)
+	if type(old.ram431)=="table" then
+  local a={}
+  for i=1,10 do
+   local v=old.ram431[i]
+   if type(v)=="string" and #v<=90 and v:match("^%d+/%d+%.%d/%d+%.%d/%d+/%d+/%d+$") then a[#a+1]=v end
+  end
+  store.ram431=a
+ end
+ C.api.baseline(old.paths,store)
 	for k in codes:gmatch("%S+") do
 		local n=count(old[k]);if n>0 then store[k]=n end
 	end

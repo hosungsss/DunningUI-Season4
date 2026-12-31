@@ -19,7 +19,7 @@ local function tip()
  local g=GameTooltip
  if not g or A.combat() then return end
  g:SetOwner(b,"ANCHOR_LEFT")
- g:SetText("DunningUI   |cff58f2cf4.3.0|r")
+ g:SetText("DunningUI   |cff58f2cf4.4.2|r")
  g:AddLine((A.read("fps") or "-").." FPS    "..(A.read("latency") or "-").." ms")
  if C.metrics then g:AddLine(C.metrics.perf()) end
  local h=DunningMinimalT1History or {}
@@ -42,21 +42,8 @@ local function click(_,key)
   C.command(IsShiftKeyDown() and "studio" or IsControlKeyDown() and "diag" or "")
  end
 end
-local function update(stock)
- off=stock
- if not Minimap or A.combat() then return end
- if not p then
-  local old=DunningLauncherT1
-  if type(old)~="table" then old={} end
-  p={angle=type(old.angle)=="number" and math.abs(old.angle)<10 and old.angle or -2.35,lock=old.lock==true,hidden=old.hidden==true}
-  DunningLauncherT1=p
- end
- if off or p.hidden then
-  if b then stop();b:Hide() end
-  if C.quickClose then C.quickClose() end
-  return
- end
- if not b then
+-- Keep a failed factory retryable, discard its code after successful construction.
+local function mountIcon()
   local f=A.frame("Button",nil,Minimap)
   f:Hide()
   f:SetSize(30,30)
@@ -71,8 +58,23 @@ local function update(stock)
   f:SetScript("OnEnter",function() pcall(tip) end)
   f:SetScript("OnLeave",leave)
   f:SetScript("OnClick",function(...) if not pcall(click,...) then C.note("ERROR");print("/dmin") end end)
-  b=f
+  return f
+end
+local function update(stock)
+ off=stock
+ if not Minimap or A.combat() then return end
+ if not p then
+  local old=DunningLauncherT1
+  if type(old)~="table" then old={} end
+  p={angle=type(old.angle)=="number" and math.abs(old.angle)<10 and old.angle or -2.35,lock=old.lock==true,hidden=old.hidden==true}
+  DunningLauncherT1=p
  end
+ if off or p.hidden then
+  if b then stop();b:Hide() end
+  if C.quickClose then C.quickClose() end
+  return
+ end
+ if not b then b=mountIcon();mountIcon=nil end
  place();b:Show()
 end
 function C.launch(stock,reset)

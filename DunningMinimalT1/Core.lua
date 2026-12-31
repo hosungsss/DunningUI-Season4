@@ -21,13 +21,17 @@ function C.register(name,apply,stop)
 	assert(not C.registered(name))
 	modules[#modules+1]={name,apply,stop}
 end
-local function clean(src)
-	local result={version=3}
-	for i,k in ipairs(defaults) do
-		result[k]=i<=3
-		if type(src)=="table" and (src.version==3 or i<=6) and not (src.version==1 and k=="safe") and type(src[k])=="boolean" then result[k]=src[k] end
-	end
-	if not result.fps and not result.latency then result.hud=false end
+local function clean(src,result)
+ result=result or {}
+ if type(src)~="table" then src=false end
+ local version=src and src.version
+ result.version=3
+ for i,k in ipairs(defaults) do
+  if src and (version==3 or i<=6) and not (version==1 and k=="safe") and type(src[k])=="boolean" then
+   result[k]=src[k]
+  else result[k]=i<=3 end
+ end
+ if not result.fps and not result.latency then result.hud=false end
 	return result
 end
 
@@ -130,7 +134,7 @@ function C.change(key,route)
 	local nextDB
 	if C.futureDB and (key=="sell" or key=="repair" or key=="destroy") then return end
  if key=="reset" then nextDB=clean(nil)
-	
+
 	elseif key=="undo" then
 		if draft then draft=nil;return end
 		if not previous then return end
@@ -156,11 +160,14 @@ local function restart()
 		end
 	end
 	C.cancelRecovery()
-	if C.watch and not C.stale then C.beforeRestart=C.watch.last;C.beforeCount=C.watch.count end
+	C.beforeRestart,C.beforeMask=nil,nil
+ if C.watch and not C.stale then C.beforeRestart=C.watch.last;C.beforeMask=C.watch.mask end
  C.note("RESTART");C.retry();refresh()
 end
-function C.state()
-	return clean(db),faults
+function C.state(mode)
+ -- true returns flags only. A table is private scratch space for a read-only view.
+ if mode==true and db then return db.stock or db.safe,db.hud,db.right,db.advanced end
+	return clean(db,type(mode)=="table" and mode or nil),faults
 end
 local function command(msg)
 	if msg~=nil and (A.restricted(msg) or type(msg)~="string") then return end
@@ -198,7 +205,7 @@ local function command(msg)
   if not A.combat() and C.options("diagnostics") then C.tools(msg) end
   return
  end
- if msg=="bench reset" then C.bench=nil;print("RAM reset");return end
+ if msg=="bench reset" then C.bench,C.beforeMask,C.beforeRestart=nil,nil,nil;if C.watch then C.watch.mask,C.watch.window=nil,nil end;print("RAM reset");return end
  if msg=="bench" or msg=="bench detail" or msg=="bench compare" then
   if not A.combat() then
    if C.benchmark then C.benchmark()
@@ -238,7 +245,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 4.3.0",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 4.4.2",(draft or queued) and "pending" or "ready")
 		C.metric(nil,db)
   if C.vendorStatus then print(C.vendorStatus(),"DELETE_TEXT="..C.deleteStatus()) end
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
@@ -282,7 +289,7 @@ local function start()
 	if not C.futureDB then DunningMinimalT1DB=db end
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI 4.3.0  /dmin test  /dmin export")
+	print("DunningUI 4.4.2  /dmin test  /dmin export")
 
 	local tag=A.buildTag()
 
@@ -353,14 +360,16 @@ local function handle(_,event,...)
  if not db and start and not locked and event=="PLAYER_ENTERING_WORLD" and A.bootstrap() then event="PLAYER_LOGIN" end
  if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then return dispatch(event,...) end
 	if event=="PLAYER_LOGIN" and not A.bootstrap() then
-		print("Season 4 4.3.0: waiting for combat and secret guards.")
+		print("Season 4 4.4.2: waiting for combat and secret guards.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then
+  pcall(C.endWatch)
 		C.cancelRecovery();C.cancelStudio()
 		if db then for _,m in ipairs(modules) do pcall(m[3]) end end
 	elseif event=="PLAYER_REGEN_DISABLED" then
-		C.fighting=true
+		if not C.fighting then C.encounters=(C.encounters or 0)+1 end
+  C.fighting=true
 		if C.quickClose then C.quickClose() end
 		if db then pcall(C.dismiss);C.cancelStudio();pcall(C.close);pcall(C.closeDashboard);pcall(C.closeExport) end
 	elseif not A.combat() then
@@ -370,6 +379,7 @@ local function handle(_,event,...)
 			if db then
 				-- Session-only bootstrap helpers own migration code; never run twice.
 				start=nil
+    pcall(C.startWatch);C.startWatch=nil
 				C.historyInit,C.restore,C.initLoad,C.initPrefs,A.baseline=nil,nil,nil,nil,nil
 			end
 		end

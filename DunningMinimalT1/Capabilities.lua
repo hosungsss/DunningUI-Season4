@@ -1,4 +1,4 @@
--- Core 5.5. Resolve current functions on each check, never cache callable references.
+-- Core 6.1. Resolve current functions on each check, never cache callable references.
 local _,C=...
 local A=C.api
 local contracts={
@@ -52,7 +52,7 @@ function A.scan(tag)
 end
 function A.summary()
  local tag=A.buildTag()
- local out={"Core 5.5 (Core 5.0 compatible)",tag,mode(tag),false,C.futureDB and "DB=SESSION" or "DB=3"}
+ local out={"Core 6.1 (Core 5.0 compatible)",tag,mode(tag),false,C.futureDB and "DB=SESSION" or "DB=3"}
  for id in order:gmatch("%S+") do
   local v,k=A.capability(id,tag)
   out[#out+1]=id.."="..v..(k and "/"..k or "")

@@ -1,4 +1,4 @@
--- Vendor Engine 3.2. A visit owns two independent, single-use permissions.
+-- Vendor Engine 3.4. A visit owns two independent, single-use permissions.
 local C=DunningMinimalT133Bridge
 if not C then return end
 local A=C.api
@@ -167,7 +167,7 @@ local function repair(s)
   if not amount(cash) then fault("money");s.fix="UNKNOWN"
   elseif s.expired and (cash<=s.balance or cost~=s.due) then return
   elseif cash<cost then s.fix="FUNDS";s.balance=cash;s.due=cost
-  else s.fix=send(s,"repair",cost) end
+  else s.quote=cost;s.fix=send(s,"repair",cost) end
  end
 end
 local function verify(s)
@@ -257,8 +257,13 @@ end
 -- All merchant events share the same visit and consume-before-write guards.
 local function update(event)
  local s=visit
- if event=="MERCHANT_CLOSED" then visit=nil;return end
- 
+ if event=="MERCHANT_CLOSED" then
+  visit=nil
+  if s then s.items=nil;s.credit=nil end
+  if s then C.lastVendor="Vendor 3.4 last SELL="..s.sale.." REPAIR="..s.fix.." STOP="..(s.stop or "-").." initialJunk="..(s.initial or "?").." quotedCopper="..(s.quote or "?") end
+  return
+ end
+
  if event=="PLAYER_REGEN_DISABLED" then
   if s then s.stop="COMBAT";s.items=nil end
   return

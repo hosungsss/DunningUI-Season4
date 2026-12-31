@@ -6,9 +6,8 @@ local A=C.api
 local names="CharacterFrame PlayerSpellsFrame ProfessionsFrame ProfessionsCustomerOrdersFrame QuestFrame GossipFrame MerchantFrame BankFrame AuctionHouseFrame MailFrame AchievementFrame CollectionsJournal FriendsFrame CommunitiesFrame TradeFrame DressUpFrame InspectFrame PVEFrame EncounterJournal TabardFrame GuildBankFrame ClassTrainerFrame"
 local handles,original={},{}
 local cfg,active,conflict
-local function valid(v)
- return not A.restricted(v) and type(v)=="number" and v==v and math.abs(v)<math.huge
-end
+local valid=C.windowNumber
+C.windowNumber=nil
 local function usable(f)
  return not A.combat() and not A.restricted(f) and f and not (f.IsForbidden and f:IsForbidden()) and not (f.IsProtected and f:IsProtected())
   and f.GetCenter and f.GetEffectiveScale and f.GetNumPoints and f.SetPoint and f.ClearAllPoints
@@ -155,7 +154,7 @@ end
 end
 local function scan()
  if A.combat() then return end
- 
+
  conflict=C.conflict("move")
  for name in names:gmatch("%S+") do
   local f=_G[name]

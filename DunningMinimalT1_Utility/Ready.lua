@@ -9,8 +9,8 @@ function C.verifyRestore()
 	local count=0
 	local function verify()
 		if id~=restoreGeneration or A.combat() then return end
-		local cfg=C.state()
-		if not (cfg.stock or cfg.safe) then return end
+		local inactive=C.state(true)
+		if not inactive then return end
 		local ok1,one=pcall(C.restoreCaps)
 		local ok2,two=pcall(C.restoreWindows)
 		local ok3,three=pcall(C.restoreLook)
@@ -25,8 +25,8 @@ function C.verifyRestore()
 	verify()
 end
 C.listen("Runtime","PLAYER_REGEN_ENABLED",function()
-	local cfg=C.state()
-	if cfg.stock or cfg.safe then C.verifyRestore() end
+	local inactive=C.state(true)
+	if inactive then C.verifyRestore() end
 end)
 
 C.utilityReady=type(C.restoreCaps)=="function" and type(C.lastURL)=="function" and type(C.resetWindows)=="function"

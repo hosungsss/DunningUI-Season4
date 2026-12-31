@@ -22,7 +22,7 @@ for code in codes+['esMX','enGB','xxXX']:
  cmd('studio');assert(DunningStudio2.shown)
  cmd('game');assert(ns.gameReady and ns.game.by.autoLootDefault)
  cmd('diag');assert(ns.diagnosticsReady)
- cmd('export');assert(exportBox.selected:find('4.3.0',1,true))
+ cmd('export');assert(exportBox.selected:find('4.4.2',1,true))
  assert(timers==1 and DunningMinimalT1History.ERROR==0)
  """)
  if expected not in ['enUS','koKR']:
@@ -40,7 +40,8 @@ payload=next(Path('DunningMinimalT1').glob('Languages.lua'),Path('DunningMinimal
 shared=Path("DunningMinimalT1_Shared/Layout.lua").read_text('utf8')
 packs=re.findall(r'\[=\[(.*?)\]=\]',payload)
 assert len(packs)==11
-mini=packs[1:]
+assert all(v.startswith("|") and v.endswith("|") for v in packs[1:])
+mini=[v[1:-1] for v in packs[1:]]
 rows=[x for x in re.findall(r'\[=\[(.*?)\]=\]',shared) if not x.startswith('|1|=')][:11]
 if len(rows)==10:
  entries=[[v.split('=',1) for v in row.split('|') if '=' in v] for row in rows]

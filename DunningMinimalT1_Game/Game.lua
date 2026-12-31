@@ -4,7 +4,6 @@ local A,t=C.api,C.t
 local G={draft={}}
 C.game=G
 
-
 local function catalog(self,k)
 	if k~="by" and k~="list" and k~="profiles" then return end
 	self.list,self.by,self.profiles={},{},{}
@@ -208,8 +207,7 @@ local function run(plan,temporary)
 	return true
 end
 function G.apply()
-	local cfg=C.state()
-	if cfg.safe or cfg.stock or A.combat() or not next(G.draft) then return false end
+	if C.state(true) or A.combat() or not next(G.draft) then return false end
 	local ok=run(G.draft)
 	G.clear()
 	return ok
@@ -224,7 +222,6 @@ function G.find(d,s)
 	for i=1,3 do if d[i]:lower():find(s,1,true) then return true end end
 	return d[6]:lower():find(s,1,true)
 end
-
 
 -- Session consent applies to one setting only. Never touch a manual override.
 local key="graphicsShadowQuality"
@@ -282,9 +279,9 @@ end
 function G.arm()
 	if A.combat() then return false end
 	if armed then armed=false;G.sync();return true end
-	local cfg=C.state()
+	local inactive,hud=C.state(true)
 	local value,why,_,r=G.read(key)
-	if cfg.safe or cfg.stock or not cfg.hud or not C.autoEnabled() or why or r or G.draft[key] then return false end
+	if inactive or not hud or not C.autoEnabled() or why or r or G.draft[key] then return false end
 	baseline=value;armed=true;G.sync();return armed
 end
 function G.armed() return armed end
@@ -305,6 +302,6 @@ end
 for _,e in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_ENTERING_WORLD","ZONE_CHANGED_NEW_AREA","CHALLENGE_MODE_START","CHALLENGE_MODE_COMPLETED"}) do
 	C.listen("Game",e,G.sync)
 end
-C.listen("Game","PLAYER_REGEN_DISABLED",function() G.close() end)
+
 C.listen("Game","PLAYER_LOGOUT",G.stop)
 

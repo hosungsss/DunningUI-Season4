@@ -1,25 +1,23 @@
 local _,C=...
 local A,t=C.api,C.t
 local b,p,off
+
 local function place()
  local a=p.angle
  local w,h=Minimap:GetWidth()/2,Minimap:GetHeight()/2
+ local shape=GetMinimapShape and GetMinimapShape()
+
  local x,y=math.cos(a),math.sin(a)
- local k=GetMinimapShape and GetMinimapShape()=="SQUARE" and math.max(math.abs(x),math.abs(y)) or 1
+ local k=shape=="SQUARE" and math.max(math.abs(x),math.abs(y)) or 1
  b:ClearAllPoints()
  b:SetPoint("CENTER",Minimap,"CENTER",x*(w/k+3),y*(h/k+3))
-end
-local function stop()
- b:SetScript("OnUpdate",nil)
-end
-local function tick()
- C.ui.dragIcon(b,p,place)
+
 end
 local function tip()
  local g=GameTooltip
  if not g or A.combat() then return end
  g:SetOwner(b,"ANCHOR_LEFT")
- g:SetText("DunningUI   |cff58f2cf4.4.2|r")
+ g:SetText("DunningUI   |cff58f2cf4.5.2|r")
  g:AddLine((A.read("fps") or "-").." FPS    "..(A.read("latency") or "-").." ms")
  if C.metrics then g:AddLine(C.metrics.perf()) end
  local h=DunningMinimalT1History or {}
@@ -31,6 +29,10 @@ local function tip()
 end
 local function leave()
  if GameTooltip and GameTooltip:IsOwned(b) then GameTooltip:Hide() end
+end
+local function stop()
+ b:SetScript("OnUpdate",nil)
+ leave()
 end
 local function click(_,key)
  if A.combat() then print(t("전투 종료 후 사용하세요.|Available after combat."));return end
@@ -52,9 +54,10 @@ local function mountIcon()
   f:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
   f:RegisterForClicks("LeftButtonUp","RightButtonUp")
   f:RegisterForDrag("LeftButton")
+  local function tick() C.ui.dragIcon(b,p,place) end
   f:SetScript("OnDragStart",function() if not p.lock and C.options("shared") then leave();b:SetScript("OnUpdate",tick) end end)
   f:SetScript("OnDragStop",stop)
-  f:SetScript("OnHide",function() stop();leave() end)
+  f:SetScript("OnHide",stop)
   f:SetScript("OnEnter",function() pcall(tip) end)
   f:SetScript("OnLeave",leave)
   f:SetScript("OnClick",function(...) if not pcall(click,...) then C.note("ERROR");print("/dmin") end end)

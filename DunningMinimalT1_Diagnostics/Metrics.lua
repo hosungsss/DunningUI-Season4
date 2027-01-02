@@ -6,7 +6,7 @@ local groups
 local call,resolve,restricted=A.call,A.resolve,A.restricted
 function L.report()
 	local tag=A.buildTag()
-	print("Season 4 4.4.2",tag,A.policy(tag))
+	print("Season 4 4.5.2",tag,A.policy(tag))
 	for key in ("addons fps latency clock combat secret frame locale build"):gmatch("%S+") do
 		local _,path=resolve(key)
 		print(key,path)

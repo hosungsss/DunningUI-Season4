@@ -35,7 +35,7 @@ end
 function C.summary()
 	local cfg,faults=C.state()
 
- local rows={"DunningUI Season 4 4.4.2",A.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
+ local rows={"DunningUI Season 4 4.5.2",A.buildTag(),cfg.stock and "STOCK" or cfg.safe and "SAFE" or "NORMAL"}
 	for k in ("Display Menu Vendor Gryphons Windows Coordinates Links DeleteText"):gmatch("%S+") do
 		rows[#rows+1]=k.."="..(C.coreState(k) or (faults[k] and "ERROR" or (not C.registered(k) and "NOT LOADED" or "OK")))
 	end
@@ -45,6 +45,8 @@ function C.summary()
 	rows[#rows+1]=A.perf()
  rows[#rows+1]=A.policy(rows[2])
  rows[#rows+1]=A.summary()
+ 
+ if next(faults) then rows[#rows+1]="Check /dmin health then /dmin retry" end
  if C.vendorStatus then rows[#rows+1]=C.vendorStatus().." DELETE_TEXT="..C.deleteStatus() end
 local L=C.metrics
  local b=C.bench
@@ -60,12 +62,14 @@ end
    rows[#rows+1]=string.format("AUTO n=%d first=%.1f last=%.1f peak=%.1f KB min=%.1f KB",r.samples,r.first,r.last,r.peak,r.low or r.first)
    local w=r.window
    if w and #w==5 then
-    local a={w[1],w[2],w[3],w[4],w[5]}
+    local a={unpack(w)}
     table.sort(a)
+    local rise=true;for i=2,5 do if w[i]<=w[i-1] then rise=false;break end end
+    rows[#rows+1]=string.format("Memory Profiler 4.0 delta5=%+.2f KB %s",w[5]-w[1],rise and "RISING" or "MIXED/FLAT")
     rows[#rows+1]=string.format("last5 median=%.1f spread=%.1f KB %s",a[3],a[5]-a[1],a[5]<=750 and "5/5 <=750" or "over")
    end
   else
-   rows[#rows+1]=C.stale and "AUTO unavailable (retry)" or "AUTO pending "..(r and "modules changed" or "first sample")..(C.nativeRAM and " / 60s" or C.clockStopped() and " / no timer" or " / HUD timer")
+   rows[#rows+1]=C.stale and "AUTO unavailable (retry) /dmin bench reset" or "AUTO pending "..(r and "modules changed" or "first sample")..(C.nativeRAM and " / 60s" or C.clockStopped() and " / no timer" or " / HUD timer")
    r=nil
   end
   rows[#rows+1]=string.format("RAM mask=%d %s",L.mask,L.loaded==8 and (L.total<=750 and "within 750 KB" or "over 750 KB") or "partial")
@@ -131,7 +135,7 @@ end
 
 function C.checkClient()
 	local cfg,faults=C.state()
-	print("DunningUI 4 4.4.2",A.buildTag(),C.runtimeStatus())
+	print("DunningUI 4 4.5.2",A.buildTag(),C.runtimeStatus())
 	print(C.t("API 변경·누락|API changes / missing"),A.impact(true,true))
 	for k in ("fps latency"):gmatch("%S+") do
 		local v,e=A.read(k)
@@ -144,7 +148,7 @@ function C.checkClient()
 end
 
 -- One opt-in encounter. Only the final aggregate survives.
-local sampler
+local sampler,spare
 local cpu=C.metrics.cpuSample
 local function percentile(p,q)
  local n=math.ceil(p.frames*q)
@@ -178,8 +182,11 @@ function C.capture(action)
   if p or A.combat() then return end
   sampler=sampler or A.frame("Frame",nil,UIParent)
   if not sampler then print("DunningUI: unavailable");return end
-  local t={max=0,over33=0,over100=0,events=0,ticks=0,seconds=0,frames=0,slow=0}
+  local t=spare or {}
+  spare=nil
+  t.max,t.over33,t.over100,t.events,t.ticks,t.seconds,t.frames,t.slow=0,0,0,0,0,0,0,0
   -- Record only observed millisecond buckets, bounded at 251.
+
   C.probe=t;C.lastCombat=nil
   print("DunningUI: armed /dmin combat off")
  elseif not p then return
@@ -196,11 +203,12 @@ function C.capture(action)
   if p.cpu and not A.combat() then
    local n,count,mask=cpu()
    if n and mask==p.mask and count==p.count and n>=p.cpu then
-    cost=string.format("%.3f ms/s (%d/8)",(n-p.cpu)/p.seconds,count)
+    cost=string.format("%.3f ms/s (%d/8) %.5f ms/frame",(n-p.cpu)/p.seconds,count,(n-p.cpu)/p.frames)
    end
   end
-  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d avgFPS=%.1f",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100,p.frames/p.seconds).." v4.4.2"
-  C.lastCombat=C.lastCombat..string.format(" events/s=%.1f ticks/s=%.2f",p.events/p.seconds,p.ticks/p.seconds)
+  C.lastCombat=string.format("DUI41 %s %s %.2fs CPU %s frames=%d p95/p99=%s/%s ms >50ms=%d events=%d ticks=%d p50=%s max=%.2fms >33ms=%d >100ms=%d avgFPS=%.1f v4.5.2 events/s=%.1f ticks/s=%.2f",A.buildTag(),action,p.seconds,cost,p.frames,percentile(p,.95),percentile(p,.99),p.slow,p.events,p.ticks,percentile(p,.5),p.max*1000,p.over33,p.over100,p.frames/p.seconds,p.events/p.seconds,p.ticks/p.seconds)
+  for k in pairs(p) do p[k]=nil end
+  spare=p
   print(C.lastCombat)
  end
 end

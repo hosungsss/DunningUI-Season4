@@ -75,26 +75,12 @@ function C.snapshot(older)
 	if older and store then v=store.older end
 	if valid(v,schema) and not v.safe and not v.stock then return v end
 end
-local function save(cfg)
-	if C.futureDB or not cfg then return end
-	local old=C.snapshot()
-	if old then
-		local changed=false
-		for _,k in ipairs(schema) do if old[k]~=cfg[k] then changed=true;break end end
-		if not changed then return end
-		store.older=old
-	end
-	store.good=cfg
-end
-local streak=0
-function C.observe(ok,inactive)
- if inactive then
-  local cfg=C.verified()
-  if cfg and not cfg.hud then save(cfg) end
-  return
- end
-	if not ok then streak=0;return end
-	if streak>=3 then return end
-	streak=streak+1
-	if streak==3 then local cfg=C.verified();if cfg then save(cfg) else streak=2 end end
+function C.remember(cfg,clean)
+ if C.futureDB then return end
+ local old=C.snapshot()
+ if old then
+  for _,k in ipairs(schema) do
+   if old[k]~=cfg[k] then store.older=old;store.good=clean(cfg);return end
+  end
+ else store.good=clean(cfg) end
 end

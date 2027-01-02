@@ -55,11 +55,11 @@ local function perform(button)
  if type(button.duKey)=="number" then page=page+button.duKey;draw();return end
  local op=button.duKey
  local n,v=name:GetText(),data:GetText()
- if A.restricted(n) or A.restricted(v) then return end
+ if A.restricted(n) or A.restricted(v) or type(n)~="string" or type(v)~="string" then return end
  local store=P.store(shared)
  local function warn(s) note:SetText("|cffffbd69"..s.."|r") end
  if not P.db or not store then return warn(t("저장소를 확인하세요.|Storage unavailable.")) end
- if not store[n] then n=n:match("^%s*(.-)%s*$") end
+ if op~="delete" and not store[n] then n=n:match("^%s*(.-)%s*$") end
  if op=="link" or op=="unbind" then
   local id=P.spec()
   if not id then return warn(t("전문화를 선택한 뒤 다시 시도하세요.|Select a specialization first.")) end

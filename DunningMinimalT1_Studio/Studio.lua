@@ -5,11 +5,11 @@ local A,t=C.api,C.t
 local targets=C.layout[11]
 local names={"HUD",t("미니맵|Minimap"),t("세계 지도|World map")}
 local undo,redo
-local panel,grid,handle,readout,sample,snapButton
+local panel,grid,handle,readout,sample
 local draft,index,key,drag
 local snap=true
-local spacing,spacingButton=8
-local lockButton,details,compareButton,gridButton
+local spacing=8
+local details
 local buttons={}
 local right
 local locked,comparing,baseline
@@ -84,12 +84,12 @@ local function preview(changed)
  readout:SetText(string.format("%s%s|r     X %.0f    Y %.0f     %s %.0f%%     %s %.0f%%",C.color(),names[index],x,y,t("크기|Size"),v.size,t("투명도|Alpha"),v.alpha))
 	end
 	if not changed then
-	spacingButton:SetText(t("간격 |Step ")..spacing)
-	snapButton:SetText(snap and t("정렬 ON|Snap ON") or t("정렬 OFF|Snap OFF"))
+	buttons.spacing:SetText(t("간격 |Step ")..spacing)
+	buttons.snap:SetText(snap and t("정렬 ON|Snap ON") or t("정렬 OFF|Snap OFF"))
 	for i,b in ipairs(buttons) do b:SetText(names[i]);U.accent(b,i==index) end
-	U.accent(gridButton,grid:IsShown());U.accent(snapButton,snap);U.accent(lockButton,locked[index]);U.accent(compareButton,comparing)
-	lockButton:SetText(locked[index] and t("잠금 해제|Unlock") or t("잠금|Lock"))
-	compareButton:SetText(comparing and t("편집 복귀|Edit") or t("원본 보기|Compare"))
+	U.accent(buttons.grid,grid:IsShown());U.accent(buttons.snap,snap);U.accent(buttons.lock,locked[index]);U.accent(buttons.compare,comparing)
+	buttons.lock:SetText(locked[index] and t("잠금 해제|Unlock") or t("잠금|Lock"))
+	buttons.compare:SetText(comparing and t("편집 복귀|Edit") or t("원본 보기|Compare"))
 	end
 	if #undo~=lastUndo or #redo~=lastRedo then
 	lastUndo,lastRedo=#undo,#redo
@@ -167,7 +167,7 @@ function C.layoutManage(action)
 		end
 		if next(archive) then d.archive=archive end
 	else print("/dmin layout pin / unpin / prune / recover");return end
-	print("Studio 4.4.2",id,action)
+	print("Studio 4.5.2",id,action)
 end
 local function save()
 	if not draft or A.combat() or key~=resolution() then C.cancelStudio();return end
@@ -274,7 +274,10 @@ local function step()
 	if ok and finite(x) and finite(y) then
 		if x==drag.lastX and y==drag.lastY then return end
 		drag.lastX=x;drag.lastY=y
+  local prior=draft[targets[index]]
+  local px,py=prior and prior.x,prior and prior.y
 		update(drag.x+(x-drag.mx)/drag.w,drag.y+(y-drag.my)/drag.h)
+  if prior and px==prior.x and py==prior.y then return end
 		preview(true)
 	end
 end
@@ -366,7 +369,7 @@ function C.studio()
  end
  local f=panel
  U.mount(f,true)
-	U.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r"..C.color().."UI|r   /   STUDIO   |cff95a7b74.4.2|r","GameFontNormal")
+	U.label(14,-12,"|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:20:20|t |cffffffffDUNNING|r"..C.color().."UI|r   /   STUDIO   |cff95a7b74.5.2|r","GameFontNormal")
 	readout=U.label(-14,-41,"","GameFontHighlightSmall","TOPRIGHT")
 	local function button(x,y,w,text,action)
 		local b=U.button(x,-y-(y>=37 and 32 or 0),w,text,invoke)
@@ -402,9 +405,9 @@ function C.studio()
 500,111,119,apply,적용|Apply
 ]=]):gmatch("(%d+),(%d+),(%d+),([^,]+),([^\n]*)") do
 		local b=button(tonumber(x),tonumber(y),tonumber(w),t(label),op)
-		if op=="grid" then gridButton=b elseif op=="apply" then U.accent(b,true) elseif op=="snap" then snapButton=b elseif op=="compare" then compareButton=b
-		elseif op=="lock" then lockButton=b elseif op=="spacing" then spacingButton=b
-		end
+		if op=="apply" then U.accent(b,true)
+  elseif label=="" or op=="grid" then buttons[op]=b end
+
 	end
 	
  U.label(0,12,t("제작자  아즈샤라 호드 더닝|Created by Dunning (Azshara Horde)"),"GameFontHighlightSmall","BOTTOM")

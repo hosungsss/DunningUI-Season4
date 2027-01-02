@@ -4,7 +4,7 @@ from pathlib import Path
 
 root=Path("DunningMinimalT1")
 out=Path("out")
-package="DunningUI_Season4_4.4.2.zip"
+package="DunningUI_Season4_4.5.2.zip"
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 def tables():
@@ -136,7 +136,14 @@ def packed():
         # Share a single namespace upvalue per package. File-local variables
         # retain their lexical scopes, and the registration transaction stays separate.
         header=b"local _,C=...\n" if rootdir==root else b"local C=DunningMinimalT133Bridge\nif not C then return end\nlocal A=C.api\n"
+        # Link private names across the lexical file blocks, without publishing
+        # startup-only closures or internal callbacks on the addon namespace.
+        private="initLanguage initProfiles initPrefs initLoad restore historyInit startWatch endWatch remember observe isolate clearIsolation protect sampleLoad rebind change collect retry needsProtection".split()
+        guards=b"local inCombat,restrictedValue=A.combat,A.restricted\n"
         chunks=[header]
+        if rootdir!=root:chunks.append(guards)
+        if rootdir==root:
+            chunks.append(("local "+",".join("_"+k for k in private)+"\n").encode())
         for f in files:
             source=ui.get(f)
             # Build the immutable path and ownership inventories once, outside WoW.
@@ -155,8 +162,12 @@ def packed():
             if rootdir!=root:part=part.replace(b"if not C then return end\n",b"\n",1)
             if f!=root/"API.lua":
                 part=re.sub(rb"(?m)^local A=C\.api *$",b"",part,count=1)
+            if rootdir==root:
+                part=re.sub(rb"\bC\.("+b"|".join(k.encode() for k in private)+rb")\b",rb"_\1",part)
+            if f!=root/"API.lua":
+                part=part.replace(b"A.combat(",b"inCombat(").replace(b"A.restricted(",b"restrictedValue(")
             chunks.extend([b"do\n",part,b"\nend\n"])
-            if f==root/"API.lua":chunks.append(b"local A=C.api\n")
+            if f==root/"API.lua":chunks.append(b"local A=C.api\n"+guards)
         result[target]=b"".join(chunks)
         if rootdir!=root:
             stage=staging

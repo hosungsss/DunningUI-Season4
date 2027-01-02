@@ -8,8 +8,9 @@ local handles,original={},{}
 local cfg,active,conflict
 local valid=C.windowNumber
 C.windowNumber=nil
+local region=C.regionUsable
 local function usable(f)
- return not A.combat() and not A.restricted(f) and f and not (f.IsForbidden and f:IsForbidden()) and not (f.IsProtected and f:IsProtected())
+ return not A.combat() and region(f) and not (f.IsProtected and f:IsProtected())
   and f.GetCenter and f.GetEffectiveScale and f.GetNumPoints and f.SetPoint and f.ClearAllPoints
 end
 local function stop()
@@ -136,10 +137,12 @@ local function updateGrip(name,g,f)
  g:SetScript("OnHide",onHide)
  g:SetScript("OnMouseUp",released)
  local function later()
-  if not active and not g.retired and not conflict and not cfg.off then guard(restore,g) end
+  g.restorePending=nil
+  if not active and not g.retired and not conflict and cfg and not cfg.off and f:IsShown() then guard(restore,g) end
  end
  f:HookScript("OnShow",function()
-  if g.retired or conflict or cfg.off or not cfg.pos[name] then return end
+  if g.restorePending or g.retired or conflict or not cfg or cfg.off or not cfg.pos[name] then return end
+  g.restorePending=true
   if not A.call("after",0,later) then later() end
  end)
  handles[name]=g

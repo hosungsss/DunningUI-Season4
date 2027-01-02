@@ -19,7 +19,7 @@ local function monitor()
  r.samples=r.samples+1;r.last=n;r.peak=math.max(r.peak,n)
  r.low=math.min(r.low,n)
  r.sum=(r.sum or 0)+n;r.all=(r.all or 0)+1;r.top=math.max(r.top or 0,n)
- if m==8 and C.trackRAM then C.trackRAM(r,n) end
+ if mask==255 and m==8 and C.trackRAM then C.trackRAM(r,n) end
  C.watch=r
  return true
 end
@@ -46,7 +46,7 @@ function C.endWatch()
 end
 local function step()
  if C.probe then C.probe.ticks=C.probe.ticks+1 end
-	local hud,map=active.Display,active.Coordinates
+	local hud=active.Display
 	if hud then hud() end
 	-- Map labels were cleared on combat entry. All remaining jobs require peace.
  if C.fighting then return end
@@ -57,9 +57,9 @@ local function step()
  if C.game.armed() and not pcall(C.game.sync) then
 		C.trace("Game","SYNC");pcall(C.game.stop)
 	end
-	if map and map==active.Coordinates then map() end
+	local map=active.Coordinates;if map then map() end
 	if C.liveHealth and not pcall(C.liveHealth) then C.liveHealth=nil;C.memoryAlert=nil;C.trace("Diagnostics","PAUSED") end
-	C.protect()
+	if C.needsProtection then C.protect() end
 end
 function C.shared(key,callback)
 	if invalid or active[key] then error("timer state") end

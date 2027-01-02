@@ -11,7 +11,9 @@ local groups={
 function C.overlap(key)
 	if not groups[key] then return end
 	for id in groups[key]:gmatch("%S+") do
-		if A.loaded(id)~=false then return id end
+		local on=A.loaded(id)
+  if A.restricted(on) or on==nil then return "?" end
+  if on~=false then return id end
 	end
 end
 function C.conflict(key)

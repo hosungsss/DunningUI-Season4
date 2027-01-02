@@ -10,6 +10,7 @@ local page=1
 local filter,offset="",0
 local finder
 local groups={"hud sell repair move url coords advanced diag fps","hud fps latency bags right coords gryphon move advanced","sell repair destroy url links conflicts compat check setup"}
+local searchKeys=groups[1].." destroy gryphon links latency bags right positions conflicts"
 local extras="hud fps latency bags right positions conflicts advanced diag"
 
 local tabs={t("전체|All"),t("화면|Display"),t("편의 기능|Utilities"),t("프리셋|Presets"),t("디자인|Design")}
@@ -61,7 +62,14 @@ local function placeTheme(native)
  b.duKey=native and "native" or "theme"
  b:Show()
 end
-local function render()
+local remaining
+local function cancel()
+ if remaining then panel:SetScript("OnUpdate",nil);remaining=nil end
+end
+local function render(part)
+ cancel()
+ local tone=C.color()
+ if not part then
 	C.loadButton()
 	resetArmed=false
 	panel:SetHeight(554)
@@ -73,8 +81,7 @@ local function render()
 		panel:SetScale(math.min(scale,parent:GetWidth()/820,parent:GetHeight()/574))
 	end
 	C.menuTheme()
- local tone=C.color()
- status:SetText("|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:22:22|t  DUNNING"..tone.."UI|r   |cff95a7b7 4.4.2|r   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or C.autoStatus()))
+ status:SetText("|TInterface\\AddOns\\DunningMinimalT1\\Icon.tga:22:22|t  DUNNING"..tone.."UI|r   |cff95a7b7 4.5.2|r   "..(options.stock and "BLIZZARD" or options.safe and "SAFE" or C.autoStatus()))
  controls.reset:SetText(L.reset)
  if page==5 then do
  if not draftLook then editLook() end
@@ -111,41 +118,76 @@ end;return end
  controls.more.duKey="more"
  for i=1,9 do if controls[i].duOn then U.accent(controls[i],false) end end
  preview()
+ end
  local list=page==4 and presets or page==1 and options.advanced and extras or groups[page]
- if filter~="" then list=groups[1].." destroy gryphon links latency bags right positions conflicts" end
+ if filter~="" then list=searchKeys end
  local i,total=0,0
  for key in list:gmatch("%a+") do
   local title=L[key]
-  if filter=="" or (title.." "..key):lower():find(filter,1,true) then
+  if filter=="" or key:find(filter,1,true) or title:lower():find(filter,1,true) or (filter:find(" ",1,true) and (title.." "..key):lower():find(filter,1,true)) then
    total=total+1
    if total>offset and i<9 then
     i=i+1
     local b=controls[i]
-    b.duKey=key
     local mark="   |cff96acbe>|r"
     if options[key]~=nil then
      local pause=key~="advanced" and (options.stock or options.safe or C.conflict(key))
      local on=options[key];if key=="gryphon" and C.hybrid then on=C.hybrid.caps end
      mark=on and (pause and "   |cffffbf69?|r" or "   "..tone.."ON|r") or "   |cff95a7b7OFF|r"
     end
+    if not part or b.duKey~=key then
+    b.duKey=key
     local m=page==4 and role(key)
     if m then
      b:SetText(caption(key).."   |cff9baebe"..(m==1 and "FPS + ms  L" or m==2 and "ms  L" or m==3 and "FPS  R" or "FPS + ms  R").."|r")
     else b:SetText(title..mark) end
     b:Show()
+    end
    end
   end
  end
- for j=i+1,9 do controls[j].duKey=nil;controls[j]:SetText("");controls[j]:Hide() end
+ for j=i+1,9 do local b=controls[j];if not part or b.duKey then b.duKey=nil;b:SetText("");b:Hide() end end
  if total>9 then
   controls.more:SetText(offset==0 and "1 / 2    >" or "<    2 / 2");controls.more:Show()
  else controls.more:Hide() end
  controls.hint:SetText(total==0 and t("검색 결과 없음  ·  Esc|No results  ·  Esc") or t("검색  /  Enter로 게임 설정 열기|Search  /  Enter for game settings"))
-	controls.help:SetText((page==4 and t("HUD 표시와 기본 위치만 변경  ·  L 왼쪽 / R 오른쪽|HUD metrics and default side only  ·  L left / R right") or L.shift)..credits)
+	 if part then return end
+ controls.help:SetText((page==4 and t("HUD 표시와 기본 위치만 변경  ·  L 왼쪽 / R 오른쪽|HUD metrics and default side only  ·  L left / R right") or L.shift)..credits)
  controls.stock:SetText(options.stock and "DunningUI" or L.stock)
 end
 
+-- A short, visible-only delay during a real typing burst.
+local function flush(_,dt)
+ if not remaining then return end
+ remaining=remaining-dt
+ if remaining>0 then return end
+ cancel()
+ if controls and C.host==panel and not A.combat() then render(true) end
+end
+local function changed(self,user)
+ if self~=finder or not self.GetText or A.combat() then return end
+ local s=self:GetText()
+ if A.restricted(s) or type(s)~="string" then return end
+ s=s:lower()
+ if filter==s then return end
+ local partial=filter~="" and s~="" and page==1
+ offset,filter,page=0,s,1
+ if partial and user then
+  if not remaining then panel:SetScript("OnUpdate",flush) end
+  remaining=.1
+ else pcall(render) end
+end
+local function enter(self)
+ self:ClearFocus()
+ if filter~="" and not A.combat() then C.command("find "..filter) end
+end
+local function escape(self) self:SetText("");self:ClearFocus() end
 local function invokeControl(b,mouse)
+ if remaining then
+  local key=b.duKey
+  render(true)
+  if b.duKey~=key then return end
+ end
 			local key=b.duKey
    if key=="gryphon" and C.hybrid then C.openStyles();return end
    if key=="native" then
@@ -196,8 +238,8 @@ local function invokeControl(b,mouse)
 				end
 				return
 			elseif key=="about" then
-		print("DunningUI 4.4.2 / Azshara Horde / 더닝")
-		print("4.4.2 Game Center / Core 6.1 / Profiles / Studio 4.4.2")
+		print("DunningUI 4.5.2 / Azshara Horde / 더닝")
+		print("4.5.2 Game Center / Core 7.0 / Profiles / Studio 4.5.2")
 		print("Google: 더닝UI   /dmin github")
 		if C.options("diagnostics") then C.tools("github") end
 				return
@@ -208,7 +250,7 @@ local function invokeControl(b,mouse)
 			if key and key:match("^tab") then offset=0;filter="";finder:SetText("");page=tonumber(key:sub(4));draftLook=nil;pcall(render);return end
 			if not key then C.close();return end
 			if key=="diag" or key=="links" then C.close() end
-			if key=="advanced" then finder:SetText("");offset=0;filter="";page=1 end
+			if key=="advanced" then filter="";finder:SetText("");offset=0;page=1 end
 			C.command(key)
 		end
 
@@ -237,9 +279,10 @@ local function buildMenu()
 
 	end
 
-	panel:SetScript("OnHide",function() if panel.StopMovingOrSizing then pcall(panel.StopMovingOrSizing,panel) end;U.release(panel);controls,finder,status,draftLook,C.previewHUD=nil;filter="" end)
+	panel.duClear=function() cancel();controls,finder,status,draftLook,C.previewHUD=nil;filter="" end
+ panel:SetScript("OnHide",function() if panel.StopMovingOrSizing then pcall(panel.StopMovingOrSizing,panel) end;U.release(panel) end)
 
-L.studio="UI Studio 4.4.2";L.check=L.client;L.game=t("게임 설정|Game settings")
+L.studio="UI Studio 4.5.2";L.check=L.client;L.game=t("게임 설정|Game settings")
 		L.setup=t("시작 안내|Setup")
  L.native=t("블리자드 편집 모드|Blizzard Edit Mode")
  L.profiles=t("개인 프로필|Profiles")
@@ -261,16 +304,9 @@ function C.open()
  controls.live=U.label(220,-390,"","GameFontHighlightSmall")
  controls.hint=U.label(220,-74,"","GameFontHighlightSmall")
 	finder=U.input(500,-65,275,45)
-	finder:SetScript("OnTextChanged",function(self)
-		if not self.GetText or A.combat() then return end
-		local s=self:GetText()
-		if not A.restricted(s) and type(s)=="string" then offset=0;filter=s:lower();page=1;pcall(render) end
-	end)
-	finder:SetScript("OnEnterPressed",function(self)
-		self:ClearFocus()
-		if filter~="" and not A.combat() then C.command("find "..filter) end
-	end)
-	finder:SetScript("OnEscapePressed",function(self) self:SetText("");self:ClearFocus() end)
+	finder:SetScript("OnTextChanged",changed)
+ finder:SetScript("OnEnterPressed",enter)
+ finder:SetScript("OnEscapePressed",escape)
 
 for i=1,5 do button(20,-65-(i-1)*40,164,"tab"..i) end
 	for i=1,9 do controls[i]=U.button(220+((i-1)%2)*284,-121-math.floor((i-1)/2)*38,276,"",invokeControl,nil,32) end
@@ -306,7 +342,7 @@ end
 function C.openStyles()
  if not panel or C.host~=panel or not panel:IsShown() then C.command("") end
  if panel and C.host==panel then
-  finder:SetText("");filter="";offset=0;page=5;draftLook=nil;render()
+  filter="";finder:SetText("");offset=0;page=5;draftLook=nil;render()
  end
 end
 function C.findSetting(s)

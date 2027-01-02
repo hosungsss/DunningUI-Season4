@@ -12,7 +12,7 @@ function C.latest() return repeats>1 and log[cursor].." x"..repeats or log[curso
 function C.log()
 	for i=1,#log do print(i,i==1 and C.latest() or log[(cursor-i)%12+1]) end
 end
-local protect,scene=false,"FIELD"
+local scene="FIELD"
 local function instance()
 	local ok,inside,kind=A.call("instance")
 	if ok and not A.restricted(inside) and inside==true and not A.restricted(kind) then
@@ -40,14 +40,14 @@ function C.isolate(m)
 	m.attempt,m.good,m.waiting=nil,nil,nil
 	if isolated[m[1]] then return end
 	C.incident(m[1],"ISOLATED");isolated[m[1]]=true;C.trace(m[1],"ISOLATED");C.note("ISOLATED")
-	if isolated.Display and isolated.Coordinates then protect=true end
+	if isolated.Display and isolated.Coordinates then C.needsProtection=true end
 end
 function C.clearIsolation(name)
-	isolated[name]=nil;protect=isolated.Display and isolated.Coordinates
+	isolated[name]=nil;C.needsProtection=isolated.Display and isolated.Coordinates
 end
 function C.protect()
-	if not protect or A.combat() then return end
-	protect=false
+	if not C.needsProtection or A.combat() then return end
+	C.needsProtection=nil
 	if not C.state(true) then
 		C.note("SAFETY");C.change("safe")
 		print(C.t("두 표시 모듈 격리. 안전 모드 /dmin diag|Both displays isolated. Safe mode /dmin diag"))

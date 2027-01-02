@@ -69,7 +69,7 @@ local function paint(live)
 		impact=A.impact(true,true)
 	end
 	local tint=state=="OK" and C.color() or state=="ERROR" and "|cffff647c" or "|cffffbf69"
-	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 6.1")
+	summary:SetText("HUD    "..tint..(cfg.hud and state or "OFF").."|r             Menu    "..(faults.Menu and "|cffff647cERROR" or C.color().."OK").."|r             Core 7.0")
 	fpsLabel:SetText((f and math.floor(f) or "-").." FPS                     "..(num(world) or "-").." ms                     "..C.color()..C.autoStatus().."|r")
 	local i,count=0,0
 	for k,flag in ("Display hud Coordinates coords Gryphons gryphon Windows move Vendor vendor Links url"):gmatch("(%a+) (%a+)") do
@@ -85,7 +85,7 @@ local function paint(live)
 		table.concat(modules,"   ",1,3),
 		table.concat(modules,"   ",4,6),
 		C.runtimeStatus(),
-		"Core 6.1   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
+		"Core 7.0   RECOVERED "..(history.RECOVERED or 0).."  ISOLATED "..(history.ISOLATED or 0).."   API ! "..impact,
 		"Overlap   "..(count>0 and table.concat(overlap," / ",1,count) or "-"),
 		t("정상 설정 사본    |Snapshot    ")..(C.snapshot() and "OK" or "–").."    "..C.latest()
 	},"\n\n"))
@@ -100,7 +100,7 @@ function C.dashboard()
 		box:SetScript("OnHide",resetDashboard)
 	end
 	U.mount(box)
-	U.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.4.2|Health 4.4.2"),"GameFontNormalLarge")
+	U.label(20,-19,"|cff58f2cfDunningUI|r  /  "..t("시스템 진단 4.5.2|Health 4.5.2"),"GameFontNormalLarge")
 	summary=U.label(22,-51)
 	fpsLabel=U.label(22,-81,"","GameFontNormalLarge")
 	lines=U.label(22,-127,"","GameFontHighlightSmall")

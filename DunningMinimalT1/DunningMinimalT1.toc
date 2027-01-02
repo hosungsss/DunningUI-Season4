@@ -1,9 +1,9 @@
 ## Interface: 120107, 120200
-## Title: DunningUI Season 4 | 4.4.2
-## X-Edition: Memory Stabilization Edition
+## Title: DunningUI Season 4 | 4.5.2
+## X-Edition: Memory Optimization & Stability Edition
 ## Author: 아즈샤라 호드 더닝 / Dunning (Azshara Horde)
 ## X-Website: https://github.com/hosungsss/DunningUI-Season4
-## Version: 4.4.2
+## Version: 4.5.2
 ## IconTexture: Interface\AddOns\DunningMinimalT1\Icon.tga
 ## SavedVariables: DunningGameAccountT1, DunningProfiles24T1, DunningUILanguage
 ## SavedVariablesPerCharacter: DunningGameCharacterT1, DunningLocal24T1, DunningMinimalT1DB, DunningMinimalT1History, DunningMinimalT1Positions, DunningMinimalT1Layouts, DunningMinimalT1Prefs, DunningLauncherT1

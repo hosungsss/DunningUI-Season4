@@ -1,0 +1,617 @@
+results/api452.log
+PASS snapshots, ownership, simulated new build, rename, proposal, draft PR, deduplication and parse error
+
+results/bench421short-452.log
+zip core shared options game studio utility bags diagnostics warm repeat10 reads
+koKR 163.473 217.286 287.308 345.325 385.827 474.521 476.088 518.316 634.302 -0.281 8
+enUS 163.446 216.06 285.973 343.993 384.458 473.152 474.719 516.947 632.861 -0.281 8
+deDE 164.672 222.718 292.666 350.689 391.188 479.882 481.448 523.677 639.631 -0.281 8
+frFR 164.697 222.979 292.957 350.978 391.48 480.175 481.741 523.97 639.932 -0.281 8
+esES 164.672 222.76 292.725 350.743 391.24 479.935 481.501 523.729 639.678 -0.281 8
+itIT 164.669 222.586 292.544 350.566 391.066 479.761 481.327 523.556 639.505 -0.281 8
+ptBR 164.636 222.647 292.618 350.642 391.141 479.835 481.401 523.63 639.587 -0.281 8
+ruRU 165.067 225.874 296.075 354.113 394.631 483.325 484.892 527.12 643.136 -0.281 8
+zhCN 164.64 222.351 292.298 350.313 390.814 479.509 481.075 523.304 639.253 -0.281 8
+zhTW 164.634 222.383 292.33 350.349 390.85 479.544 481.11 523.339 639.285 -0.281 8
+jaJP 164.763 223.383 293.42 351.444 391.951 480.646 482.212 524.44 640.401 -0.281 8
+trTR 164.688 222.569 292.646 350.672 391.179 479.873 481.439 523.668 639.622 -0.281 8
+koKR 160.049 216.253 286.056 343.831 383.727 470.554 472.261 514.651 631.77 -0.281 8
+enUS 160.022 215.026 284.721 342.499 382.357 469.185 470.892 513.282 630.329 -0.281 8
+deDE 161.248 221.685 291.414 349.195 389.087 475.914 477.621 520.012 637.099 -0.281 8
+frFR 161.273 221.946 291.705 349.483 389.38 476.207 477.914 520.305 637.399 -0.281 8
+esES 161.248 221.727 291.473 349.249 389.14 475.967 477.674 520.064 637.146 -0.281 8
+itIT 161.245 221.553 291.292 349.072 388.966 475.793 477.5 519.891 636.973 -0.281 8
+ptBR 161.212 221.614 291.366 349.147 389.04 475.867 477.574 519.965 637.055 -0.281 8
+ruRU 161.644 224.841 294.823 352.619 392.53 479.357 481.064 523.455 640.604 -0.281 8
+zhCN 161.216 221.317 291.046 348.819 388.714 475.541 477.248 519.639 636.721 -0.281 8
+zhTW 161.21 221.35 291.078 348.854 388.749 475.576 477.283 519.674 636.753 -0.281 8
+jaJP 161.339 222.35 292.168 349.95 389.851 476.678 478.385 520.775 637.869 -0.281 8
+trTR 161.265 221.536 291.394 349.178 389.078 475.905 477.612 520.003 637.09 -0.281 8
+
+results/bytes441-452.log
+zip locale core shared options game studio utility bags diagnostics
+DunningUI_Season4_4.5.1.zip koKR 167396 55105 71702 59410 41474 90823 1604 43242
+DunningUI_Season4_4.5.1.zip enUS 167369 53876 71591 59413 41436 90823 1604 43242
+DunningUI_Season4_4.5.1.zip deDE 168624 59439 71627 59416 41470 90823 1604 43242
+DunningUI_Season4_4.5.1.zip frFR 168650 59681 71657 59413 41475 90823 1604 43242
+DunningUI_Season4_4.5.1.zip esES 168624 59482 71644 59411 41469 90823 1604 43242
+DunningUI_Season4_4.5.1.zip itIT 168621 59307 71637 59415 41472 90823 1604 43242
+DunningUI_Season4_4.5.1.zip ptBR 168587 59404 71650 59416 41471 90823 1604 43242
+DunningUI_Season4_4.5.1.zip ruRU 169029 62266 71886 59431 41490 90823 1604 43242
+DunningUI_Season4_4.5.1.zip zhCN 168591 59096 71626 59408 41473 90823 1604 43242
+DunningUI_Season4_4.5.1.zip zhTW 168585 59135 71626 59411 41473 90823 1604 43242
+DunningUI_Season4_4.5.1.zip jaJP 168717 60027 71718 59417 41479 90823 1604 43242
+DunningUI_Season4_4.5.1.zip trTR 168641 59270 71758 59419 41479 90823 1604 43242
+DunningUI_Season4_4.5.2.zip koKR 163890 57553 71478 59162 40853 88911 1748 43408
+DunningUI_Season4_4.5.2.zip enUS 163863 56324 71367 59165 40815 88911 1748 43408
+DunningUI_Season4_4.5.2.zip deDE 165118 61887 71403 59168 40849 88911 1748 43408
+DunningUI_Season4_4.5.2.zip frFR 165144 62129 71433 59165 40854 88911 1748 43408
+DunningUI_Season4_4.5.2.zip esES 165118 61930 71420 59163 40848 88911 1748 43408
+DunningUI_Season4_4.5.2.zip itIT 165115 61755 71413 59167 40851 88911 1748 43408
+DunningUI_Season4_4.5.2.zip ptBR 165081 61852 71426 59168 40850 88911 1748 43408
+DunningUI_Season4_4.5.2.zip ruRU 165523 64714 71662 59183 40869 88911 1748 43408
+DunningUI_Season4_4.5.2.zip zhCN 165085 61544 71402 59160 40852 88911 1748 43408
+DunningUI_Season4_4.5.2.zip zhTW 165079 61583 71402 59163 40852 88911 1748 43408
+DunningUI_Season4_4.5.2.zip jaJP 165211 62475 71494 59169 40858 88911 1748 43408
+DunningUI_Season4_4.5.2.zip trTR 165135 61718 71534 59171 40858 88911 1748 43408
+
+results/checks430-452.log
+PASS peak invalid reset API guard restore ASCII language buttons
+
+results/checks431-452.log
+PASS independent ticker, HUD off, combat, 750, bad return, NaN, invalid restart, history cap, cancellation
+PASS partial, delta, restart, combat, invalid, recovery, hidden, rearm, full, bounded, no writes
+
+results/checks440-452.log
+PASS 42 ordered initial pairs, full registration, Studio reopen
+PASS rejected timer with synchronous and late callbacks, fallback remains live
+
+results/checks450-452.log
+PASS shared host, spec change, rolling five samples, independent ticker, HUD off, combat, 750, bad return, NaN, invalid restart, history cap, cancellation
+PASS partial, delta, restart, combat, invalid, recovery, hidden, rearm, full, bounded, no writes
+
+results/combat452.log
+DunningUI_Season4_4.5.1.zip UI buttons, hover rows, textures through diagnostics (26, 7, 29)
+DunningUI_Season4_4.5.1.zip 100 mock combats / 60000 frames / 1000 slow frames PASS, retained KiB 0.140625
+DunningUI_Season4_4.5.2.zip UI buttons, hover rows, textures through diagnostics (26, 7, 29)
+DunningUI_Season4_4.5.2.zip 100 mock combats / 60000 frames / 1000 slow frames PASS, retained KiB 0.140625
+
+results/compare_ui3-452.log
+DunningUI_Season4_4.5.1.zip koKR cmd('') 26
+DunningUI_Season4_4.5.1.zip koKR tab(2) 26
+DunningUI_Season4_4.5.1.zip koKR tab(3) 26
+DunningUI_Season4_4.5.1.zip koKR tab(4) 27
+DunningUI_Season4_4.5.1.zip koKR tab(5) 21
+DunningUI_Season4_4.5.1.zip koKR cmd('setup') 5
+DunningUI_Season4_4.5.1.zip koKR cmd('compat') 8
+DunningUI_Season4_4.5.1.zip koKR cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip koKR cmd('studio') 27
+DunningUI_Season4_4.5.1.zip koKR cmd('game') 26
+DunningUI_Season4_4.5.1.zip koKR cmd('diag') 9
+DunningUI_Season4_4.5.1.zip koKR cmd('lang') 23
+DunningUI_Season4_4.5.1.zip enUS cmd('') 26
+DunningUI_Season4_4.5.1.zip enUS tab(2) 26
+DunningUI_Season4_4.5.1.zip enUS tab(3) 26
+DunningUI_Season4_4.5.1.zip enUS tab(4) 27
+DunningUI_Season4_4.5.1.zip enUS tab(5) 21
+DunningUI_Season4_4.5.1.zip enUS cmd('setup') 5
+DunningUI_Season4_4.5.1.zip enUS cmd('compat') 8
+DunningUI_Season4_4.5.1.zip enUS cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip enUS cmd('studio') 27
+DunningUI_Season4_4.5.1.zip enUS cmd('game') 26
+DunningUI_Season4_4.5.1.zip enUS cmd('diag') 9
+DunningUI_Season4_4.5.1.zip enUS cmd('lang') 23
+DunningUI_Season4_4.5.1.zip deDE cmd('') 26
+DunningUI_Season4_4.5.1.zip deDE tab(2) 26
+DunningUI_Season4_4.5.1.zip deDE tab(3) 26
+DunningUI_Season4_4.5.1.zip deDE tab(4) 27
+DunningUI_Season4_4.5.1.zip deDE tab(5) 21
+DunningUI_Season4_4.5.1.zip deDE cmd('setup') 5
+DunningUI_Season4_4.5.1.zip deDE cmd('compat') 8
+DunningUI_Season4_4.5.1.zip deDE cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip deDE cmd('studio') 27
+DunningUI_Season4_4.5.1.zip deDE cmd('game') 26
+DunningUI_Season4_4.5.1.zip deDE cmd('diag') 9
+DunningUI_Season4_4.5.1.zip deDE cmd('lang') 23
+DunningUI_Season4_4.5.1.zip frFR cmd('') 26
+DunningUI_Season4_4.5.1.zip frFR tab(2) 26
+DunningUI_Season4_4.5.1.zip frFR tab(3) 26
+DunningUI_Season4_4.5.1.zip frFR tab(4) 27
+DunningUI_Season4_4.5.1.zip frFR tab(5) 21
+DunningUI_Season4_4.5.1.zip frFR cmd('setup') 5
+DunningUI_Season4_4.5.1.zip frFR cmd('compat') 8
+DunningUI_Season4_4.5.1.zip frFR cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip frFR cmd('studio') 27
+DunningUI_Season4_4.5.1.zip frFR cmd('game') 26
+DunningUI_Season4_4.5.1.zip frFR cmd('diag') 9
+DunningUI_Season4_4.5.1.zip frFR cmd('lang') 23
+DunningUI_Season4_4.5.1.zip esES cmd('') 26
+DunningUI_Season4_4.5.1.zip esES tab(2) 26
+DunningUI_Season4_4.5.1.zip esES tab(3) 26
+DunningUI_Season4_4.5.1.zip esES tab(4) 27
+DunningUI_Season4_4.5.1.zip esES tab(5) 21
+DunningUI_Season4_4.5.1.zip esES cmd('setup') 5
+DunningUI_Season4_4.5.1.zip esES cmd('compat') 8
+DunningUI_Season4_4.5.1.zip esES cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip esES cmd('studio') 27
+DunningUI_Season4_4.5.1.zip esES cmd('game') 26
+DunningUI_Season4_4.5.1.zip esES cmd('diag') 9
+DunningUI_Season4_4.5.1.zip esES cmd('lang') 23
+DunningUI_Season4_4.5.1.zip itIT cmd('') 26
+DunningUI_Season4_4.5.1.zip itIT tab(2) 26
+DunningUI_Season4_4.5.1.zip itIT tab(3) 26
+DunningUI_Season4_4.5.1.zip itIT tab(4) 27
+DunningUI_Season4_4.5.1.zip itIT tab(5) 21
+DunningUI_Season4_4.5.1.zip itIT cmd('setup') 5
+DunningUI_Season4_4.5.1.zip itIT cmd('compat') 8
+DunningUI_Season4_4.5.1.zip itIT cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip itIT cmd('studio') 27
+DunningUI_Season4_4.5.1.zip itIT cmd('game') 26
+DunningUI_Season4_4.5.1.zip itIT cmd('diag') 9
+DunningUI_Season4_4.5.1.zip itIT cmd('lang') 23
+DunningUI_Season4_4.5.1.zip ptBR cmd('') 26
+DunningUI_Season4_4.5.1.zip ptBR tab(2) 26
+DunningUI_Season4_4.5.1.zip ptBR tab(3) 26
+DunningUI_Season4_4.5.1.zip ptBR tab(4) 27
+DunningUI_Season4_4.5.1.zip ptBR tab(5) 21
+DunningUI_Season4_4.5.1.zip ptBR cmd('setup') 5
+DunningUI_Season4_4.5.1.zip ptBR cmd('compat') 8
+DunningUI_Season4_4.5.1.zip ptBR cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip ptBR cmd('studio') 27
+DunningUI_Season4_4.5.1.zip ptBR cmd('game') 26
+DunningUI_Season4_4.5.1.zip ptBR cmd('diag') 9
+DunningUI_Season4_4.5.1.zip ptBR cmd('lang') 23
+DunningUI_Season4_4.5.1.zip ruRU cmd('') 26
+DunningUI_Season4_4.5.1.zip ruRU tab(2) 26
+DunningUI_Season4_4.5.1.zip ruRU tab(3) 26
+DunningUI_Season4_4.5.1.zip ruRU tab(4) 27
+DunningUI_Season4_4.5.1.zip ruRU tab(5) 21
+DunningUI_Season4_4.5.1.zip ruRU cmd('setup') 5
+DunningUI_Season4_4.5.1.zip ruRU cmd('compat') 8
+DunningUI_Season4_4.5.1.zip ruRU cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip ruRU cmd('studio') 27
+DunningUI_Season4_4.5.1.zip ruRU cmd('game') 26
+DunningUI_Season4_4.5.1.zip ruRU cmd('diag') 9
+DunningUI_Season4_4.5.1.zip ruRU cmd('lang') 23
+DunningUI_Season4_4.5.1.zip zhCN cmd('') 26
+DunningUI_Season4_4.5.1.zip zhCN tab(2) 26
+DunningUI_Season4_4.5.1.zip zhCN tab(3) 26
+DunningUI_Season4_4.5.1.zip zhCN tab(4) 27
+DunningUI_Season4_4.5.1.zip zhCN tab(5) 21
+DunningUI_Season4_4.5.1.zip zhCN cmd('setup') 5
+DunningUI_Season4_4.5.1.zip zhCN cmd('compat') 8
+DunningUI_Season4_4.5.1.zip zhCN cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip zhCN cmd('studio') 27
+DunningUI_Season4_4.5.1.zip zhCN cmd('game') 26
+DunningUI_Season4_4.5.1.zip zhCN cmd('diag') 9
+DunningUI_Season4_4.5.1.zip zhCN cmd('lang') 23
+DunningUI_Season4_4.5.1.zip zhTW cmd('') 26
+DunningUI_Season4_4.5.1.zip zhTW tab(2) 26
+DunningUI_Season4_4.5.1.zip zhTW tab(3) 26
+DunningUI_Season4_4.5.1.zip zhTW tab(4) 27
+DunningUI_Season4_4.5.1.zip zhTW tab(5) 21
+DunningUI_Season4_4.5.1.zip zhTW cmd('setup') 5
+DunningUI_Season4_4.5.1.zip zhTW cmd('compat') 8
+DunningUI_Season4_4.5.1.zip zhTW cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip zhTW cmd('studio') 27
+DunningUI_Season4_4.5.1.zip zhTW cmd('game') 26
+DunningUI_Season4_4.5.1.zip zhTW cmd('diag') 9
+DunningUI_Season4_4.5.1.zip zhTW cmd('lang') 23
+DunningUI_Season4_4.5.1.zip jaJP cmd('') 26
+DunningUI_Season4_4.5.1.zip jaJP tab(2) 26
+DunningUI_Season4_4.5.1.zip jaJP tab(3) 26
+DunningUI_Season4_4.5.1.zip jaJP tab(4) 27
+DunningUI_Season4_4.5.1.zip jaJP tab(5) 21
+DunningUI_Season4_4.5.1.zip jaJP cmd('setup') 5
+DunningUI_Season4_4.5.1.zip jaJP cmd('compat') 8
+DunningUI_Season4_4.5.1.zip jaJP cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip jaJP cmd('studio') 27
+DunningUI_Season4_4.5.1.zip jaJP cmd('game') 26
+DunningUI_Season4_4.5.1.zip jaJP cmd('diag') 9
+DunningUI_Season4_4.5.1.zip jaJP cmd('lang') 23
+DunningUI_Season4_4.5.1.zip trTR cmd('') 26
+DunningUI_Season4_4.5.1.zip trTR tab(2) 26
+DunningUI_Season4_4.5.1.zip trTR tab(3) 26
+DunningUI_Season4_4.5.1.zip trTR tab(4) 27
+DunningUI_Season4_4.5.1.zip trTR tab(5) 21
+DunningUI_Season4_4.5.1.zip trTR cmd('setup') 5
+DunningUI_Season4_4.5.1.zip trTR cmd('compat') 8
+DunningUI_Season4_4.5.1.zip trTR cmd('profiles') 15
+DunningUI_Season4_4.5.1.zip trTR cmd('studio') 27
+DunningUI_Season4_4.5.1.zip trTR cmd('game') 26
+DunningUI_Season4_4.5.1.zip trTR cmd('diag') 9
+DunningUI_Season4_4.5.1.zip trTR cmd('lang') 23
+DunningUI_Season4_4.5.2.zip koKR cmd('') 26
+DunningUI_Season4_4.5.2.zip koKR tab(2) 26
+DunningUI_Season4_4.5.2.zip koKR tab(3) 26
+DunningUI_Season4_4.5.2.zip koKR tab(4) 27
+DunningUI_Season4_4.5.2.zip koKR tab(5) 21
+DunningUI_Season4_4.5.2.zip koKR cmd('setup') 5
+DunningUI_Season4_4.5.2.zip koKR cmd('compat') 8
+DunningUI_Season4_4.5.2.zip koKR cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip koKR cmd('studio') 27
+DunningUI_Season4_4.5.2.zip koKR cmd('game') 26
+DunningUI_Season4_4.5.2.zip koKR cmd('diag') 9
+DunningUI_Season4_4.5.2.zip koKR cmd('lang') 23
+DunningUI_Season4_4.5.2.zip enUS cmd('') 26
+DunningUI_Season4_4.5.2.zip enUS tab(2) 26
+DunningUI_Season4_4.5.2.zip enUS tab(3) 26
+DunningUI_Season4_4.5.2.zip enUS tab(4) 27
+DunningUI_Season4_4.5.2.zip enUS tab(5) 21
+DunningUI_Season4_4.5.2.zip enUS cmd('setup') 5
+DunningUI_Season4_4.5.2.zip enUS cmd('compat') 8
+DunningUI_Season4_4.5.2.zip enUS cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip enUS cmd('studio') 27
+DunningUI_Season4_4.5.2.zip enUS cmd('game') 26
+DunningUI_Season4_4.5.2.zip enUS cmd('diag') 9
+DunningUI_Season4_4.5.2.zip enUS cmd('lang') 23
+DunningUI_Season4_4.5.2.zip deDE cmd('') 26
+DunningUI_Season4_4.5.2.zip deDE tab(2) 26
+DunningUI_Season4_4.5.2.zip deDE tab(3) 26
+DunningUI_Season4_4.5.2.zip deDE tab(4) 27
+DunningUI_Season4_4.5.2.zip deDE tab(5) 21
+DunningUI_Season4_4.5.2.zip deDE cmd('setup') 5
+DunningUI_Season4_4.5.2.zip deDE cmd('compat') 8
+DunningUI_Season4_4.5.2.zip deDE cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip deDE cmd('studio') 27
+DunningUI_Season4_4.5.2.zip deDE cmd('game') 26
+DunningUI_Season4_4.5.2.zip deDE cmd('diag') 9
+DunningUI_Season4_4.5.2.zip deDE cmd('lang') 23
+DunningUI_Season4_4.5.2.zip frFR cmd('') 26
+DunningUI_Season4_4.5.2.zip frFR tab(2) 26
+DunningUI_Season4_4.5.2.zip frFR tab(3) 26
+DunningUI_Season4_4.5.2.zip frFR tab(4) 27
+DunningUI_Season4_4.5.2.zip frFR tab(5) 21
+DunningUI_Season4_4.5.2.zip frFR cmd('setup') 5
+DunningUI_Season4_4.5.2.zip frFR cmd('compat') 8
+DunningUI_Season4_4.5.2.zip frFR cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip frFR cmd('studio') 27
+DunningUI_Season4_4.5.2.zip frFR cmd('game') 26
+DunningUI_Season4_4.5.2.zip frFR cmd('diag') 9
+DunningUI_Season4_4.5.2.zip frFR cmd('lang') 23
+DunningUI_Season4_4.5.2.zip esES cmd('') 26
+DunningUI_Season4_4.5.2.zip esES tab(2) 26
+DunningUI_Season4_4.5.2.zip esES tab(3) 26
+DunningUI_Season4_4.5.2.zip esES tab(4) 27
+DunningUI_Season4_4.5.2.zip esES tab(5) 21
+DunningUI_Season4_4.5.2.zip esES cmd('setup') 5
+DunningUI_Season4_4.5.2.zip esES cmd('compat') 8
+DunningUI_Season4_4.5.2.zip esES cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip esES cmd('studio') 27
+DunningUI_Season4_4.5.2.zip esES cmd('game') 26
+DunningUI_Season4_4.5.2.zip esES cmd('diag') 9
+DunningUI_Season4_4.5.2.zip esES cmd('lang') 23
+DunningUI_Season4_4.5.2.zip itIT cmd('') 26
+DunningUI_Season4_4.5.2.zip itIT tab(2) 26
+DunningUI_Season4_4.5.2.zip itIT tab(3) 26
+DunningUI_Season4_4.5.2.zip itIT tab(4) 27
+DunningUI_Season4_4.5.2.zip itIT tab(5) 21
+DunningUI_Season4_4.5.2.zip itIT cmd('setup') 5
+DunningUI_Season4_4.5.2.zip itIT cmd('compat') 8
+DunningUI_Season4_4.5.2.zip itIT cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip itIT cmd('studio') 27
+DunningUI_Season4_4.5.2.zip itIT cmd('game') 26
+DunningUI_Season4_4.5.2.zip itIT cmd('diag') 9
+DunningUI_Season4_4.5.2.zip itIT cmd('lang') 23
+DunningUI_Season4_4.5.2.zip ptBR cmd('') 26
+DunningUI_Season4_4.5.2.zip ptBR tab(2) 26
+DunningUI_Season4_4.5.2.zip ptBR tab(3) 26
+DunningUI_Season4_4.5.2.zip ptBR tab(4) 27
+DunningUI_Season4_4.5.2.zip ptBR tab(5) 21
+DunningUI_Season4_4.5.2.zip ptBR cmd('setup') 5
+DunningUI_Season4_4.5.2.zip ptBR cmd('compat') 8
+DunningUI_Season4_4.5.2.zip ptBR cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip ptBR cmd('studio') 27
+DunningUI_Season4_4.5.2.zip ptBR cmd('game') 26
+DunningUI_Season4_4.5.2.zip ptBR cmd('diag') 9
+DunningUI_Season4_4.5.2.zip ptBR cmd('lang') 23
+DunningUI_Season4_4.5.2.zip ruRU cmd('') 26
+DunningUI_Season4_4.5.2.zip ruRU tab(2) 26
+DunningUI_Season4_4.5.2.zip ruRU tab(3) 26
+DunningUI_Season4_4.5.2.zip ruRU tab(4) 27
+DunningUI_Season4_4.5.2.zip ruRU tab(5) 21
+DunningUI_Season4_4.5.2.zip ruRU cmd('setup') 5
+DunningUI_Season4_4.5.2.zip ruRU cmd('compat') 8
+DunningUI_Season4_4.5.2.zip ruRU cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip ruRU cmd('studio') 27
+DunningUI_Season4_4.5.2.zip ruRU cmd('game') 26
+DunningUI_Season4_4.5.2.zip ruRU cmd('diag') 9
+DunningUI_Season4_4.5.2.zip ruRU cmd('lang') 23
+DunningUI_Season4_4.5.2.zip zhCN cmd('') 26
+DunningUI_Season4_4.5.2.zip zhCN tab(2) 26
+DunningUI_Season4_4.5.2.zip zhCN tab(3) 26
+DunningUI_Season4_4.5.2.zip zhCN tab(4) 27
+DunningUI_Season4_4.5.2.zip zhCN tab(5) 21
+DunningUI_Season4_4.5.2.zip zhCN cmd('setup') 5
+DunningUI_Season4_4.5.2.zip zhCN cmd('compat') 8
+DunningUI_Season4_4.5.2.zip zhCN cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip zhCN cmd('studio') 27
+DunningUI_Season4_4.5.2.zip zhCN cmd('game') 26
+DunningUI_Season4_4.5.2.zip zhCN cmd('diag') 9
+DunningUI_Season4_4.5.2.zip zhCN cmd('lang') 23
+DunningUI_Season4_4.5.2.zip zhTW cmd('') 26
+DunningUI_Season4_4.5.2.zip zhTW tab(2) 26
+DunningUI_Season4_4.5.2.zip zhTW tab(3) 26
+DunningUI_Season4_4.5.2.zip zhTW tab(4) 27
+DunningUI_Season4_4.5.2.zip zhTW tab(5) 21
+DunningUI_Season4_4.5.2.zip zhTW cmd('setup') 5
+DunningUI_Season4_4.5.2.zip zhTW cmd('compat') 8
+DunningUI_Season4_4.5.2.zip zhTW cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip zhTW cmd('studio') 27
+DunningUI_Season4_4.5.2.zip zhTW cmd('game') 26
+DunningUI_Season4_4.5.2.zip zhTW cmd('diag') 9
+DunningUI_Season4_4.5.2.zip zhTW cmd('lang') 23
+DunningUI_Season4_4.5.2.zip jaJP cmd('') 26
+DunningUI_Season4_4.5.2.zip jaJP tab(2) 26
+DunningUI_Season4_4.5.2.zip jaJP tab(3) 26
+DunningUI_Season4_4.5.2.zip jaJP tab(4) 27
+DunningUI_Season4_4.5.2.zip jaJP tab(5) 21
+DunningUI_Season4_4.5.2.zip jaJP cmd('setup') 5
+DunningUI_Season4_4.5.2.zip jaJP cmd('compat') 8
+DunningUI_Season4_4.5.2.zip jaJP cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip jaJP cmd('studio') 27
+DunningUI_Season4_4.5.2.zip jaJP cmd('game') 26
+DunningUI_Season4_4.5.2.zip jaJP cmd('diag') 9
+DunningUI_Season4_4.5.2.zip jaJP cmd('lang') 23
+DunningUI_Season4_4.5.2.zip trTR cmd('') 26
+DunningUI_Season4_4.5.2.zip trTR tab(2) 26
+DunningUI_Season4_4.5.2.zip trTR tab(3) 26
+DunningUI_Season4_4.5.2.zip trTR tab(4) 27
+DunningUI_Season4_4.5.2.zip trTR tab(5) 21
+DunningUI_Season4_4.5.2.zip trTR cmd('setup') 5
+DunningUI_Season4_4.5.2.zip trTR cmd('compat') 8
+DunningUI_Season4_4.5.2.zip trTR cmd('profiles') 15
+DunningUI_Season4_4.5.2.zip trTR cmd('studio') 27
+DunningUI_Season4_4.5.2.zip trTR cmd('game') 26
+DunningUI_Season4_4.5.2.zip trTR cmd('diag') 9
+DunningUI_Season4_4.5.2.zip trTR cmd('lang') 23
+PASS 12 locales x 12 menu paths, button texts and keys
+
+results/extended422short-452.log
+zip core shared options game studio utility bags diagnostics warm repeat10 reads objects
+koKR 165.388 219.204 289.268 347.285 387.787 475.731 477.298 519.667 679.824 -0.461 8 51
+enUS 166.018 218.634 288.589 346.609 387.074 475.019 476.585 518.954 679.04 -0.461 8 51
+deDE 167.243 225.292 295.282 353.306 393.804 481.748 483.314 525.684 685.81 -0.461 8 51
+frFR 167.269 225.554 295.573 353.594 394.097 482.041 483.607 525.977 686.11 -0.461 8 51
+esES 167.243 225.334 295.341 353.359 393.856 481.801 483.367 525.736 685.856 -0.461 8 51
+itIT 167.24 225.16 295.16 353.183 393.683 481.627 483.193 525.562 685.684 -0.461 8 51
+ptBR 167.207 225.222 295.234 353.258 393.757 481.701 483.268 525.637 685.766 -0.461 8 51
+ruRU 167.639 228.448 298.691 356.729 397.247 485.191 486.758 529.127 689.314 -0.461 8 51
+zhCN 167.211 224.925 294.914 352.93 393.431 481.375 482.941 525.311 685.432 -0.461 8 51
+zhTW 167.205 224.957 294.946 352.965 393.466 481.41 482.977 525.346 685.464 -0.461 8 51
+jaJP 167.334 225.957 296.036 354.061 394.567 482.512 484.078 526.447 686.58 -0.461 8 51
+trTR 167.26 225.144 295.262 353.288 393.795 481.739 483.306 525.675 685.801 -0.461 8 51
+koKR 161.964 218.171 288.016 345.791 385.687 472.482 474.049 516.439 676.948 -0.461 8 51
+enUS 162.594 217.601 287.337 345.115 384.974 471.77 473.336 515.727 676.164 -0.461 8 51
+deDE 163.819 224.259 294.03 351.812 391.703 478.499 480.065 522.456 682.934 -0.461 8 51
+frFR 163.845 224.521 294.321 352.1 391.996 478.792 480.358 522.749 683.234 -0.461 8 51
+esES 163.819 224.301 294.089 351.865 391.756 478.552 480.118 522.509 682.98 -0.461 8 51
+itIT 163.816 224.127 293.908 351.688 391.582 478.378 479.944 522.335 682.808 -0.461 8 51
+ptBR 163.783 224.188 293.982 351.764 391.656 478.452 480.019 522.409 682.89 -0.461 8 51
+ruRU 164.215 227.415 297.439 355.235 395.146 481.942 483.509 525.899 686.438 -0.461 8 51
+zhCN 163.787 223.892 293.662 351.436 391.33 478.126 479.692 522.083 682.556 -0.461 8 51
+zhTW 163.781 223.924 293.694 351.471 391.365 478.161 479.728 522.118 682.588 -0.461 8 51
+jaJP 163.91 224.924 294.784 352.566 392.467 479.263 480.829 523.22 683.704 -0.461 8 51
+trTR 163.836 224.11 294.01 351.794 391.694 478.49 480.057 522.447 682.925 -0.461 8 51
+
+results/gate452.log
+zip core shared options game studio utility bags diagnostics warm repeat100 reads
+DunningUI_Season4_4.5.2.zip 160.049 216.253 286.056 343.831 383.727 470.554 472.261 514.651 631.785 -0.297 8
+DunningUI_Season4_4.5.2.zip 160.049 216.253 286.056 343.831 383.727 470.554 472.261 514.651 631.785 -0.297 8
+DunningUI_Season4_4.5.2.zip 160.049 216.253 286.056 343.831 383.727 470.554 472.261 514.651 631.785 -0.297 8
+
+Traceback (most recent call last):
+  File ".\offline.py", line 7, in <module>
+    runpy.run_path(sys.argv[0],run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "ci37.py", line 66, in <module>
+    assert r[0]<=160 and r[7]<=450 and r[8]<=550 and r[9]<=.5 and r[10]==8,r
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [160.049, 216.253, 286.056, 343.831, 383.727, 470.554, 472.261, 514.651, 631.785, -0.297, 8.0]
+
+results/labels5-452.log
+PASS 12 locales x 29 labels, preview cancellation and preset paging
+
+results/perf452.log
+constant median wall us/call 2.6374 2.7712 change % 5.07
+variable median wall us/call 4.1555 4.1583 change % 0.07
+map median wall us/call 2.3328 2.2616 change % -3.05
+frame median wall us/call 0.3935 0.4093 change % 4.02
+constant process CPU us/tick 2.2656 2.0312 change % -10.34
+variable process CPU us/tick 4.1927 3.8021 change % -9.32
+map process CPU us/tick 2.3438 2.1615 change % -7.78
+
+results/pool5-452.log
+PASS 100 cycles x 6 screens, owner tooltip, compat toggles, caption cleanup. Mock objects / textures (102, 32)
+
+results/ptr-452.log
+zip core shared options game studio utility bags diagnostics warm repeat10 reads objects
+koKR 162.561 218.768 288.612 346.388 386.283 473.079 474.646 517.036 677.306 -0.461 8 51
+enUS 162.534 217.541 287.277 345.056 384.914 471.71 473.276 515.667 675.865 -0.461 8 51
+deDE 163.763 224.202 293.971 351.752 391.644 478.439 480.006 522.396 682.635 -0.461 8 51
+frFR 163.788 224.464 294.262 352.04 391.937 478.732 480.299 522.689 682.936 -0.461 8 51
+esES 163.763 224.244 294.029 351.806 391.696 478.492 480.059 522.449 682.682 -0.461 8 51
+itIT 163.76 224.07 293.849 351.629 391.522 478.318 479.885 522.275 682.509 -0.461 8 51
+ptBR 163.727 224.132 293.923 351.704 391.597 478.393 479.959 522.35 682.591 -0.461 8 51
+ruRU 164.158 227.358 297.38 355.176 395.087 481.883 483.449 525.84 686.14 -0.461 8 51
+zhCN 163.73 223.835 293.603 351.376 391.271 478.066 479.633 522.023 682.257 -0.461 8 51
+zhTW 163.725 223.867 293.635 351.411 391.306 478.102 479.668 522.059 682.289 -0.461 8 51
+jaJP 163.854 224.867 294.725 352.507 392.407 479.203 480.77 523.16 683.405 -0.461 8 51
+trTR 163.779 224.054 293.95 351.734 391.635 478.431 479.997 522.388 682.626 -0.461 8 51
+
+results/responsive452.log
+../DunningUI_Season4_4.5.1.zip 1 33 114.875
+p95 ms 0.1205
+p95 ms 0.0609
+dist/DunningUI_Season4_4.5.2.zip 1 33 114.875
+p95 ms 0.1211
+p95 ms 0.0581
+dist/DunningUI_Season4_4.5.2.zip 1 33 114.875
+p95 ms 0.1366
+p95 ms 0.0581
+../DunningUI_Season4_4.5.1.zip 1 33 114.875
+p95 ms 0.1267
+p95 ms 0.0607
+../DunningUI_Season4_4.5.1.zip 1 33 114.875
+p95 ms 0.1248
+p95 ms 0.0597
+dist/DunningUI_Season4_4.5.2.zip 1 33 114.875
+p95 ms 0.1259
+p95 ms 0.0602
+dist/DunningUI_Season4_4.5.2.zip 1 33 114.875
+p95 ms 0.1248
+p95 ms 0.0733
+../DunningUI_Season4_4.5.1.zip 1 33 114.875
+p95 ms 0.1261
+p95 ms 0.059
+../DunningUI_Season4_4.5.1.zip 1 33 114.875
+p95 ms 0.1537
+p95 ms 0.0685
+dist/DunningUI_Season4_4.5.2.zip 1 33 114.875
+p95 ms 0.1782
+p95 ms 0.0582
+
+results/stress432-452.log
+PASS 500 scenarios, 600 visits, sales / repairs (400, 500)
+200 (64, 0.0234375)
+400 (64, 0.1640625)
+600 (64, 0.3046875)
+800 (64, 0.4453125)
+1000 (64, -0.1015625)
+1200 (64, 0.0390625)
+1400 (64, 0.1796875)
+1600 (64, 0.3203125)
+1800 (64, -0.1640625)
+2000 (64, -0.0234375)
+2200 (64, 0.1171875)
+2400 (64, 0.2578125)
+2600 (64, 0.3984375)
+2800 (64, 0.5390625)
+3000 (64, -0.1328125)
+3200 (64, 0.0078125)
+3400 (64, 0.1484375)
+3600 (64, 0.2890625)
+3800 (64, 0.5703125)
+4000 (64, -0.1171875)
+4200 (64, 0.0234375)
+4400 (64, 0.1640625)
+4600 (64, 0.3046875)
+4800 (64, 0.4453125)
+5000 (64, -0.1015625)
+5200 (64, 0.0390625)
+5400 (64, 0.1796875)
+5600 (64, 0.3203125)
+5800 (64, 0.4609375)
+6000 (64, -0.1015625)
+6200 (64, 0.0390625)
+6400 (64, 0.1796875)
+6600 (64, 0.3203125)
+6800 (64, 0.4609375)
+7000 (64, -0.1640625)
+7200 (64, -0.0234375)
+7400 (64, 0.1171875)
+7600 (64, 0.2578125)
+7800 (64, 0.3984375)
+8000 (64, 0.5390625)
+8200 (64, -0.1328125)
+8400 (64, 0.0078125)
+8600 (64, 0.1484375)
+8800 (64, 0.2890625)
+9000 (64, 0.4296875)
+9200 (64, -0.1171875)
+9400 (64, 0.0234375)
+9600 (64, 0.1640625)
+9800 (64, 0.3046875)
+10000 (64, 0.4453125)
+PASS 10000 screen opens
+
+results/suite452.log
+114161 217e987e6e37264db9b313ffb47f1ed45e876d744a98baeec1667a13556f423f
+test422 PASS
+test421 PASS
+test420 PASS
+test416 PASS
+test415 PASS
+test414 PASS
+test412 PASS
+test411 PASS
+test410ui PASS
+test410 PASS
+test404 PASS
+test403 PASS
+test402 PASS
+test401 PASS
+locale_test PASS
+profile_test PASS
+launcher_test PASS
+testT1 PASS
+test_alpha1 PASS
+audit PASS
+game_test PASS
+test24 PASS
+test25 PASS
+test26 PASS
+test27 PASS
+test28 PASS
+test29 PASS
+test30 PASS
+test31 PASS
+test32 PASS
+test33 PASS
+studio_short PASS
+test36 PASS
+test37 PASS
+test38 PASS
+test39 PASS
+test40 PASS
+test41 PASS
+SUITES 38 OF 38 FULL
+
+results/timer452.log
+DunningUI_Season4_4.5.1.zip UI buttons, hover rows, textures through diagnostics (26, 7, 29)
+probe KiB 1.375 sample ns 403.6 hud tick ns 4633.1 varying ns 4796.1
+histogram and timer PASS
+DunningUI_Season4_4.5.2.zip UI buttons, hover rows, textures through diagnostics (26, 7, 29)
+probe KiB 0.375 sample ns 411.3 hud tick ns 2641.5 varying ns 9772.2
+histogram and timer PASS
+DunningUI_Season4_4.5.2.zip UI buttons, hover rows, textures through diagnostics (26, 7, 29)
+probe KiB 0.375 sample ns 418.6 hud tick ns 2228.3 varying ns 4750.7
+histogram and timer PASS
+DunningUI_Season4_4.5.1.zip UI buttons, hover rows, textures through diagnostics (26, 7, 29)
+probe KiB 1.375 sample ns 399.9 hud tick ns 2385.0 varying ns 4598.1
+histogram and timer PASS
+
+results/transition452.log
+koKR PASS 100 search combat transitions
+enUS PASS 100 search combat transitions
+deDE PASS 100 search combat transitions
+frFR PASS 100 search combat transitions
+esES PASS 100 search combat transitions
+itIT PASS 100 search combat transitions
+ptBR PASS 100 search combat transitions
+ruRU PASS 100 search combat transitions
+zhCN PASS 100 search combat transitions
+zhTW PASS 100 search combat transitions
+jaJP PASS 100 search combat transitions
+trTR PASS 100 search combat transitions
+
+results/vendor432-452.log
+PASS 50000 scenarios, 60000 visits, sales / repairs (40000, 50000)
+
+results/zip452.log
+PASS DunningMinimalT1\Loader.lua
+PASS DunningMinimalT1_Bags\Bags.lua
+PASS DunningMinimalT1_Diagnostics\Metrics.lua
+PASS DunningMinimalT1_Game\Game.lua
+PASS DunningMinimalT1_Options\Locales.lua
+PASS DunningMinimalT1_Shared\Layout.lua
+PASS DunningMinimalT1_Studio\Studio.lua
+PASS DunningMinimalT1_Utility\Windows.lua
+PASS 19 217e987e6e37264db9b313ffb47f1ed45e876d744a98baeec1667a13556f423f
+
+results/metadata-release.log
+Development ZIP 217e987e6e37264db9b313ffb47f1ed45e876d744a98baeec1667a13556f423f
+Release ZIP f3474735ea33e8278afc987d68a7b6824d476d1f7bb0fc1a0110f75b3824bca2
+Identical Lua and assets. Updated only ['DunningMinimalT1/DunningMinimalT1.toc', 'DunningMinimalT1/README.txt']

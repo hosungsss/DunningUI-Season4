@@ -1,4 +1,4 @@
--- Vendor Engine 3.4. A visit owns two independent, single-use permissions.
+-- Vendor Engine 4.0. A visit owns two independent, single-use permissions.
 local C=DunningMinimalT133Bridge
 if not C then return end
 local A=C.api
@@ -258,18 +258,20 @@ end
 local function update(event)
  local s=visit
  if event=="MERCHANT_CLOSED" then
-  visit=nil
+  visit=nil;C.merchantActive=nil
   if s then s.items=nil;s.credit=nil end
-  if s then C.lastVendor="Vendor 3.4 last SELL="..s.sale.." REPAIR="..s.fix.." STOP="..(s.stop or "-").." initialJunk="..(s.initial or "?").." quotedCopper="..(s.quote or "?") end
+  if s then C.lastVendor="Vendor 4.0 last SELL="..s.sale.." REPAIR="..s.fix.." STOP="..(s.stop or "-").." initialJunk="..(s.initial or "?").." quotedCopper="..(s.quote or "?")..((s.sale=="SENT" or s.fix=="SENT") and " UNCONFIRMED" or "") end
   return
  end
 
  if event=="PLAYER_REGEN_DISABLED" then
-  if s then s.stop="COMBAT";s.items=nil end
+  if s then s.stop="COMBAT";s.items=nil;s.credit=nil end
   return
  end
  if event=="MERCHANT_SHOW" then
  if s or checking or arming then return end
+ C.merchantActive=true
+ if not cfg or not (cfg.sell or cfg.repair) then visit={sale="OFF",fix="OFF",stop="OFF"};return end
  serial=serial+1
  s={serial=serial,tick=0,sale=cfg and cfg.sell and "WAIT" or "OFF",fix=cfg and cfg.repair and "WAIT" or "OFF"}
  visit=s

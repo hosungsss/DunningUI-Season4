@@ -26,7 +26,8 @@ jobs:
       - run: |
           cd dist
           sha256sum -c SHA256SUMS
-          sha256sum DunningUI_Season4_4.4.2.zip > ../out/SHA256SUMS
-          gh release create v4.4.2 --draft --target "$GITHUB_SHA" --notes-file ../RELEASE442.md DunningUI_Season4_4.4.2.zip ../out/SHA256SUMS
+          cp DunningUI_Season4_4.5.2.zip DunningUI-Season4-v4.5.2.zip
+          sha256sum DunningUI-Season4-v4.5.2.zip > ../out/SHA256SUMS
+          gh release create v4.5.2 --draft --target "$GITHUB_SHA" --notes-file ../RELEASE452.md DunningUI-Season4-v4.5.2.zip ../out/SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,3 +1,7 @@
+## v4.5.2 · 2027-01-02
+
+[메모리 및 안정성 개선 · Memory Optimization & Stability](RELEASE452.md)
+
 ## v4.4.2 · 2027-01-01
 
 [공유 창과 자동 계측 개선 · Shared UI and memory sampling](RELEASE442.md)

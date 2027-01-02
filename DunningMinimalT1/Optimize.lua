@@ -22,7 +22,7 @@ function C.initLoad()
 end
 function C.sampleLoad(v,cfg)
 	if not enabled then return false end
-	if low==3 and C.fighting and lastFPS==v.fps and lastMS==v.latency and not C.memoryAlert then phase=(phase+1)%2;skip=phase~=0;return skip end
+	if low==3 and C.fighting and (C.minFPS or not v.fps) and lastFPS==v.fps and lastMS==v.latency and not C.memoryAlert then phase=(phase+1)%2;skip=phase~=0;return skip end
  lastFPS,lastMS=v.fps,v.latency
  local fps,ms=tonumber(lastFPS),tonumber(lastMS)
 	if C.fighting and fps and (not C.minFPS or fps<C.minFPS) then C.minFPS=fps end

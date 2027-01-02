@@ -1,4 +1,4 @@
--- Core 6.1. Resolve current functions on each check, never cache callable references.
+-- Core 7.0. Resolve current functions on each check, never cache callable references.
 local _,C=...
 local A=C.api
 local contracts={
@@ -7,7 +7,7 @@ local contracts={
  menu="frame loadUI",map="map position",bags="bags"
 }
 
-local state,restored={},0
+local state,restored,changes={},0,0
 local order="hud menu sell repair game delete map bags"
 local function mode(tag,visual)
  tag=tag or A.buildTag()
@@ -21,6 +21,7 @@ local function mode(tag,visual)
 end
 A.mode=mode
 function A.capability(id,tag)
+ if A.restricted(id) or type(id)~="string" or A.restricted(tag) or (tag~=nil and type(tag)~="string") then return "UNKNOWN" end
  local keys=contracts[id]
  if not keys then return "UNKNOWN" end
  local result,key="READY"
@@ -40,7 +41,7 @@ function A.capability(id,tag)
  end
  local old=state[id]
  if old and old~=result then
-  C.trace(id,result)
+  changes=math.min(999999,changes+1);C.trace(id,result)
   if result=="READY" then restored=math.min(999999,restored+1) end
  end
  state[id]=result
@@ -52,12 +53,12 @@ function A.scan(tag)
 end
 function A.summary()
  local tag=A.buildTag()
- local out={"Core 6.1 (Core 5.0 compatible)",tag,mode(tag),false,C.futureDB and "DB=SESSION" or "DB=3"}
+ local out={"Core 7.0 (Core 5.0 compatible)",tag,mode(tag),false,C.futureDB and "DB=SESSION" or "DB=3"}
  for id in order:gmatch("%S+") do
   local v,k=A.capability(id,tag)
   out[#out+1]=id.."="..v..(k and "/"..k or "")
  end
- out[4]="API_RESTORED="..restored
+ out[4]="API_RESTORED="..restored.." API_CHANGES="..changes
  return table.concat(out," ")
 end
 C.listen("Menu","PLAYER_ENTERING_WORLD",function()

@@ -18,7 +18,7 @@ def profile(file):
     keys='fps latency hud sell repair gryphon move coords url links bags advanced right conflicts positions stock undo reset diag client shift destroy studio check game setup native profiles compat'.split()
     for k in keys:
      v=vm.globals().ns.labels[k]
-     if k=="studio":v=v.replace("UI Studio 4.4.1","UI Studio 4.4.2")
+     if k=="studio":v=v.replace("UI Studio 4.5.1","UI Studio 4.5.2")
      assert v and (code,k) not in seen
      seen.add((code,k))
      if (code,k) in ref:assert ref[code,k]==v,(code,k,v)

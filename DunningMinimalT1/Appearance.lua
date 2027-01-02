@@ -12,7 +12,7 @@ function C.initPrefs(fresh)
 	prefs=p
 	theme=colors[p.theme] and p.theme or "modern"
 	offer=p.done==false
- if A.mode(nil,true)~="READ_ONLY" and not C.futureDB and type(p.hybrid)=="table" and p.hybrid.v==1 and (p.hybrid.id=="modern" or p.hybrid.id=="heritage" or p.hybrid.id=="minimal") then C.hybrid=p.hybrid end
+ if A.mode(nil,true)~="READ_ONLY" and not C.futureDB and type(p.hybrid)=="table" and p.hybrid.v==1 and colors[p.hybrid.id] then C.hybrid=p.hybrid end
 end
 function C.chooseTheme(id)
  if colors[id] then theme=id;if prefs then prefs.theme=id end;return true end

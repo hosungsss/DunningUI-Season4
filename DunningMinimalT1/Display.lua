@@ -20,8 +20,12 @@ local function draw(tick)
 	local v,active=C.collect(options,tick)
 	if not active then C.observe(false);stop();return false end
 	local defer=tick and C.sampleLoad(v,options)
-	local minimal=C.hybrid and C.hybrid.idle==true
+ -- Preserve recovery sampling and policy changes. Skip only unchanged visible output.
  local smart=C.smart()
+ if tick and C.fighting and rendered and not hidden and not options.bags and not C.hybrid
+  and v.fps and v.latency and lastFPS==v.fps and lastMS==v.latency
+  and not smart and lastColor==C.color() then return true end
+	local minimal=C.hybrid and C.hybrid.idle==true
  local combat=(minimal or smart) and (C.fighting or C.api.combat())
  local idle=minimal and not combat or false
  if hidden~=idle then hidden=idle;rendered=nil end

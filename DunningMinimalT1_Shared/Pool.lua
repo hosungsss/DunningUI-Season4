@@ -25,6 +25,7 @@ end
 function U.release(f)
 	if not f or C.host~=f then return end
 	C.host=nil
+ if f.duClear then f.duClear() end
  U.swatch=nil
 	stage:Hide()
 
@@ -51,6 +52,7 @@ function U.release(f)
 		-- Clear every borrowed editor before changing its text.
 		local e=inputs[i];e:SetScript("OnTextChanged",nil);e:SetScript("OnEnterPressed",nil);e:SetScript("OnEscapePressed",nil)
 		e:ClearFocus();e:Hide();e:SetText("");e:ClearAllPoints()
+  if e.SetCursorPosition then e:SetCursorPosition(0) end
 	end
 	nb,nl,ni=0,0,0
 end
@@ -200,8 +202,8 @@ local function drag(b,p,place)
  if not u or not v or not s or s<=0 then return end
  x,y=x/s-u,y/s-v
  if x*x+y*y<4 then return end
- p.angle=math.atan2 and math.atan2(y,x) or math.atan(y/(x==0 and .001 or x))+(x<0 and math.pi or 0)
- place()
+ local angle=math.atan2 and math.atan2(y,x) or math.atan(y/(x==0 and .001 or x))+(x<0 and math.pi or 0)
+ if angle~=p.angle then p.angle=angle;place() end
 end
 function U.dragIcon(b,p,place)
  if not pcall(drag,b,p,place) then b:SetScript("OnUpdate",nil);C.note("ERROR") end

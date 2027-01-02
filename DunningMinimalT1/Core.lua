@@ -44,11 +44,18 @@ function C.fail(m)
 	elseif not pcall(C.schedule,m,C.state,faults) then C.isolate(m) end
 	print("DunningUI",m[1],t("모듈 중지 · /dmin status|paused · /dmin status"))
 end
-function C.verified()
-	if db and not db.safe and not db.stock and not next(faults) then
-		for _,m in ipairs(modules) do if m.attempt and not m.suspended then return end end
-		return clean(db)
-	end
+-- Check eligibility in place. Only copy settings for a changed, stable snapshot.
+local streak=0
+function C.observe(ok,inactive)
+ if not inactive then
+  if not ok then streak=0;return end
+  if streak>=3 then return end
+  if streak<2 then streak=streak+1;return end
+ end
+ if not db or db.safe or db.stock or next(faults) or (inactive and db.hud) then return end
+ for _,m in ipairs(modules) do if m.attempt and not m.suspended then return end end
+ if not inactive then streak=3 end
+ C.remember(db,clean)
 end
 local function refresh()
 	local failed=false
@@ -181,14 +188,11 @@ local function command(msg)
   return
  end
  if msg=="ptr on" or msg=="ptr off" then
-  if msg=="ptr off" then
-   A.ptr=false
-   if C.vendorReopen then C.vendorReopen() end
-   if A.combat() or C.futureDB then print("DunningUI PTR","OFF");return end
-  elseif A.combat() or C.futureDB then return end
+  local blocked=A.combat() or C.futureDB
+  if blocked and msg=="ptr on" then return end
   A.ptr=msg=="ptr on" and A.policy(A.buildTag())=="PTR" and A.mode(nil,true)=="PATCH"
   if C.vendorReopen then C.vendorReopen() end
-  refresh()
+  if not blocked then refresh() end
   print("DunningUI PTR",A.ptr and "ON" or "OFF");return
  end
  if msg=="caps" then print(A.summary());if C.vendorStatus then print(C.vendorStatus()) end;return end
@@ -245,7 +249,7 @@ local function command(msg)
 			print(C.t("전투 후 재시도|Retry queued"))
 		else C.retry();refresh() end
 	elseif msg=="status" or msg=="health" or msg=="modules" then
-		print("DunningUI Season 4 4.4.2",(draft or queued) and "pending" or "ready")
+		print("DunningUI Season 4 4.5.2",(draft or queued) and "pending" or "ready")
 		C.metric(nil,db)
   if C.vendorStatus then print(C.vendorStatus(),"DELETE_TEXT="..C.deleteStatus()) end
 		for _,m in ipairs(modules) do print(m[1],(db.safe or db.stock) and m[1]~="Menu" and "SAFE" or C.coreState(m[1]) or faults[m[1]] and "ERROR" or "OK") end
@@ -261,7 +265,7 @@ local function command(msg)
 end
 local function guarded(msg)
 	if not pcall(command,msg) then print("DunningUI: command failed /dmin health") end
-	if db and not C.fighting then pcall(C.protect) end
+	if C.needsProtection and db and not C.fighting then pcall(C.protect) end
 end
 C.command=guarded
 local function start()
@@ -289,7 +293,7 @@ local function start()
 	if not C.futureDB then DunningMinimalT1DB=db end
 	SLASH_DUNNINGMINIMAL1="/dmin"
 	SlashCmdList.DUNNINGMINIMAL=guarded
-	print("DunningUI 4.4.2  /dmin test  /dmin export")
+	print("DunningUI 4.5.2  /dmin test  /dmin export")
 
 	local tag=A.buildTag()
 
@@ -301,7 +305,7 @@ local function start()
 
 	end
 
-	for _,db in pairs({DunningGameAccountT1,DunningGameCharacterT1}) do
+	for i=1,2 do local db;if i==1 then db=DunningGameAccountT1 else db=DunningGameCharacterT1 end
 		if type(db)=="table" and db.version==1 and type(db.graphicsShadowQuality)=="table" and db.graphicsShadowQuality.temp then
 			print("DunningUI: /dmin game (shadow backup)")
 		end
@@ -337,7 +341,7 @@ local function dispatch(event,...)
  if not db or not list then return end
 	for i=1,#list,2 do
 		local name=list[i]
-		if not faults[name] and not C.run(name,list[i+1],event,...) then
+		if not faults[name] and (name~="Vendor" or C.merchantActive or event=="MERCHANT_SHOW") and not C.run(name,list[i+1],event,...) then
 			local _,m=C.registered(name);if m then C.fail(m) end
 		end
 	end
@@ -360,7 +364,7 @@ local function handle(_,event,...)
  if not db and start and not locked and event=="PLAYER_ENTERING_WORLD" and A.bootstrap() then event="PLAYER_LOGIN" end
  if event~="PLAYER_LOGIN" and event~="PLAYER_LOGOUT" and event~="PLAYER_REGEN_ENABLED" and event~="PLAYER_REGEN_DISABLED" then return dispatch(event,...) end
 	if event=="PLAYER_LOGIN" and not A.bootstrap() then
-		print("Season 4 4.4.2: waiting for combat and secret guards.")
+		print("Season 4 4.5.2: waiting for combat and secret guards.")
 		return
 	end
 	if event=="PLAYER_LOGOUT" then
@@ -402,7 +406,7 @@ end
 if not pcall(events.SetScript,events,"OnEvent",function(...)
  local begin=stamp and select(2,...)=="PLAYER_LOGIN" and stamp()
 	if not pcall(handle,...) then print("DunningUI: event failed /dmin health") end
-	if db and not C.fighting then pcall(C.protect) end
+	if C.needsProtection and db and not C.fighting then pcall(C.protect) end
  if begin then
   local finish=stamp()
   if finish and finish>=begin then C.loginMs=finish-begin end

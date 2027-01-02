@@ -4,11 +4,8 @@ local A=C.api
 local marks,changes={},{}
 local tones={modern=1,heritage=4,minimal=7}
 local rgb={.345,.949,.812,1,.72,.28,.86,.87,.89}
-local function valid(o)
- if A.restricted(o) or not o then return end
- if o.IsForbidden and o:IsForbidden() then return end
- return true
-end
+local valid=C.regionUsable
+C.regionUsable=nil
 -- Own the decorative regions, never resize, reparent or hide a Blizzard button.
 local function stripe(key,parent,color)
  if not valid(parent) or not parent.CreateTexture then return end

@@ -51,7 +51,7 @@ local function open(lang)
   r:Hide();r:ClearAllPoints();r.lang=nil;r.action=nil;r.caption=nil
  end end
  box:SetSize(lang and 360 or 244,lang and 300 or 508)
- title:SetText(lang and t("언어|Language").."   "..C.language().."   →   /reload" or "|cff58f2cfDunningUI|r   4.4.2")
+ title:SetText(lang and t("언어|Language").."   "..C.language().."   →   /reload" or "|cff58f2cfDunningUI|r   4.5.2")
  box:Show()
 end
 local function add(i,code,label)

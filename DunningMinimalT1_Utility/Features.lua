@@ -10,6 +10,7 @@ local caps,enabled,pending={},false,false
 local function valid(o)
 	return not A.restricted(o) and o and not (o.IsForbidden and o:IsForbidden())
 end
+C.regionUsable=valid
 local function hide(o)
 	if not enabled or A.combat() or not valid(o) or not o.GetAlpha or not o.SetAlpha then return end
 	local s=caps[o]

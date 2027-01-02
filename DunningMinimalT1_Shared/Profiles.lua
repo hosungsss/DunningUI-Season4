@@ -157,6 +157,9 @@ do
 local codes=" enUS koKR deDE frFR esES itIT ptBR ruRU zhCN zhTW jaJP trTR "
 function C.chooseLanguage(code)
  if C.api.combat() then return end
+ if A.restricted(code) or type(code)~="string" then return end
+ code=code:lower():gsub("[-_]","")
+ if code=="esmx" then code="eses" elseif code=="engb" then code="enus" end
  if #code==4 and code~="auto" then code=code:sub(1,2)..code:sub(3):upper() end
  if code=="auto" then DunningUILanguage=nil
  elseif #code==4 and codes:find(" "..code.." ",1,true) then DunningUILanguage=code
